@@ -49,7 +49,6 @@
 .learner-trust .learner-evidence p { margin-block: .5em 1em; color: var(--muted); }
 .learner-evidence a { justify-self: start; }
 .learner-reviews { margin-block-start: clamp(20px, 3vw, 36px); }
-.learner-latest { margin-block-start: clamp(28px, 4vw, 48px); }
 .learner-review-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .learner-rating {
   display: inline-flex;

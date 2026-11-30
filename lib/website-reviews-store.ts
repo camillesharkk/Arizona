@@ -41,18 +41,14 @@ export function websiteReviewStore(sql = getPgSql()) {
   return {
     async home() {
       const rows = await sql<ReviewRow[]>`
-        (select ${columns} from website_reviews r ${joinAuthor}
-          where r.source = 'external_import' and ${visible} order by r.featured_order limit 8)
-        union all
-        (select ${columns} from website_reviews r ${joinAuthor}
-          where r.source = 'website' and ${visible} order by r.submitted_at desc, r.id desc limit 3)
+        select ${columns} from website_reviews r ${joinAuthor}
+        where r.source = 'external_import' and ${visible} order by r.featured_order limit 8
       `;
       const featured = approvedSnapshot.flatMap((expected) => {
         const row = rows.find((row) => row.source === "external_import" && row.id === expected.id);
         return row ? [publicReview(row)] : [];
       });
-      const latest = rows.filter((row) => row.source === "website").map(publicReview);
-      return { featured, latest };
+      return { featured };
     },
     async list(filters: ReviewFilters) {
       const { order, period, stars, page } = filters;
@@ -179,9 +175,9 @@ export async function getHomeWebsiteReviews() {
   try {
     if (websiteReviewsDatabaseConfigured()) return { ...await websiteReviewStore().home(), unavailable: false };
   } catch (error) {
-    if (!missingRelation(error)) return { featured: [], latest: [], unavailable: true };
+    if (!missingRelation(error)) return { featured: [], unavailable: true };
   }
-  return { featured: approvedSnapshot, latest: [], unavailable: true };
+  return { featured: approvedSnapshot, unavailable: true };
 }
 
 export async function getPublicWebsiteReviews(filters: ReviewFilters) {

@@ -21,9 +21,8 @@ function slideStart(track: HTMLDivElement, index: number) {
   return track.children[index].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
 }
 
-export function EditorialHomeReviews({ featured, latest, unavailable }: {
+export function EditorialHomeReviews({ featured, unavailable }: {
   featured: PublicWebsiteReview[];
-  latest: PublicWebsiteReview[];
   unavailable: boolean;
 }) {
   const total = featured.length;
@@ -133,18 +132,6 @@ export function EditorialHomeReviews({ featured, latest, unavailable }: {
         </div>
         <span role="status" className="visually-hidden">{announcement}</span>
         </> : <p>{unavailable ? "Featured reviews are temporarily unavailable." : "No featured reviews to show."}</p>}
-      </section>
-      <section className="learner-latest" aria-labelledby="learner-latest-heading">
-        <h2 id="learner-latest-heading">Latest reviews</h2>
-        {latest.length > 0 ? (
-          <div className="learner-evidence-grid">
-            {latest.map(review => (
-              <article className="editorial-card learner-review clarity-mask" key={review.id}>
-                <ReviewContent review={review} />
-              </article>
-            ))}
-          </div>
-        ) : <p>{unavailable ? "Latest reviews are temporarily unavailable." : "No reviews submitted yet."}</p>}
       </section>
     </section>
   );
