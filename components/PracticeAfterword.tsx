@@ -8,6 +8,7 @@ export function PracticeAfterword({
   samples,
   links,
   publicLanding = false,
+  readOnly = false,
 }: {
   during?: React.ReactNode;
   samples: {
@@ -28,6 +29,7 @@ export function PracticeAfterword({
   }[];
   links: { href: string; label: string }[];
   publicLanding?: boolean;
+  readOnly?: boolean;
 }) {
   return (
     <>
@@ -46,29 +48,35 @@ export function PracticeAfterword({
       </section>}
       {samples.length > 0 && <section aria-labelledby="sample-questions">
         <h2 id="sample-questions">Sample questions with answers and explanations</h2>
-        <p><MemberCopy member={<>These items are from the published starter set.</>}>These items are from the published free set.</MemberCopy></p>
+        {!readOnly && <p><MemberCopy member={<>These items are from the published starter set.</>}>These items are from the published free set.</MemberCopy></p>}
         {samples.map((q, i) => (
           <article key={q.question_id} id={`sample-${q.question_id}`} className="card" style={{ marginTop: 16 }}>
             <h3>{i + 1}. {q.question_text}</h3>
             <ol type="A">{Object.entries(q.options).map(([letter, text]) => <li key={letter}>{text}</li>)}</ol>
             <p><strong>Answer: {q.correct}. {q.options[q.correct]}</strong></p>
-            <AnswerExplain question={q} explanation={q.explanation} optionFeedback={q.optionFeedback && Object.fromEntries(
+            <AnswerExplain question={readOnly ? {
+              source_id: q.source_id,
+              source_reference: q.source_reference,
+              last_verified_at: q.last_verified_at,
+            } : q} explanation={q.explanation} optionFeedback={q.optionFeedback && Object.fromEntries(
               Object.entries(q.optionFeedback).flatMap(([letter, feedback]) => letter !== q.correct && feedback ? [[letter, feedback]] : [])
             )} />
-            <Link className="btn btn-ghost card-action" href={q.moreHref}>Practice more questions on this topic</Link>
-            {q.cardsHref && <Link className="btn btn-ghost card-action" href={q.cardsHref}>Review this topic’s study cards</Link>}
-            {q.guideHref && <Link className="btn btn-ghost card-action" href={q.guideHref}>Read the study guide chapter</Link>}
+            {!readOnly && <>
+              <Link className="btn btn-ghost card-action" href={q.moreHref}>Practice more questions on this topic</Link>
+              {q.cardsHref && <Link className="btn btn-ghost card-action" href={q.cardsHref}>Review this topic’s study cards</Link>}
+              {q.guideHref && <Link className="btn btn-ghost card-action" href={q.guideHref}>Read the study guide chapter</Link>}
+            </>}
           </article>
         ))}
       </section>}
-      <p style={{ marginTop: 24 }}>
+      {links.length > 0 && <p style={{ marginTop: 24 }}>
         {links.map((link, i) => (
           <span key={link.href}>
             {i > 0 ? " · " : null}
             <Link href={link.href}>{link.label}</Link>
           </span>
         ))}
-      </p>
+      </p>}
     </>
   );
 }

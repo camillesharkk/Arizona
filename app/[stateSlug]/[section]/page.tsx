@@ -16,7 +16,7 @@ import { freeStateContent } from '@/data/free-state-content';
 import { freeStateCatalog, freeStateFeatures, freeStateForSlug, freeStatePaths, releasedFreeStates } from '@/lib/free-state-catalog';
 import { productionStateBlocked } from '@/lib/state-release';
 import { pageMeta } from '@/lib/seo';
-import { publicPracticeSamples } from '@/lib/public-practice-samples';
+import { hasPublicQuestionPage, publicPracticeSamples, publicQuestionPageTopics } from '@/lib/public-practice-samples';
 import Link from 'next/link';
 
 const sections = ['practice', 'study-guide', 'become-a-notary', 'exam-guide', 'resources', 'laws', 'wrong-answers', 'daily-study', 'questions', 'study-cards', 'pricing', 'passing-score'];
@@ -30,6 +30,12 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   const { stateSlug, section } = await params;
   const state = freeStateForSlug(stateSlug);
   if (!state) return {};
+  if (section === 'questions' && hasPublicQuestionPage(state[0])) return pageMeta({
+    title: `${state[1]} Notary Practice Questions | Answers & Explanations`,
+    description: `Read free ${state[1]} notary sample questions with answers and official sources. Review ${publicQuestionPageTopics[state[0]]}.`,
+    path: `/${stateSlug}/questions/`,
+    index: releasedFreeStates.includes(state[0]) && process.env.VERCEL_ENV !== 'preview',
+  });
   if (state[0] === 'OH' && section === 'practice') return pageMeta({
     title: 'Ohio Notary Practice Test | Free Questions & Explanations',
     description: 'Try free Ohio notary practice questions, review explanations with official sources, and prepare for your approved course and assessment.',
@@ -76,6 +82,20 @@ export default async function Page({ params, searchParams }: {
   }
   if (section === 'questions') {
     const query = await searchParams;
+    if (hasPublicQuestionPage(code)) return <main className="wrap hero public-question-page">
+      <h1>{state[1]} Notary Practice Questions</h1>
+      <p>Review {publicQuestionPageTopics[code]}. These original practice questions are separate from the state’s official assessment.</p>
+      <PracticeAfterword readOnly samples={publicPracticeSamples(code)} links={[]} />
+      <p className="tool-row">
+        <Link className="btn btn-primary" href={`${site.practice}?mode=quick`}>Start Free {state[1]} Quick 10</Link>
+        <Link href={site.study}>{state[1]} study guide</Link>
+        <Link href={site.resources}>Official {state[1]} resources</Link>
+      </p>
+      <section id="question-bank" aria-labelledby="interactive-questions">
+        <h2 id="interactive-questions">Interactive question bank</h2>
+        <QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} focusOnLoad={false} />
+      </section>
+    </main>;
     if (code === 'OH') return <main className="wrap hero" data-public-practice>
       <h1>Ohio Notary Questions and Answers</h1>
       <p>Review original Ohio scenarios with answers, explanations and official references. Use the question bank to answer on your own, or <a href="#sample-questions">read the worked examples</a>.</p>

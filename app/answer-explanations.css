@@ -204,3 +204,36 @@
     outline-color: CanvasText;
   }
 }
+body:has(.public-question-page) {
+  background: #fff;
+}
+
+.public-question-page section[aria-labelledby="sample-questions"] {
+  --bg-2: #eff4fa;
+  --brand-soft: #edf2fa;
+  --control-line: #77869a;
+  --focus-color: #2d5079;
+  --line: #d9e0eb;
+  --surface: rgba(255, 255, 255, .88);
+}
+
+.public-question-page section[aria-labelledby="sample-questions"] > .card {
+  background: linear-gradient(145deg, #fff 12%, rgb(239 246 255 / .4) 70%, rgb(238 234 252 / .4));
+  border-color: #dce5f1;
+  box-shadow: inset 1px 1px 0 #fff, 0 8px 24px rgba(64, 88, 122, .09);
+  scroll-margin-top: 82px;
+}
+
+@media (max-width: 900px) {
+  body:has(.public-question-page .home-exam-nav),
+  .public-question-page .home-exam {
+    padding-bottom: 0;
+  }
+
+  .public-question-page .home-exam-nav {
+    position: static;
+    background: transparent;
+    border: 0;
+    padding: 8px 0 4px;
+  }
+}

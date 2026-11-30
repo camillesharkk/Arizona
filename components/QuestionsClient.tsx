@@ -29,11 +29,13 @@ export function QuestionsClient({
   topic,
   stateCode = "AZ",
   topicChoices,
+  focusOnLoad = true,
 }: {
   topic?: string;
   stateCode?: StateCode;
   questions?: Question[];
   topicChoices?: { id: string; short: string; label: string }[];
+  focusOnLoad?: boolean;
 }) {
   const pack = packFor(stateCode);
   const sitePaths = pack ? pack.paths : stateCode === "HI" ? hiPaths : stateCode === "CA" ? caPaths : paths;
@@ -298,15 +300,17 @@ export function QuestionsClient({
   useEffect(() => {
     if (!authReady || !q) return;
     const open = Boolean(explainOpen[q.question_id]);
+    const initial = scrollIdx.current === null;
     const idxChanged = scrollIdx.current !== safeIdx;
     const explainOpened = open && !scrollExplain.current;
     scrollIdx.current = safeIdx;
     scrollExplain.current = open;
+    if (initial && !focusOnLoad) return;
     if (!idxChanged && !explainOpened) return;
     headingRef.current?.focus({ preventScroll: true });
     const explain = open ? document.querySelector(".home-exam .explain") : null;
     scrollUnderHeaderAfterLayout(open ? explain || headingRef.current : headingRef.current);
-  }, [safeIdx, authReady, q, explainOpen]);
+  }, [safeIdx, authReady, q, explainOpen, focusOnLoad]);
 
   const selectedTopic: string | null =
     topic ?? (filter !== "all" && filter !== "wrong" && filter !== "unanswered" ? filter : null);
