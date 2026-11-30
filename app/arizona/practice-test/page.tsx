@@ -21,7 +21,7 @@ export const metadata = pageMeta({
 export default function PracticeTestPage() {
   const samples = publicSampleIds.flatMap(id => freeQuestions.filter(question => question.question_id === id));
   return (
-    <main className="wrap hero" data-notary-white-canvas>
+    <main className="wrap hero">
       <p className="kicker">Practice Test</p>
       <h1>{`${examConfig.state} Notary Practice Test`}</h1>
       <p>

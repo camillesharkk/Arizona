@@ -8,7 +8,7 @@ const portal = "https://inbiz.in.gov/certification/notary";
 const update = "https://www.in.gov/sboa/files/SOS_Indiana-Notary-Public-Update_NEO_2024.pdf";
 export function IndianaGuide({ resources = false, study = false, children }: { resources?: boolean; study?: boolean; children?: ReactNode }) {
  const applicationGuide = !resources && !study;
- return <main className="wrap hero" data-notary-white-canvas={applicationGuide || undefined}>
+ return <main className="wrap hero">
   <h1>{study ? "Indiana Notary Study Guide" : resources ? "Indiana official resources" : "How to Become a Notary in Indiana"}</h1>
   <p>For first-time traditional notary applicants. Independent exam practice on this site does not replace the state course, exam or application.</p>
   <p className="notice">Guide review November 13, 2026. The Applicant Hub and Learner Hub steps follow the <a href={faq}>Secretary of State’s May 4, 2026 FAQ</a>, rechecked November 27, 2026.</p>

@@ -17,7 +17,7 @@ export default function Page() {
   const pack = prepPacks.NY;
   const counts = pack.counts();
   const { study, studyCards, mistakes } = pack.paths;
-  return <main className="wrap hero" data-public-practice data-notary-white-canvas>
+  return <main className="wrap hero" data-public-practice>
     <h1>New York Notary Practice Test</h1>
     <p>Start with Quick 10 for free and see the explanation after each answer. The New York bank has {counts.free} free questions out of {counts.published}. This site’s full practice uses {pack.fullCount} questions in {pack.fullMinutes} minutes.</p>
     <p>These original questions help you study for the NYS notary exam. <Link href={study}>Read the New York study guide</Link> or <a href="#sample-questions">see the free samples</a>.</p>

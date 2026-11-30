@@ -22,7 +22,7 @@ export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics
   const pending = diagnosis.status === "pending" || diagnosis.status === "unavailable";
 
   return <>
-    <section className={styles.panel} aria-labelledby={heading} data-notary-white-canvas>
+    <section className={styles.panel} aria-labelledby={heading}>
       <h3 id={heading}>Topic results</h3>
       {diagnosis.status === "unanswered" && <p>No questions were answered in this practice.</p>}
       {diagnosis.status === "all-correct" && <p>You got every answered question right in this practice.</p>}

@@ -76,7 +76,7 @@ export default async function Page({ params, searchParams }: {
   }
   if (section === 'questions') {
     const query = await searchParams;
-    if (code === 'OH') return <main className="wrap hero" data-public-practice data-notary-white-canvas>
+    if (code === 'OH') return <main className="wrap hero" data-public-practice>
       <h1>Ohio Notary Questions and Answers</h1>
       <p>Review original Ohio scenarios with answers, explanations and official references. Use the question bank to answer on your own, or <a href="#sample-questions">read the worked examples</a>.</p>
       <p><Link className="btn btn-primary" href={`${site.practice}?mode=quick`}>Start Free Ohio Quick 10</Link></p>
@@ -90,7 +90,7 @@ export default async function Page({ params, searchParams }: {
     </main>;
     return <main className="wrap hero"><h1>{state[1]} Practice Questions</h1><div id="question-bank"><QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} /></div></main>;
   }
-  if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero" data-notary-white-canvas>
+  if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero">
     <h1>Ohio Notary Practice Test</h1>
     <p>Start with a free Quick 10, practice one topic, or choose Comprehensive Practice.</p>
     <Suspense fallback={<p role="status">Loading practice…</p>}><PracticeLaunch key={code} stateCode={code} /></Suspense>
