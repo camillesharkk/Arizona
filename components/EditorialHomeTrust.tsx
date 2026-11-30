@@ -112,9 +112,9 @@ export function EditorialHomeTrust() {
             <p>Feedback on state-specific practice and explanations.</p>
           </div>
           <a className="learner-rating" href="#learner-review-cards"
-            aria-label={`${average} out of 5, based on these ${total} reviews`}>
+            aria-label={`${average}/5 average rating. View learner reviews.`}>
             <Stars value={average} />
-            <span><strong>{average}/5</strong> · Based on these {total} reviews</span>
+            <span><strong>{average}/5</strong></span>
           </a>
         </div>
 
@@ -159,13 +159,6 @@ export function EditorialHomeTrust() {
         </div>
         <span role="status" className="visually-hidden">{announcement}</span>
       </section>
-
-      <details className="learner-review-disclosure">
-        <summary>About these reviews</summary>
-        <p>The rating is the average of the eight reviews shown here. The reviewers agreed to share their names, photos, and feedback about using RekaExam. RekaExam supplied the four figures shown above. Those figures have not been independently verified.</p>
-        <h3>How we edited the reviews</h3>
-        <p>We removed a reference to passing on the first try from the Florida review because it was unclear which test the reviewer meant. In the Washington review, we removed a reference to going into the exam and kept the feedback on rules and practice. We summarized the Massachusetts review in the editor’s own words, keeping the study topics and removing claims about passing and official exam alignment. In the Texas review, we shortened “I felt fully prepared on test day!” to “I felt fully prepared!” We kept all eight original ratings, including the three- and four-star reviews.</p>
-      </details>
     </section>
   );
 }
