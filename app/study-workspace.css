@@ -3,7 +3,8 @@
 
 .study-sidebar,
 .study-drawer {
-  background: var(--glass-fill);
+  --sidebar-background: #e8ede1;
+  background: var(--sidebar-background);
   color: var(--ink);
 }
 
