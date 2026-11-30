@@ -1048,10 +1048,10 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .study-category { color: var(--muted); text-transform: capitalize; }
 .study-face {
   min-height: 300px;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--glass-fill);
+  border: 1px solid var(--card-edge);
   border-radius: 18px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--card-shadow);
   padding: 22px 24px 18px;
   display: flex;
   flex-direction: column;
@@ -1292,9 +1292,9 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 .price-summary-card,
 .flash-card {
   background: var(--glass-fill);
-  border-color: var(--glass-edge);
+  border-color: var(--card-edge);
   border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--card-shadow);
 }
 
 .card.danger-zone {
@@ -1367,8 +1367,6 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root { --glass-fill: var(--glass-surface); }
-
   .site-header,
   .sticky-nav,
   .nav-drawer,
@@ -1383,8 +1381,6 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
 }
 
 @media (forced-colors: active) {
-  :root { --focus-color: CanvasText; }
-
   .field :is(input, select, textarea):focus-visible {
     outline: 2px solid CanvasText;
     outline-offset: 2px;

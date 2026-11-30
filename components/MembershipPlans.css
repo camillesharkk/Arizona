@@ -17,7 +17,7 @@
 .membership-plan .btn { margin-block-start: auto; }
 .membership-table-region {
   overflow-x: auto;
-  border: 1px solid var(--glass-edge);
+  border: 1px solid var(--card-edge);
   border-radius: 16px;
   background: var(--glass-surface);
 }
@@ -69,6 +69,5 @@
   background: url("/images/editorial/bookmark.png") center / contain no-repeat;
   pointer-events: none;
 }
-.membership-plan-lifetime.card { background: var(--brand-soft); }
 .membership-table :is(th, td):last-child { background: var(--brand-soft); }
 .membership-table thead th:last-child { box-shadow: inset 0 3px var(--brand); }

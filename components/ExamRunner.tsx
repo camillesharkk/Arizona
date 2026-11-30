@@ -3,7 +3,7 @@
 import { MemberCopy } from "@/components/MemberCopy";
 import { isFreeState } from "@/lib/free-state-catalog";
 import { fetchAccount } from "@/lib/client-account";
-import { ANSWER_FEEDBACK_STREAM, readAnswerFeedback, type AnswerFeedback } from "@/lib/answer-feedback";
+import { checkPracticeAnswer, type AnswerFeedback } from "@/lib/answer-feedback";
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import Link from "next/link";
@@ -677,32 +677,22 @@ export function ExamRunner({
         pendingAnswers.current[id] = letter;
         persistSitting();
       }
-      const response = await fetch("/api/practice/feedback/", {
-        method: "POST",
-        signal: AbortSignal.timeout?.(15000),
-        headers: {
-          "Content-Type": "application/json",
-          Accept: mode === "quick" ? ANSWER_FEEDBACK_STREAM : "application/json",
-        },
-        body: JSON.stringify({
-          token: tokenRef.current,
-          action: "one",
-          questionId: q.question_id,
-          display: letter,
-          attemptId: key,
-          review,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        }),
-      }).catch(() => null);
-      const revealed = await readAnswerFeedback(response, (feedback) => {
+      const { feedback: revealed, retryable } = await checkPracticeAnswer({
+        token: tokenRef.current,
+        questionId: id,
+        display: letter,
+        attemptId: key,
+        review,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }, feedback => {
         if (choiceLock.current === operation) setPendingFeedback(feedback);
       });
       if (choiceLock.current !== operation) return;
       choiceLock.current = null;
       setPendingChoice(undefined);
       setPendingFeedback(undefined);
-      if (!response?.ok || !revealed.correctOption) {
-        const retry = retryChoice ?? (!response || response.status >= 500 || response.ok ? letter : undefined);
+      if (!revealed.correctOption) {
+        const retry = retryable ? letter : undefined;
         if (mode === "quick" && !retry) {
           delete pendingAnswers.current[id];
           persistSitting();
@@ -1244,6 +1234,7 @@ export function QuestionBlock({
   const letters = (["A", "B", "C", "D"] as const).filter((letter) => map[letter]);
   const locked = lockPaid && !q.is_free && !isPro;
   const choiceDisabled = !onChoose || locked || lockChoice;
+  const retryAnswer = answerFailure?.retryChoice;
   return (
     <div className="card">
       <div className="quiz-meta">
@@ -1298,7 +1289,7 @@ export function QuestionBlock({
               type="button"
               aria-pressed={selected === l}
               aria-label={`${l}. ${map[l]}${status ? `. ${status}` : ""}`}
-              disabled={(choiceDisabled && !retainFocus) || Boolean(answerFailure?.retryChoice && answerFailure.retryChoice !== l)}
+              disabled={(choiceDisabled && !retainFocus) || Boolean(retryAnswer && retryAnswer !== l)}
               aria-disabled={checking || retainFocus || undefined}
               onClick={() => { if (!checking && !choiceDisabled) onChoose?.(l); }}
             >
@@ -1314,11 +1305,16 @@ export function QuestionBlock({
           );
         })}
       </div>
+      {checking && selected && !reveal ? <p role="status">Checking your answer…</p> : null}
       {!checking && answerFailure ? (
-        <p className="form-error" role="alert">
-          {answerFailure.message || "Could not check this answer."}{" "}
-          {answerFailure.retryChoice ? `Select ${answerFailure.retryChoice} to try again.` : "Select an option to try again."}
-        </p>
+        <div className="row">
+          <p role="alert">{answerFailure.message || "Answer check is temporarily unavailable."}{retryAnswer ? " Your choice is kept." : ""}</p>
+          {retryAnswer && onChoose ? (
+            <button className="btn btn-ghost" type="button" onClick={() => onChoose(retryAnswer)}>
+              Retry answer {retryAnswer}
+            </button>
+          ) : null}
+        </div>
       ) : null}
       {navigation ? <div className="question-navigation">{navigation}</div> : null}
       {reveal && !locked ? (

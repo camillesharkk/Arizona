@@ -33,6 +33,36 @@ assert.deepEqual(await readAnswerFeedback(Response.json(answer), onReveal), answ
 assert.deepEqual(await readAnswerFeedback(Response.json({ error: "Retry shortly" }, { status: 429 }), onReveal), { error: "Retry shortly" });
 assert.equal(previewCount, 0);
 
+const { checkPracticeAnswer } = await import("../lib/answer-feedback.ts");
+const payload = { token: "fixture-token", questionId: "test-question", display: "A", attemptId: "test-attempt" };
+const realFetch = globalThis.fetch;
+async function checkRetry(sequence, shouldRetry, expectedFeedback) {
+  const requests = [];
+  globalThis.fetch = async (_url, options) => {
+    requests.push(JSON.parse(options.body));
+    const step = sequence[requests.length - 1];
+    if (step instanceof Error) throw step;
+    assert.ok(step, "unexpected retry");
+    return step;
+  };
+  try {
+    const result = await checkPracticeAnswer(payload);
+    assert.deepEqual(result.feedback, expectedFeedback);
+    assert.equal(result.retryable, shouldRetry);
+    assert.deepEqual(requests, sequence.map(() => payload));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+await checkRetry([new TypeError("Failed to fetch"), Response.json(answer)], false, answer);
+await checkRetry([
+  new Response(JSON.stringify(answer) + "\n", { headers: { "Content-Type": ANSWER_FEEDBACK_STREAM } }),
+  Response.json(answer),
+], false, answer);
+await checkRetry([new Response(null, { status: 503 }), new Response(null, { status: 503 })], true, {});
+await checkRetry([Response.json({ error: "Retry shortly" }, { status: 429 })], false, { error: "Retry shortly" });
+await checkRetry([Response.json({ error: "Set expired" }, { status: 403 })], false, { error: "Set expired" });
+
 let finishWrite;
 let writes = 0;
 const load = testLoader({

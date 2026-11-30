@@ -28,8 +28,8 @@ export function EditorialHomeCommunity({ insights, updatedAt }: { insights: Insi
       </div>
       <p className="visually-hidden" role="status">{visible.length} {visible.length === 1 ? "insight" : "insights"} shown</p>
       <div className="editorial-insight-grid">
-        {visible.map((item, index) => (
-          <article className={"editorial-card editorial-insight" + (index === 0 ? " editorial-dark" : "")} key={item.id}>
+        {visible.map(item => (
+          <article className="editorial-card editorial-insight" key={item.id}>
             <p className="insight-meta">{item.stateName} · {item.platform} {item.sourceKind}</p>
             <h3><Link href={communityDiscussionPath(item.id)}>{item.title}</Link></h3>
             <p><strong>Summary</strong> · {item.summary}</p>

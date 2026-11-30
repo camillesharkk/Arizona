@@ -117,7 +117,7 @@ body:has(.study-sidebar) .site-workspace .q-option.wrong::before { content: "×"
   .site-workspace .home-exam:has(> .q-jump-wrap) > :is(.row, .progress-bar) { grid-column: 1 / -1; }
   .site-workspace .home-exam:has(> .q-jump-wrap) > .q-jump-wrap {
     grid-column: 2; grid-row: 3 / span 6; position: sticky; top: 16px;
-    background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    background: var(--glass-fill); border: 1px solid var(--card-edge); border-radius: 12px; padding: 12px;
   }
   .site-workspace .home-exam > .q-jump-wrap .q-jump { display: flex; flex-wrap: wrap; overflow: visible; }
 }

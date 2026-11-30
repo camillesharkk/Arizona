@@ -406,13 +406,13 @@
   min-width: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  border: 1px solid var(--home-line);
+  border: 1px solid var(--card-edge);
   border-radius: var(--home-radius);
-  background: #fff;
+  background: var(--glass-fill);
   padding: 30px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 5px 20px #173b5b05;
+  box-shadow: var(--card-shadow);
 }
 .home-community-card > p {
   color: var(--home-muted);
@@ -529,10 +529,10 @@
   display: flex;
   flex-direction: column;
   padding: 25px 22px 18px;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--glass-fill);
+  border: 1px solid var(--card-edge);
   border-radius: 21px;
-  box-shadow: 0 5px 18px #1b405407;
+  box-shadow: var(--card-shadow);
 }
 .home-evidence h3 {
   font-size: 21px;
@@ -561,8 +561,8 @@
   text-align: left;
 }
 .home-faq details {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-fill);
+  border: 1px solid var(--card-edge);
   border-radius: 17px;
 }
 .home-faq summary {

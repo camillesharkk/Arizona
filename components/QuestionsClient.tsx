@@ -10,6 +10,7 @@ import Link from "next/link";
 import { topics } from "@/data/exam-config";
 import type { Difficulty } from "@/lib/types";
 import type { Letter } from "@/lib/answer-sequence";
+import { checkPracticeAnswer } from "@/lib/answer-feedback";
 import { QuestionBlock, type AnswerCheckFailure } from "@/components/ExamRunner";
 import { ExamNav, LoadingNote, QuestionJump, RestartPracticeDialog } from "@/components/QuizChrome";
 import { loadProgress, recordAnswer, saveProgress, subscribeProgress } from "@/lib/storage";
@@ -460,18 +461,16 @@ export function QuestionsClient({
                 if (choiceLock.current || recordedIds.current.includes(id) || answers[id] || (retryChoice && retryChoice !== l)) return;
                 choiceLock.current = id;
                 setPendingChoice(l);
-                const response = await fetch("/api/practice/feedback/", {
-                  method: "POST",
-                  signal: AbortSignal.timeout?.(15000),
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ token: tokenById.current[q.question_id], action: "one", questionId: q.question_id, display: l, attemptId: attemptId(q.question_id) }),
-                }).catch(() => null);
-                const revealed = (await response?.json().catch(() => null)) ?? {};
+                const { feedback: revealed, retryable } = await checkPracticeAnswer({
+                  token: tokenById.current[id],
+                  questionId: id,
+                  display: l,
+                  attemptId: attemptId(id),
+                });
                 choiceLock.current = null;
                 setPendingChoice(undefined);
-                if (!response?.ok || !revealed.correctOption) {
-                  const retry = retryChoice ?? (!response || response.status >= 500 || response.ok ? l : undefined);
-                  setAnswerFailures((current) => ({ ...current, [id]: { message: revealed.error, retryChoice: retry } }));
+                if (!revealed.correctOption) {
+                  setAnswerFailures((current) => ({ ...current, [id]: { message: revealed.error, retryChoice: retryable ? l : undefined } }));
                   return;
                 }
                 if (answerFailures[id]) setAnswerFailures((current) => ({ ...current, [id]: undefined }));

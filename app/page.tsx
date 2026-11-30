@@ -117,7 +117,7 @@ export default function Page() {
         </div>
       </section>
       <section className="editorial-wrap editorial-final-wrap" aria-labelledby="final-heading">
-        <div className="editorial-final editorial-dark">
+        <div className="editorial-final">
           <div>
             <h2 id="final-heading">Your next step<br />starts with <em>your state.</em></h2>
             <p>Find your state. Try a free practice session.<br />See what you already know and what to study next.</p>

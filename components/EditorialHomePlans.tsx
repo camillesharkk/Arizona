@@ -45,7 +45,7 @@ export function EditorialHomePlans() {
           <Link className="btn btn-primary" href={paths.pricing + "#pro-checkout"}>Explore 60-Day Pro</Link>
           <p className="plan-small">Eligible new members pay {formatUsd(NEWCOMER_PRICE_CENTS)} within {NEWCOMER_HOURS} hours of verifying email. Other eligible account offers appear at checkout.</p>
         </article>
-        <article className="editorial-card editorial-plan editorial-dark">
+        <article className="editorial-card editorial-plan">
           <h3>Lifetime Pro</h3>
           <p>Return to the full study toolkit whenever you need it.</p>
           <p className="editorial-price">{lifetime} <small>USD · one-time payment</small></p>
