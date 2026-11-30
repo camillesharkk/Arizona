@@ -1,6 +1,7 @@
 import { MemberCopy } from "@/components/MemberCopy";
 import Link from "next/link";
 import { AnswerExplain } from "@/components/AnswerExplain";
+import type { StateCode } from "@/lib/types";
 
 export function PracticeAfterword({
   during,
@@ -14,6 +15,8 @@ export function PracticeAfterword({
     source_reference: string;
     last_verified_at: string;
     question_id: string;
+    state: StateCode;
+    version: number;
     question_text: string;
     options: Record<string, string>;
     correct: string;

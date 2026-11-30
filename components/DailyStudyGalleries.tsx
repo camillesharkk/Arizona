@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { switchStateHref } from "@/lib/ca-site";
 import { stateByCode } from "@/lib/states";
 import type { StateCode } from "@/lib/types";
+import { TutorPanel } from "@/components/TutorPanel";
 
 export type MissedState = { state: StateCode; count: number; available: boolean };
 
@@ -203,6 +204,7 @@ export function ScheduledReviewGallery({ items, stateCode }: { items: ScheduledR
                   <span className="daily-review-face-label">Answer</span>
                   <div className="daily-review-content">
                     <p className="daily-review-answer">{item.answer ?? "The answer is currently unavailable."}</p>
+                    {item.answer && <TutorPanel q={{ question_id: item.questionId, state: stateCode }} />}
                   </div>
                 </article>
               </div>

@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ExamRunner } from "@/components/ExamRunner";
+import { TutorPanel } from "@/components/TutorPanel";
 import { caPaths } from "@/lib/ca-site";
 import { topics } from "@/data/exam-config";
 import { caStudyLabel, caStudyTopics } from "@/lib/ca-topics";
@@ -525,6 +526,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
               pending={pending[s.questionId]}
               onAction={(action, includeNotebook) => requestAction(s, action, includeNotebook)}
             />
+            <TutorPanel q={{ question_id: q.questionId, state: stateCode }} />
             {actionErrors[s.questionId] ? (
               <div className="form-error" role="alert">
                 <p>{actionErrors[s.questionId]}</p>

@@ -21,6 +21,7 @@ import { currentQuestionVersion } from '@/lib/question-revisions';
 import { AccountInvite } from "@/components/AccountInvite";
 import { PracticeResultNext } from "@/components/PracticeResultNext";
 import { AnswerResult } from "@/components/AnswerResult";
+import { TutorPanel } from "@/components/TutorPanel";
 import { MessageDialog } from "@/components/MessageDialog";
 import { ExamNav, FlagIcon, LoadingNote, QuestionJump, RestartPracticeDialog } from "@/components/QuizChrome";
 import { paths } from "@/lib/paths";
@@ -972,7 +973,8 @@ export function ExamRunner({
           <QuestionBlock
             key={r.question.question_id}
             q={r.question}
-            tutor={isFreeState(stateCode) && !pack?.freeLaunch}
+            reviewing
+            completedPracticeToken={r.question.is_free ? undefined : tokenRef.current}
             index={i}
             selected={answers[r.question.question_id]}
             reveal={Boolean(r.question.correct_option)}
@@ -1131,7 +1133,6 @@ export function ExamRunner({
           const id = view.question_id;
           setExplainOpen((current) => ({ ...current, [id]: !current[id] }));
         }}
-        tutor
         navigation={
           past ? (
             <button className="btn btn-ghost" type="button" onClick={closePast}>
@@ -1203,7 +1204,8 @@ export function QuestionBlock({
   navigation,
   explainOpen,
   onToggleExplain,
-  tutor = false,
+  reviewing = false,
+  completedPracticeToken,
   reason,
   reviewAnchor,
 }: {
@@ -1226,7 +1228,8 @@ export function QuestionBlock({
   navigation?: ReactNode;
   explainOpen?: boolean;
   onToggleExplain?: () => void;
-  tutor?: boolean;
+  reviewing?: boolean;
+  completedPracticeToken?: string;
   reason?: string;
   reviewAnchor?: string;
 }) {
@@ -1324,9 +1327,11 @@ export function QuestionBlock({
           open={explainOpen}
           onToggle={onToggleExplain}
           compactFeedback={compactFeedback}
-          tutor={tutor && !packFor(q.state)?.freeLaunch}
         />
       ) : null}
+      {(reveal || reviewing) && !checking && !locked && (
+        <TutorPanel key={q.question_id} q={q} selected={selected} completedPracticeToken={completedPracticeToken} />
+      )}
     </div>
   );
 }

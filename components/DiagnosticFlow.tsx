@@ -461,6 +461,7 @@ function QuestionReview({ q, index, choice }: { q: Question; index: number; choi
       )}
       <AnswerExplain
         question={q}
+        selected={choice === "unsure" ? undefined : choice}
         explanation={q.explanation}
         wrongNote={choice && choice !== "unsure" && choice !== q.correct_option ? q.option_feedback[choice] : undefined}
       />

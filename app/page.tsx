@@ -44,6 +44,9 @@ function getSampleQuestion(): SampleQuestion {
     reason: item.explanation,
     feedback: (["A", "B", "C", "D"] as const).map(option => item.option_feedback?.[option] ?? ""),
     verified: item.last_verified_at,
+    questionId: item.question_id,
+    state: item.state,
+    version: item.version,
   };
 }
 

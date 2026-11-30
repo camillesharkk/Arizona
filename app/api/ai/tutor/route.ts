@@ -1,5 +1,6 @@
 import { LIVE_STATES } from "@/lib/ca-site";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { aiDailyLimit, canAccessQuestion, hasStatePro } from "@/lib/entitlements";
@@ -14,7 +15,8 @@ import { readAiUsage, utcAiDay } from "@/lib/ai/quota";
 import { parseAiProvider, parseProviderDailyCap } from "@/lib/ai/provider";
 import { runTutorTurn, tutorOptionOrder } from "@/lib/ai/tutor";
 import { serverQuestionById as questionById } from "@/lib/server-questions";
-import { currentQuestionVersion } from "@/lib/question-revisions";
+import { resolveQuestionVersion } from "@/lib/question-version";
+import { ANON_COOKIE, anonymousPracticeActor, ownsPractice, readPractice } from "@/lib/practice-token";
 import { productionStateBlocked } from "@/lib/state-release";
 
 function usagePayload(plan: "free" | "pro", used: number, limit: number, remaining: number) {
@@ -46,6 +48,7 @@ export async function POST(req: Request) {
       questionVersion: z.number().int().positive().optional(),
       state: z.enum(LIVE_STATES).optional(),
       options: z.array(z.string()).length(4).optional(),
+      completedPracticeToken: z.string().min(20).max(8000).optional(),
       selected: z.enum(["A", "B", "C", "D"]).optional(),
       mode: z.enum(["explain", "why-correct", "why-wrong", "beginner", "similar"]),
     })
@@ -58,10 +61,22 @@ export async function POST(req: Request) {
   if (!stored) return NextResponse.json({ error: "Unknown question" }, { status: 404 });
   if (productionStateBlocked(stored.state)) return NextResponse.json({ error: "State not available" }, { status: 404 });
   if (body.data.state && body.data.state !== stored.state) return NextResponse.json({ error: "Question state mismatch" }, { status: 400 });
-  if ((body.data.questionVersion ?? 1) !== currentQuestionVersion(stored.question_id)) return NextResponse.json({ error: "Refresh this question to use its current version" }, { status: 409 });
-  const q = tutorOptionOrder(stored, body.data.options);
+  const question = resolveQuestionVersion(stored, body.data.questionVersion ?? stored.version);
+  if (!question) return NextResponse.json({ error: "Refresh this question to use its current version" }, { status: 409 });
+  if (!(await canAccessQuestion(session.id, stored))) {
+    // A finished free trial grants review for that sitting's questions.
+    const token = body.data.completedPracticeToken;
+    const practice = token ? await readPractice(token) : null;
+    const index = practice?.ids.indexOf(question.question_id) ?? -1;
+    const actor = anonymousPracticeActor((await cookies()).get(ANON_COOKIE)?.value);
+    if (!practice?.fullTrialId || practice.purpose !== "sitting" || !practice.revealed ||
+      practice.state !== question.state || index < 0 || (practice.versions?.[index] ?? 1) !== question.version ||
+      !ownsPractice(practice, session.id, actor)) {
+      return NextResponse.json({ error: "Pro required" }, { status: 402 });
+    }
+  }
+  const q = tutorOptionOrder(question, body.data.options);
   if (!q) return NextResponse.json({ error: "Question options mismatch" }, { status: 400 });
-  if (!(await canAccessQuestion(session.id, q))) return NextResponse.json({ error: "Pro required" }, { status: 402 });
   const store = await getStore();
   const day = utcAiDay();
   const plan = (await hasStatePro(session.id, stored.state)) ? "pro" : "free";

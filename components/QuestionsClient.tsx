@@ -491,7 +491,6 @@ export function QuestionsClient({
               extra={<SaveForReview key={q.question_id} questionId={q.question_id} hint={false} />}
               explainOpen={Boolean(explainOpen[q.question_id])}
               onToggleExplain={() => setExplainOpen((current) => ({ ...current, [q.question_id]: !current[q.question_id] }))}
-              tutor
               navigation={
                 <>
                   <ExamNav

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Question } from "@/lib/types";
+import type { Letter } from "@/lib/answer-sequence";
 import { paths } from "@/lib/paths";
 import { AI_LIMIT_FREE, AI_LIMIT_PRO } from "@/lib/product";
 import { trackEvent } from "@/lib/analytics";
@@ -25,12 +26,33 @@ type Usage = {
   remaining: number;
 };
 
-export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" | "C" | "D" }) {
+type TutorQuestionRef = Pick<Question, "question_id" | "state"> & Partial<Pick<Question,
+  "version" | "option_a" | "option_b" | "option_c" | "option_d">>;
+
+type TutorProps = {
+  q: TutorQuestionRef;
+  selected?: Letter;
+  completedPracticeToken?: string;
+};
+
+export function TutorPanel(props: TutorProps) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details className="answer-explanation" onToggle={event => {
+      if (event.currentTarget.open) setOpened(true);
+    }}>
+      <summary className="explain-toggle">AI Tutor <span aria-hidden="true">⌄</span></summary>
+      {opened && <TutorControls {...props} />}
+    </details>
+  );
+}
+
+function TutorControls({ q, selected, completedPracticeToken }: TutorProps) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [signedIn, setSignedIn] = useState(true);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [answerSource, setAnswerSource] = useState("");
   const requestId = useRef(0);
   const pathname = usePathname();
@@ -45,6 +67,7 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
       }
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || typeof data.used !== "number") throw new Error("Invalid Tutor limits response");
+      setErr("");
       if (typeof data.used === "number") {
         setSignedIn(true);
         setUsage({
@@ -55,7 +78,7 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
         });
       }
     } catch {
-      setErr("Could not load Tutor limits. Try the request again.");
+      setErr("Could not load Tutor limits.");
     }
   }, [q.state]);
 
@@ -86,7 +109,15 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
       const res = await fetch("/api/ai/tutor/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questionId: q.question_id, questionVersion: q.version || 1, state: q.state, selected, mode, options: [q.option_a, q.option_b, q.option_c, q.option_d] }),
+        body: JSON.stringify({
+          questionId: q.question_id,
+          questionVersion: q.version,
+          state: q.state,
+          selected,
+          mode,
+          options: q.option_a === undefined ? undefined : [q.option_a, q.option_b, q.option_c, q.option_d],
+          completedPracticeToken,
+        }),
         signal: AbortSignal.timeout(20000),
       });
       const data = await res.json().catch(() => null);
@@ -125,7 +156,6 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
 
   return (
     <div className="explain">
-      <strong>AI Tutor</strong>
       {signedIn && usage && (
         <p className="ai-usage" aria-live="polite">
           AI uses today: {usage.used} / {usage.limit}
@@ -137,7 +167,9 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
           Explanations stay free. Each delivered Tutor answer uses 1 request. Free accounts get {AI_LIMIT_FREE} a day; Pro gets {AI_LIMIT_PRO}.
         </MemberCopy>
       </p>
-      {!signedIn && <p><Link href={`${paths.login}?next=${encodeURIComponent(pathname)}`}>Sign in to use Tutor</Link></p>}
+      {signedIn === null && !err && <p role="status">Checking Tutor access…</p>}
+      {signedIn === null && err && <button className="btn btn-ghost" type="button" onClick={loadUsage}>Retry Tutor access</button>}
+      {signedIn === false && <p><Link href={`${paths.login}?next=${encodeURIComponent(pathname + window.location.search + window.location.hash)}`}>Sign in to use Tutor</Link></p>}
       {atLimit && usage?.plan === "free" && (
         <div className="ai-limit-notice">
           <p>You&apos;ve used all {AI_LIMIT_FREE}<MemberCopy member={<> starter Tutor requests for today.</>}> free Tutor requests for today.</MemberCopy></p>
@@ -152,7 +184,7 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
           You&apos;ve used all {limit} Pro Tutor requests for today. Please try again tomorrow.
         </p>
       )}
-      <div className="row">
+      {signedIn === true && <div className="row">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -165,8 +197,8 @@ export function TutorPanel({ q, selected }: { q: Question; selected?: "A" | "B" 
             {m.label}
           </button>
         ))}
-      </div>
-      {busy && <p>Loading…</p>}
+      </div>}
+      {busy && <p role="status">Loading Tutor answer…</p>}
       {err && <p className="form-error" role="alert">{err}</p>}
       {answerSource && <p role="status">{answerSource}</p>}
       {text && <p style={{ whiteSpace: "pre-wrap" }}>{text}</p>}

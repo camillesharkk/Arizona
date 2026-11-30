@@ -23,6 +23,8 @@ export function publicPracticeSamples(state: keyof typeof publicPracticeSampleVe
 
     return [{
       question_id: q.question_id,
+      state: q.state,
+      version: q.version,
       question_text: q.question_text,
       options: { A: q.option_a, B: q.option_b, C: q.option_c, D: q.option_d },
       correct: q.correct_option,

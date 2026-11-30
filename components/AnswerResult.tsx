@@ -5,7 +5,6 @@ import Link from "next/link";
 import { isFreeState } from "@/lib/free-state-catalog";
 import { prepNavigation } from "@/lib/prep-navigation";
 import { fullStateReady } from "@/data/full-state-ready";
-import { TutorPanel } from "@/components/TutorPanel";
 import { AnswerSource } from "@/components/AnswerSource";
 import { ExplanationBody } from "@/components/ExplanationBody";
 import { cleanExplanation, explanationParts } from "@/lib/explanation";
@@ -16,14 +15,12 @@ export function AnswerResult({
   selected,
   open,
   onToggle,
-  tutor = false,
   compactFeedback = false,
 }: {
   q: Question;
   selected?: "A" | "B" | "C" | "D";
   open?: boolean;
   onToggle?: () => void;
-  tutor?: boolean;
   compactFeedback?: boolean;
 }) {
   const [localOpen, setLocalOpen] = useState(false);
@@ -141,7 +138,6 @@ export function AnswerResult({
             </Link>
           </div>
         ) : null}
-        {tutor && selected ? <TutorPanel q={q} selected={selected} /> : null}
       </div>
       <AnswerSource question={q} />
     </div>

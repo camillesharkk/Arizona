@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { TutorPanel } from "@/components/TutorPanel";
+import type { StateCode } from "@/lib/types";
 
 export type SampleQuestion = {
   text: string;
@@ -9,6 +11,9 @@ export type SampleQuestion = {
   reason: string;
   feedback: string[];
   verified: string;
+  questionId: string;
+  state: StateCode;
+  version: number;
 };
 
 const officialRule = "https://www.nysenate.gov/legislation/laws/EXC/136";
@@ -54,6 +59,10 @@ export function HomeSample({ question }: { question: SampleQuestion }) {
             <OfficialEvidence verified={question.verified} />
           </dl>
         )}
+        {answer !== null && <TutorPanel
+          q={{ question_id: question.questionId, state: question.state, version: question.version }}
+          selected={(["A", "B", "C", "D"] as const)[answer]}
+        />}
       </div>
       <div className="sample-footer">
         <span>Sample only. This answer won’t affect your progress.</span>
