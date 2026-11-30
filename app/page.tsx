@@ -3,6 +3,7 @@ import Link from "next/link";
 import { StatePicker } from "@/components/StatePicker";
 import { EditorialHomeCommunity } from "@/components/EditorialHomeCommunity";
 import { EditorialHomePlans } from "@/components/EditorialHomePlans";
+import { EditorialHomeTrust } from "@/components/EditorialHomeTrust";
 import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/HomeSample";
 import { JsonLd, faqJson } from "@/components/JsonLd";
 import { canonicalUrl } from "@/lib/site";
@@ -16,6 +17,7 @@ import { PRO_DURATION_DAYS } from "@/lib/pricing/catalog";
 import { publicSourceUrl, sourceDate, sourceLinkLabel } from "@/lib/community-source";
 import "./national-home.css";
 import "./editorial-home.css";
+import "./learner-reviews.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Notary Practice Tests by State · Notary Exam Prep" },
@@ -94,6 +96,7 @@ export default function Page() {
       </ul>
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />
+      <EditorialHomeTrust />
       <EditorialHomePlans />
       <section className="editorial-wrap editorial-section editorial-faq" id="faq" aria-labelledby="faq-heading">
         <div>
