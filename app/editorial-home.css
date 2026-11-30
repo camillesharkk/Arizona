@@ -285,7 +285,7 @@
 .editorial-comparison h3 { font-size: clamp(1.9rem, 3.2vw, 2.8rem); }
 .editorial-table-shell { overflow: auto; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); container-type: inline-size; }
 .editorial-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-.editorial-table .feature-column { width: 46%; }
+.editorial-table .feature-column { width: 34%; }
 .editorial-table :is(th, td) { padding: 14px 15px; text-align: center; overflow-wrap: break-word; border-block-end: 1px solid var(--line); }
 .editorial-table th:first-child { text-align: start; }
 .editorial-table thead th { background: #edf0e6; font: 400 clamp(1.1rem, 2vw, 1.5rem)/1.2 var(--serif); border-block-start: 4px solid transparent; }
@@ -335,7 +335,15 @@
 .editorial-final .btn { min-height: 62px; padding: 15px 25px; border-radius: 8px; font-size: 1.0625rem; }
 
 @container (width < 550px) {
-  .editorial-table .feature-column { width: 36%; }
+  .editorial-table { min-inline-size: 34rem; }
+  .editorial-table .feature-column { width: 30%; }
+  .editorial-table tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    border-inline-end: 1px solid var(--line);
+  }
+  .editorial-table tbody th { background: var(--surface); }
   .editorial-table :is(th, td) { padding: 10px 6px; font-size: .9375rem; }
   .editorial-table thead th { font-weight: 700; }
   .editorial-table tbody :is(small, th a) { font-size: .8125rem; }

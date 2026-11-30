@@ -63,14 +63,15 @@ export function EditorialHomePlans() {
       <section className="editorial-comparison" aria-labelledby="comparison-heading">
         <div className="editorial-section-head">
           <h3 id="comparison-heading">The details, side by side.</h3>
-          <p>Compare the two access periods and what each includes.</p>
+          <p>Compare Free, 60-Day Pro, and Lifetime Pro.</p>
         </div>
         <div className="editorial-table-shell" role="region" aria-labelledby="comparison-heading" tabIndex={0}>
           <table className="editorial-table">
-            <caption className="visually-hidden">Benefits of 60-Day Pro and Lifetime Pro</caption>
-            <colgroup><col className="feature-column" /><col /><col /></colgroup>
+            <caption className="visually-hidden">Benefits of Free, 60-Day Pro, and Lifetime Pro</caption>
+            <colgroup><col className="feature-column" /><col /><col /><col /></colgroup>
             <thead><tr>
               <th scope="col">What’s included</th>
+              <th scope="col">Free <span>{formatUsd(0)}</span></th>
               <th scope="col">60-Day Pro <span>{standard} <small>once</small></span></th>
               <th scope="col">Lifetime Pro <span>{lifetime} <small>once</small></span></th>
             </tr></thead>
@@ -78,6 +79,7 @@ export function EditorialHomePlans() {
               {membershipBenefits.filter(row => homeRows.has(row.id)).map(row => (
                 <tr key={row.id} data-benefit={row.id}>
                   <th scope="row">{row.label}{tableNotes[row.id] && <small>{tableNotes[row.id]}</small>}{row.id === "guarantee" && <Link href={refund}>Eligibility and terms</Link>}</th>
+                  <td><PlanValue value={row.id === "duration" ? { text: "No fixed term" } : row.free} /></td>
                   <td><PlanValue value={row.timed} /></td>
                   <td><PlanValue value={row.permanent} />{row.id === "guarantee" && <small>Fee included. Refundable if eligible.</small>}</td>
                 </tr>
