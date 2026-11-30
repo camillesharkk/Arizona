@@ -2,7 +2,6 @@
   margin-block-start: 1rem;
   padding: clamp(1rem, 3vw, 1.5rem);
   background: var(--glass-fill);
-  color: #172a45;
   border: 1px solid var(--card-edge);
   border-radius: 1rem;
   box-shadow: var(--card-shadow);
@@ -10,8 +9,6 @@
 
 .panel h3 { margin-block-start: 0; }
 .panel p { margin-block: 0.5rem; }
-.panel a:not(:global(.btn)) { color: #173f71; text-decoration: underline; text-underline-offset: 0.15em; }
-.panel a:focus-visible { outline: 3px solid #234b80; outline-offset: 3px; }
 .panel a { min-inline-size: 24px; min-block-size: 24px; }
 
 .topics { margin-block: 0.75rem; }

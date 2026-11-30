@@ -12,12 +12,9 @@
   --brand-soft: #e4ebdf;
   --accent: #f4da79;
   --glass-surface: var(--surface);
-  --card-base: #f5f7fc;
-  --card-edge: #dce4f1;
-  --card-shadow: inset 1px 1px 0 #fff, 0 8px 22px rgb(42 74 111 / 9%);
-  --glass-fill:
-    linear-gradient(120deg, rgb(255 255 255 / 83%), rgb(255 255 255 / 74%)),
-    url("/practice-result-glass.webp") center / cover, var(--card-base);
+  --glass-fill: var(--surface);
+  --card-edge: var(--line);
+  --card-shadow: var(--glass-shadow);
   --glass-edge: var(--line);
   --glass-control: var(--surface);
   --glass-shadow: 0 6px 20px rgb(23 60 54 / .07);
@@ -38,10 +35,6 @@
 .footer { background: var(--bg); }
 @media (max-width: 600px) {
   body { font-size: 16px; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glass-fill: var(--card-base); }
 }
 
 @media (forced-colors: active) {
