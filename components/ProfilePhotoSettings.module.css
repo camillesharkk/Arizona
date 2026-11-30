@@ -1,0 +1,82 @@
+.panel {
+  scroll-margin-block-start: 6rem;
+  background: linear-gradient(135deg, rgb(251 255 255 / 95%), rgb(249 247 255 / 82%));
+  border: 1px solid #dce9ee;
+  box-shadow: inset 1px 1px #fff, 0 10px 25px rgb(43 69 93 / 7%);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: .875rem;
+  align-items: start;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-content: center;
+  justify-items: center;
+  gap: .25rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #d6e4eb;
+  border-radius: .875rem;
+  background: linear-gradient(135deg, #f9ffff, #eff0fa);
+}
+
+.preview canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.emptyArt { display: block; }
+.fields { display: grid; min-inline-size: 0; gap: .3rem; }
+.fields > label, .crop legend { font-weight: 650; }
+.fields p { margin: 0; }
+.fields > p:empty, .buttons:empty { display: none; }
+
+.fields input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 3rem;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.fields input[type="file"]::file-selector-button {
+  min-block-size: 3rem;
+  margin-inline-end: .5rem;
+  padding-inline: .65rem;
+  border: 1px solid #6b8580;
+  border-radius: .5rem;
+  background: #fff;
+  color: #16463d;
+}
+
+.fields :is(input, button):focus-visible {
+  outline: 2px solid #195c50;
+  outline-offset: 3px;
+}
+
+.fields input[aria-invalid="true"] { outline: 2px solid #8d2730; }
+.error { color: #8d2730; }
+.crop { border: 0; min-inline-size: 0; padding: 0; margin: .5rem 0 0; }
+.crop label { display: block; margin-block: .25rem; }
+.crop input { display: block; margin: 0; accent-color: #246257; }
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: .3rem; }
+.buttons button { min-block-size: 3rem; }
+
+@supports not (accent-color: auto) {
+  .crop input[type="range"] { appearance: none; background: transparent; }
+  .crop input[type="range"]::-webkit-slider-runnable-track { height: .4rem; background: #7e9e98; border-radius: .25rem; }
+  .crop input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.125rem; height: 1.125rem; margin-top: -.36rem; border-radius: 50%; background: #246257; }
+  .crop input[type="range"]::-moz-range-track { height: .4rem; background: #7e9e98; border-radius: .25rem; }
+  .crop input[type="range"]::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border: 0; border-radius: 50%; background: #246257; }
+}
+
+@media (forced-colors: active) {
+  .fields :is(input, button):focus-visible { outline-color: Highlight; }
+  .crop input { appearance: auto !important; }
+}

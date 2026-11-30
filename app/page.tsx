@@ -4,6 +4,8 @@ import { StatePicker } from "@/components/StatePicker";
 import { EditorialHomeCommunity } from "@/components/EditorialHomeCommunity";
 import { EditorialHomePlans } from "@/components/EditorialHomePlans";
 import { EditorialHomeTrust } from "@/components/EditorialHomeTrust";
+import { EditorialHomeReviews } from "@/components/EditorialHomeReviews";
+import { getHomeWebsiteReviews } from "@/lib/website-reviews-store";
 import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/HomeSample";
 import { JsonLd, faqJson } from "@/components/JsonLd";
 import { canonicalUrl } from "@/lib/site";
@@ -18,6 +20,8 @@ import { publicSourceUrl, sourceDate, sourceLinkLabel } from "@/lib/community-so
 import "./national-home.css";
 import "./editorial-home.css";
 import "./learner-reviews.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "Notary Practice Tests by State · Notary Exam Prep" },
@@ -67,7 +71,8 @@ const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => (
 
 const question = getSampleQuestion();
 
-export default function Page() {
+export default async function Page() {
+  const reviews = await getHomeWebsiteReviews();
   return (
     <main className="editorial-home">
       <JsonLd data={faqJson(faqs)} />
@@ -89,14 +94,10 @@ export default function Page() {
         </div>
         <HomeSample question={question} />
       </section>
-      <ul className="editorial-wrap editorial-values" aria-label="Study features">
-        <li>State-specific practice</li>
-        <li>Official sources, explained</li>
-        <li>Community-informed learning</li>
-      </ul>
+      <EditorialHomeTrust />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />
-      <EditorialHomeTrust />
+      <EditorialHomeReviews {...reviews} />
       <EditorialHomePlans />
       <section className="editorial-wrap editorial-section editorial-faq" id="faq" aria-labelledby="faq-heading">
         <div>

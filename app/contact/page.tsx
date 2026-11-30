@@ -10,8 +10,10 @@ const meta = pageMeta({
 
 export const metadata = { ...meta, robots: { index: false, follow: true } };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
-  const examRefund = (await searchParams).topic === "lifetime-exam-refund";
+export default async function Page({ searchParams }: { searchParams: Promise<{ topic?: string; review?: string }> }) {
+  const params = await searchParams;
+  const examRefund = params.topic === "lifetime-exam-refund";
+  const reviewId = typeof params.review === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(params.review) ? params.review : undefined;
   return (
     <main className="wrap hero">
       <p className="kicker">Support</p>
@@ -24,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
           <p>Complete requests are reviewed within 5–7 business days. Paddle and your bank determine settlement timing.</p>
         </section>
       )}
-      <ContactForm examRefund={examRefund} />
+      <ContactForm examRefund={examRefund} reviewId={reviewId} />
     </main>
   );
 }

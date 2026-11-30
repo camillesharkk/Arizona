@@ -5,15 +5,17 @@ import { accountProExpiry, ctProCovers, hasLifetimePro } from "@/lib/account-pro
 import { getArizonaEntitlement, indianaEntitlement, packFullExamCounts } from "@/lib/entitlements";
 import { stateProCovers, stateProExpiry } from "@/lib/state-pro";
 import { AI_LIMIT_FREE, AI_LIMIT_PRO } from "@/lib/product";
+import { getProfileAvatar } from "@/lib/profile-avatars";
 
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ user: null }, { headers: { "Cache-Control": "private, no-store" } });
   const store = await getStore();
-  const [user, entitlements, exams] = await Promise.all([
+  const [user, entitlements, exams, profile] = await Promise.all([
     store.getUserById(session.id),
     store.listEntitlements(session.id),
     store.listExams(session.id),
+    getProfileAvatar(session.id).catch(() => null),
   ]);
   if (!user) return NextResponse.json({ user: null }, { headers: { "Cache-Control": "private, no-store" } });
   const entitlement = await getArizonaEntitlement(session.id, entitlements);
@@ -27,6 +29,8 @@ export async function GET() {
       id: user.id,
       email: user.email,
       name: user.name,
+      avatarUrl: profile?.avatarUrl ?? null,
+      publicNickname: profile?.nickname ?? null,
       plan: arizonaPro ? "pro" : "free",
       planStatus: user.planStatus,
       emailVerified: user.emailVerified,

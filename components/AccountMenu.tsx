@@ -11,6 +11,7 @@ import { packNavigationFor } from "@/lib/prep-navigation";
 import { paths } from "@/lib/paths";
 import type { LiveCode } from "@/lib/site-state";
 import { ProAccessNote } from "@/components/ProAccessNote";
+import { PublicAvatar } from "@/components/PublicAvatar";
 import { freeStateFeatures, isFreeState } from '@/lib/free-state-catalog';
 
 export type HeaderUser = {
@@ -18,6 +19,8 @@ export type HeaderUser = {
   plan: "free" | "pro";
   lifetimePro?: boolean;
   name: string | null;
+  avatarUrl?: string | null;
+  publicNickname?: string | null;
   indianaPro?: boolean;
   indianaProExpiresAt?: string | null;
   planExpiresAt?: string | null;
@@ -30,12 +33,6 @@ export type HeaderUser = {
 export function accountTier(me: HeaderUser) {
   if (me.lifetimePro) return "lifetime";
   return me.plan === "pro" || me.indianaPro || me.connecticutPro || me.ncPro ? "pro" : "starter";
-}
-
-export function avatarInitial(name: string | null, email: string): string {
-  const source = (name && name.trim()) || email || "?";
-  const match = source.match(/\p{L}|\p{N}/u);
-  return (match?.[0] || "?").toUpperCase();
 }
 
 export function AccountMenu({ me, onLogout, stateCode = null }: { me: HeaderUser; onLogout: () => void; stateCode?: LiveCode | null }) {
@@ -90,7 +87,8 @@ export function AccountMenu({ me, onLogout, stateCode = null }: { me: HeaderUser
         onClick={() => setOpen((v) => !v)}
       >
         {tier !== "starter" ? <img className="avatar-art" src={`/membership/${tier}-crown.webp`} width={30} height={17} alt="" /> : null}
-        <span>{avatarInitial(me.name, me.email)}</span>
+        {me.avatarUrl ? <PublicAvatar name={me.publicNickname} src={me.avatarUrl} size={tier === "starter" ? 34 : 16} loading="eager" />
+          : <span aria-hidden="true">{me.publicNickname?.match(/\p{L}|\p{N}/u)?.[0].toUpperCase() ?? "?"}</span>}
       </button>
       {open && (
         <nav className="account-dropdown" id={menuId} aria-label="Account menu">

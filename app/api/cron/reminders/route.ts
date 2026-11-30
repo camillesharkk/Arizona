@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { runStudyReminders } from "@/lib/mail/run-reminders";
+import { cleanupProfileAvatars } from "@/lib/profile-avatars";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -25,6 +26,7 @@ async function handle(req: Request) {
   if (force && !testEmail) {
     return NextResponse.json({ error: "force requires testEmail" }, { status: 400 });
   }
+  if (!testEmail) after(() => cleanupProfileAvatars(25));
   try {
     const result = await runStudyReminders({ testEmail, force });
     return NextResponse.json(result);

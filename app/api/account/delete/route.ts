@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession, clearSessionCookie } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -7,6 +7,7 @@ import { getDeviceRepo } from "@/lib/devices";
 import { confirmAndDeleteAccount } from "@/lib/auth/deletion";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { durableLimit } from "@/lib/durable-limit";
+import { cleanupProfileAvatars } from "@/lib/profile-avatars";
 
 const schema = z.object({
   password: z.string().min(8),
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
     requestedUserId: body.data.userId,
   });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  after(() => cleanupProfileAvatars());
   await clearSessionCookie();
   return NextResponse.json({ ok: true });
 }

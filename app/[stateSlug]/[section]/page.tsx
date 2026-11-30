@@ -7,7 +7,7 @@ import { prepPacks } from '@/lib/prep-pack';
 import { fullStateArticles } from '@/lib/seo-article-catalog';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { PracticeLaunch } from '@/components/PracticeLaunch';
+import { StatePracticeLaunch } from '@/components/StatePracticeLaunch';
 import { PracticeAfterword } from '@/components/PracticeAfterword';
 import { CloudMistakes } from '@/components/CloudMistakes';
 import { DailyStudyClient } from '@/components/DailyStudyClient';
@@ -93,7 +93,7 @@ export default async function Page({ params, searchParams }: {
   if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero">
     <h1>Ohio Notary Practice Test</h1>
     <p>Start with a free Quick 10, practice one topic, or choose Comprehensive Practice.</p>
-    <Suspense fallback={<p role="status">Loading practice…</p>}><PracticeLaunch key={code} stateCode={code} /></Suspense>
+    <Suspense fallback={<p role="status">Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
     <section className="card">
       <h2>What to expect</h2>
       <p>Quick 10 and topic practice draw from {counts.free} free questions out of {counts.published} published questions and give feedback as you answer. Comprehensive Practice uses {pack.fullCount} questions, with explanations after you submit and {pack.fullMinutes ? `a ${pack.fullMinutes}-minute limit` : 'no time limit'}.</p>
@@ -105,7 +105,7 @@ export default async function Page({ params, searchParams }: {
     <p><MemberCopy member={<>Quick 10 gives ten original questions with explanations and official sources.</>}>Quick 10 gives ten free original questions with explanations and official sources.</MemberCopy></p>
     {full ? <><p>{counts.published} published questions · {counts.free}<MemberCopy member={<> starter · </>}> free · </MemberCopy>{counts.pro} Pro</p><p>{pack.fullDetail}</p>
       <div className="tool-row"><Link className="chip" href={site.study}>Study Guide</Link><Link className="chip" href={site.studyCards}>Study Cards</Link>{pack.purchaseEnabled !== false ? <Link className="chip" href={site.pricing}>60-Day Pro</Link> : null}</div></> : null}
-    <Suspense fallback={<p role="status">Loading practice…</p>}><PracticeLaunch key={code} stateCode={code} /></Suspense>
+    <Suspense fallback={<p role="status">Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
   </main>;
   if (section === 'wrong-answers') {
     const query = await searchParams;

@@ -17,8 +17,13 @@ import { packFor } from "@/lib/client-pack";
 import { FREE_FULL_EXAMS } from "@/lib/product";
 import { clearSitting, openSitting, readSitting, type SittingState } from "@/lib/sitting";
 import { readCaAttempt } from "@/lib/ca-attempts";
+import { TopicPracticeCards } from "@/components/TopicPracticeCards";
+import type { topicPracticeSummary } from "@/lib/practice-draw";
 
-export function PracticeLaunch({ stateCode = "AZ" }: { stateCode?: SittingState }) {
+export function PracticeLaunch({ stateCode, topicSummary }: {
+  stateCode: SittingState;
+  topicSummary: ReturnType<typeof topicPracticeSummary>;
+}) {
   const onHi = stateCode === "HI";
   const onCa = stateCode === "CA";
   const pack = packFor(stateCode);
@@ -47,7 +52,7 @@ export function PracticeLaunch({ stateCode = "AZ" }: { stateCode?: SittingState 
   useEffect(() => {
     const area = searchParams.get("area") || "";
     const requested = searchParams.get("mode");
-    if (area && !pack?.freeLaunch) {
+    if (area) {
       setFocusArea(area);
       setMode("practice");
       return;
@@ -137,7 +142,9 @@ export function PracticeLaunch({ stateCode = "AZ" }: { stateCode?: SittingState 
     anonFullThisVisit.current = false;
     const url = new URL(window.location.href);
     url.searchParams.delete("mode");
+    url.searchParams.delete("area");
     window.history.replaceState(null, "", url);
+    setFocusArea("");
     setOpenModes({
       quick: Boolean(openSitting(sessionStorage, owner, "quick", stateCode)),
       full: Boolean(openSitting(sessionStorage, owner, "full", stateCode)),
@@ -174,7 +181,7 @@ export function PracticeLaunch({ stateCode = "AZ" }: { stateCode?: SittingState 
   }
 
   function requestStart(next: "quick" | "full" | "weak") {
-    if (stateCode === "CT" && next === "weak") { document.getElementById("ct-topics")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (stateCode === "CT" && next === "weak") { document.getElementById("ct-topics")?.scrollIntoView(); return; }
     if (pendingStart) return;
     if (!authReady) {
       setPendingStart(next);
@@ -216,19 +223,6 @@ export function PracticeLaunch({ stateCode = "AZ" }: { stateCode?: SittingState 
   if (mode === "pick") {
     return (
       <>
-      {stateCode === "NC" || (pack && !pack.fullReady && !pack.freeLaunch) ? (
-        <section className="card" style={{ marginBottom: 18 }}>
-          <h2>Topic Practice</h2>
-          <p>Choose a rule to review using questions available to your account.</p>
-          <div className="tool-row">
-            {pack?.topics.map(topic => (
-              <Link className="chip" key={topic.id} href={`${site.practice}?mode=practice&area=${topic.id}`}>
-                {topic.label}
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
       <div className="grid grid-3">
         {(pack?.freeLaunch ? ["quick"] as const : stateCode === "IN" ? ["quick", "full"] as const : ["quick", "full", "weak"] as const).filter(id => id !== 'full' || !pack || pack.fullReady).map((id) => {
           const copy = {
@@ -268,8 +262,14 @@ export function PracticeLaunch({ stateCode = "AZ" }: { stateCode?: SittingState 
             </Fragment>
           );
         })}
-        {stateCode === "IN" ? <div className="card"><h3>Topic Practice</h3><p>Choose a topic. Each set shows the number of questions available to your plan.</p>{pack?.topics.map(topic => <p key={topic.id}><Link href={`${site.practice}?mode=practice&area=${topic.id}`}>{topic.label}</Link></p>)}</div> : null}
       </div>
+      <TopicPracticeCards
+        sectionId={stateCode === "CT" ? "ct-topics" : "practice-topics"}
+        summary={topicSummary}
+        practiceHref={site.practice}
+        questionsHref={site.questions}
+        isPro={isPro}
+      />
       {restartMode && (
         <RestartPracticeDialog onClose={(restart) => {
           setRestartMode(null);

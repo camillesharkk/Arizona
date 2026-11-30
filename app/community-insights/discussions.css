@@ -445,3 +445,8 @@
 .community-source-filters select { width: 100%; }
 .community-source-filters > a { min-height: 44px; align-content: center; }
 .community-source-pagination { align-items: center; }
+.community-author {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}

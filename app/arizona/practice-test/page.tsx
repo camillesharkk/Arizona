@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { examConfig, officialExam } from "@/data/exam-config";
 import { AnswerExplain } from "@/components/AnswerExplain";
-import { PracticeLaunch } from "@/components/PracticeLaunch";
+import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { paths } from "@/lib/paths";
 import { pageMeta } from "@/lib/seo";
 import { eligibleExamPool } from "@/lib/quiz";
@@ -33,7 +33,7 @@ export default function PracticeTestPage() {
         </MemberCopy>
       </p>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
-        <PracticeLaunch />
+        <StatePracticeLaunch />
       </Suspense>
       <section className="card" style={{ margin: "20px 0" }}>
         <h2>What happens during and after the test?</h2>

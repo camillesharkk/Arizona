@@ -22,6 +22,7 @@ type Row = {
   created_at: Date;
   hidden: boolean;
   author: string | null;
+  avatar_url: string | null;
   mine: boolean;
   liked: boolean;
   like_count: number;
@@ -38,6 +39,7 @@ function publicPost(row: Row) {
     date: row.created_at.toISOString(),
     deleted: row.hidden,
     author: row.hidden ? null : (row.author ?? "Community member"),
+    avatarUrl: row.hidden ? null : row.avatar_url,
     mine: !row.hidden && row.mine,
     liked: !row.hidden && row.liked,
     likes: row.hidden ? 0 : row.like_count,
@@ -62,7 +64,7 @@ export function communityStore(sql = getPgSql()) {
   const columns = (viewer: string | null) => sql`
     p.id, p.parent_id, p.title, p.body, p.depth, p.created_at,
     (p.deleted_at is not null or u.deleted_at is not null) as hidden,
-    profile.nickname as author, coalesce(p.user_id = ${viewer}, false) as mine,
+    profile.nickname as author, to_jsonb(u)->>'avatar_url' as avatar_url, coalesce(p.user_id = ${viewer}, false) as mine,
     coalesce(l.liked, false) as liked, l.like_count, coalesce(r.reply_count, 0)::int as reply_count
   `;
   const counts = (viewer: string | null) => sql`

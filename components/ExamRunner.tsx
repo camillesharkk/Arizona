@@ -539,6 +539,9 @@ export function ExamRunner({
     const start = examStartParams({ mode, practice, questionCount: questions.length, plan, state: stateCode, topic: Boolean(focusArea), entryPoint });
     const attempt_id = examSaveId.current;
     trackAnalyticsEvent("exam_start", { ...start, attempt_id });
+    if (mode === "practice" && focusArea) trackAnalyticsEvent("topic_practice_start", {
+      attempt_ref: attempt_id, state: stateCode, topic_id: focusArea, question_count: questions.length, plan,
+    });
     if (start.mode === "quick10") trackEvent("quick10_start", { state: stateCode, attempt_id });
     if (start.mode === "full45") trackEvent("full45_start", { plan, state: stateCode, attempt_id });
   }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { EnglishForm } from "@/components/EnglishForm";
+import { ProfilePhotoSettings } from "@/components/ProfilePhotoSettings";
 import { PERSONAL_USE_NOTICE } from "@/lib/pricing/copy";
 import { paths } from "@/lib/paths";
 
@@ -98,6 +99,7 @@ export function AccountSettings() {
   return (
     <>
     <div className="grid grid-2">
+      <div className="grid" style={{ alignContent: "start" }}>
       <EnglishForm className="card" onSubmit={savePrefs}>
         <h2>Profile</h2>
         <label className="field">
@@ -117,6 +119,8 @@ export function AccountSettings() {
         <button className="btn btn-primary" type="submit">Save</button>
         {prefMsg && <p className="notice">{prefMsg}</p>}
       </EnglishForm>
+      <ProfilePhotoSettings />
+      </div>
       <div className="grid">
         <EnglishForm className="card" onSubmit={changePass}>
           <h2>Security</h2>

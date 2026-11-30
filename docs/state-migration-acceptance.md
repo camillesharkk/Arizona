@@ -186,3 +186,13 @@ Community Insights publishes reviewed external summaries from `data/community-ex
 - Record purchase only after the signed payment notification is validated and fulfillment has returned a committed order. Verify the order's linked entitlement can be read before emitting `entitlement_granted`. Keep provider retries, duplicate orders and refunds covered. Use `/api/billing/access/` for an authenticated entitlement readback. Keep fixture event traffic out of production reporting.
 - Sitemap entries must be public, self-canonical, indexable HTTP 200 URLs. Keep redirects, noindex pages, query states and nonexistent routes out. Use real content update dates. A route-wide loading fallback can turn an unresolved route into a streamed 200. Use loaders scoped to real pages and verify missing addresses over HTTP.
 - Run `node scripts/practice-seo-verify.mjs`, `npm run analytics:verify`, `npm run paddle:verify`, `npm run lifetime:verify`, and `node scripts/notary-seo-http-verify.mjs` against a production build with `SEO_TEST_BASE` configured. Set `SEO_FULL_SITEMAP=1` for an HTTP check of every listed route. Run the signed webhook HTTP fixture against a seeded loopback sandbox configuration before claiming order-to-entitlement coverage.
+
+## 首页信任、评价与头像
+
+发布前核对正式项目、Neon 连接端点和迁移日志，建立生产恢复点。按顺序运行 `npm run db:migrate`，其中 `024_website_reviews.sql` 创建网站评价及操作审计表，并按稳定导入键写入八条获授权的评价。 `025_profile_avatars.sql` 增加可空头像路径、唯一索引和旧文件清理队列。两个迁移均由 `schema_migrations` 记录。代码回滚时保留新增架构及已经发布的用户内容。
+
+首页 4.6 是站长维护的展示值。外部精选初始数据独立核算为 8 条、34 分、平均 4.25。站内公开、有效且同意展示的评价采用实时服务端汇总，有更新时在下一次页面请求重新计算。各州题量由练习入口的有效题过滤逻辑核对。
+
+2026-11-30 正式迁移记录：Arizona-notary 默认分支 `production`（`br-raspy-fog-a76oj2y2`）使用 Neon 恢复快照 `pre-024-025-rekaexam-20261130`（`snap-twilight-waterfall-a721lcm8`）。迁移日志确认 024 和 025 均已应用。回读确认八个不同的导入键、34 分、原始评分顺序及空的原提交日期，也确认了头像清理表。
+
+评价的导入来源、固定照片映射、后台权限及登录草稿兼容详见 [Website review migration](website-review-migration.md)。持久对象存储、权限、旧对象清理和禁用状态见 [Profile avatar migration and storage](profile-avatar-storage.md)。有存储配置时先在隔离环境验证实际上传及删除，再启用生产上传。

@@ -1,0 +1,23 @@
+.avatar {
+  display: inline-grid;
+  position: relative;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  border-radius: 50%;
+  color: #16463d;
+  background: #e4f0ee;
+  font-size: .85em;
+  font-weight: 750;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #e4f0ee;
+}

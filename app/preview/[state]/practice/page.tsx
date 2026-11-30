@@ -6,7 +6,7 @@ import { prepPageEnabled } from "@/lib/state-release";
 import { notFound } from "next/navigation";
 import { PracticeAfterword } from "@/components/PracticeAfterword";
 import { publicPracticeSamples } from "@/lib/public-practice-samples";
-import { PracticeLaunch } from "@/components/PracticeLaunch";
+import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { prepPacks, type PrepCode } from "@/lib/prep-pack";
 import { FREE_FULL_EXAMS } from "@/lib/product";
 
@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ state: string
       </p>
       {code === "NC" && <p>The approved course and official written exam are separate from this independent practice. <Link href={pack.paths.home + "#courses"}>Find an approved North Carolina course</Link> or <Link href={pack.paths.study}>review the rules in the study guide</Link>.</p>}
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
-        <PracticeLaunch stateCode={code} />
+        <StatePracticeLaunch stateCode={code} />
       </Suspense>
       {code === "NC" && <PracticeAfterword
         during="Quick 10 explains each answer as you go. Review misses by topic before or after your approved course."

@@ -1,0 +1,133 @@
+.section {
+  margin-block: 2rem;
+  scroll-margin-block-start: 5rem;
+}
+
+.section > p {
+  color: #405851;
+  margin-block: .25rem 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .875rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (min-width: 38rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
+  height: 100%;
+  padding: .875rem;
+  border: 1px solid #dae5e9;
+  border-radius: 1rem;
+  color: #17362f;
+  background: linear-gradient(145deg, #fff, rgba(247, 251, 253, .84));
+  box-shadow: inset 1px 1px 0 #fff, 0 5px 14px rgba(59, 82, 104, .08);
+}
+
+a.card {
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: #6a9189;
+}
+
+a.card:focus-visible, .bank a:focus-visible {
+  outline: 3px solid #23695d;
+  outline-offset: 3px;
+}
+
+.card h3 {
+  margin: .125rem 0 0;
+  color: #17362f;
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.card .count {
+  color: #405851;
+  font-size: .875rem;
+}
+
+.action {
+  align-self: end;
+  color: #145248;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+a.card:hover .action {
+  text-decoration: underline;
+}
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  aspect-ratio: 1;
+  border: 1px solid #e0ebee;
+  border-radius: .75rem;
+  overflow: hidden;
+  background: linear-gradient(145deg, #f3fbfc, #eaf4f4);
+}
+
+.grid > :nth-child(3n + 2) .art {
+  background: linear-gradient(145deg, #f9f8ff, #efeff8);
+}
+
+.art:has(img[hidden])::before {
+  content: "";
+  position: absolute;
+  width: .875rem;
+  height: 1.25rem;
+  border: 1px solid #67847e;
+  border-inline-start-width: 3px;
+  border-radius: 2px;
+}
+
+.art img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+@media (width < 38rem) {
+  .card {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    column-gap: .75rem;
+  }
+
+  .art {
+    grid-row: span 3;
+  }
+}
+
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin-block-start: 1rem;
+}

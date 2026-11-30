@@ -1,15 +1,17 @@
 import "server-only";
 
 import { publishedCaQuestions } from "@/data/ca-questions";
-import { examConfig } from "@/data/exam-config";
+import { examConfig, topics as azTopics } from "@/data/exam-config";
 import { publishedHiQuestions } from "@/data/hi-questions";
 import { publishedInQuestions } from "@/data/in-questions";
 import { publishedQuestions } from "@/data/questions";
 import { serverStateQuestions } from "@/data/full-state-server";
 import { presentExamQuestions, type Letter } from "@/lib/answer-sequence";
 import { pickCaFullExam, pickCaQuickExam } from "@/lib/ca-exam";
+import { caStudyTopics } from "@/lib/ca-topics";
 import { isFreeState } from "@/lib/free-state-catalog";
 import { pickHiFullExam, pickHiQuickExam } from "@/lib/hi-exam";
+import { hiStudyTopics } from "@/lib/hi-topics";
 import { revealedQuestion, stemQuestion } from "@/lib/question-stem";
 import { isActiveQuestion } from "@/lib/question-status";
 import { prepPacks, packFor } from "@/lib/prep-pack";
@@ -39,6 +41,39 @@ function accessible(question: Question, isPro: boolean) {
   return isPro || question.is_free;
 }
 
+export function eligiblePracticeBank(state: StateCode) {
+  const source = state === "AZ" ? eligibleExamPool()
+    : state === "CA" ? publishedCaQuestions()
+    : state === "HI" ? publishedHiQuestions()
+    : state === "IN" ? publishedInQuestions()
+    : isFreeState(state) ? serverStateQuestions(state)
+    : packFor(state)?.questions() || [];
+  const asOf = new Date();
+  return source.filter(question => question.state === state && isActiveQuestion(question, asOf));
+}
+
+function matchesTopic(question: Question, topic: string) {
+  return question.study_topic === topic || question.topic === topic || question.exam_area === topic;
+}
+
+export function topicPracticeSummary(state: StateCode) {
+  const bank = eligiblePracticeBank(state);
+  const definitions = packFor(state)?.topics ?? (state === "HI" ? hiStudyTopics : state === "CA" ? caStudyTopics : azTopics);
+  const counts = (questions: Question[]) => ({
+    total: questions.length,
+    free: questions.filter(question => accessible(question, false)).length,
+  });
+  // Connecticut and Indiana assign difficulty mechanically, so their tags stay out of promotion.
+  const hard = state === "CT" || state === "IN" ? [] : bank.filter(question => question.difficulty === "hard");
+  return {
+    ...counts(bank),
+    hard: counts(hard),
+    topics: definitions.map(({ id, label }) => ({
+      id, label, ...counts(bank.filter(question => matchesTopic(question, id))),
+    })).filter(topic => topic.total > 0),
+  };
+}
+
 export function drawPractice(input: {
   state: StateCode;
   mode: string;
@@ -60,14 +95,14 @@ export function drawPractice(input: {
   }
   const pack = packFor(state);
   if (state === "IN" && mode === "full") return { error: "indiana-full" };
+  if (input.focusArea && (mode === "practice" || state !== "AZ")) {
+    const topic = input.focusArea;
+    const pool = eligiblePracticeBank(state).filter(question => matchesTopic(question, topic) && accessible(question, isPro));
+    return { questions: shuffle(pool, seed).slice(0, 10), unscoredIds: [], seed };
+  }
   if (pack) {
     const source = isFreeState(state) ? serverStateQuestions(state) : pack.questions();
     const open = source.filter((question) => (state !== "NC" && !isFreeState(state)) || accessible(question, isPro));
-    if (input.focusArea) {
-      const pool = open.filter((question) => question.study_topic === input.focusArea || question.exam_area === input.focusArea);
-      const free = pool.filter((question) => question.is_free || isPro);
-      return { questions: shuffle(free.length ? free : pool.filter((question) => question.is_free), seed).slice(0, 10), unscoredIds: [], seed };
-    }
     if (mode === "quick") return { questions: pack.pickQuick(seed), unscoredIds: [], seed };
     if (mode === "full") {
       if (isFreeState(state)) {
@@ -86,11 +121,6 @@ export function drawPractice(input: {
   }
   if (state === "HI" || state === "CA") {
     const source = state === "HI" ? publishedHiQuestions() : publishedCaQuestions();
-    if (input.focusArea) {
-      const pool = source.filter((question) => question.study_topic === input.focusArea || question.exam_area === input.focusArea);
-      const free = pool.filter((question) => accessible(question, isPro));
-      return { questions: shuffle(free.length ? free : pool.filter((question) => question.is_free), seed).slice(0, 10), unscoredIds: [], seed };
-    }
     if (mode === "quick") {
       const questions = state === "HI" ? pickHiQuickExam(seed) : pickCaQuickExam(seed);
       return { questions, unscoredIds: [], seed };
@@ -105,10 +135,6 @@ export function drawPractice(input: {
     }
     const missed = new Set(input.missedIds || []);
     return { questions: source.filter((question) => missed.has(question.question_id)).slice(0, 10), unscoredIds: [], seed };
-  }
-  if (mode === "practice" && input.focusArea) {
-    const questions = eligibleExamPool({ freeOnly: !isPro }).filter(question => question.topic === input.focusArea);
-    return { questions: shuffle(questions, seed).slice(0, 10), unscoredIds: [], seed };
   }
   if (mode === "quick") {
     const questions = buildQuickExam({ isPro, seed });
@@ -138,16 +164,10 @@ export function topicPage(input: {
   wrongIds?: string[];
   unansweredIds?: string[];
 }) {
-  const source = input.state === "AZ"
-    ? publishedQuestions().filter((question) => isActiveQuestion(question))
-    : input.state === "CA" ? publishedCaQuestions()
-    : input.state === "HI" ? publishedHiQuestions()
-    : input.state === "IN" ? publishedInQuestions()
-    : isFreeState(input.state) ? serverStateQuestions(input.state)
-    : packFor(input.state)?.questions() || [];
-  let list = source.filter((question) => question.state === input.state && accessible(question, input.isPro));
+  const source = eligiblePracticeBank(input.state);
+  let list = source.filter((question) => accessible(question, input.isPro));
   const topic = input.topic && input.topic !== "all" ? input.topic : input.filter && !["all", "wrong", "unanswered"].includes(input.filter) ? input.filter : "";
-  if (topic) list = list.filter((question) => question.study_topic === topic || question.topic === topic || question.exam_area === topic);
+  if (topic) list = list.filter((question) => matchesTopic(question, topic));
   if (input.filter === "wrong") {
     const ids = new Set(input.wrongIds || []);
     list = list.filter((question) => ids.has(question.question_id));
@@ -159,7 +179,7 @@ export function topicPage(input: {
   if (input.difficulty && input.difficulty !== "all") list = list.filter((question) => question.difficulty === input.difficulty);
   const ordered = shuffle(list, input.seed);
   const page = ordered.slice(input.offset, input.offset + input.limit);
-  const topicSource = topic ? source.filter((question) => question.study_topic === topic || question.topic === topic || question.exam_area === topic) : [];
+  const topicSource = topic ? source.filter((question) => matchesTopic(question, topic)) : [];
   return {
     questions: page,
     total: ordered.length,

@@ -1,6 +1,7 @@
 "use client";
 
 let inflight: Promise<Response> | undefined;
+export const ACCOUNT_PROFILE_CHANGED = "account-profile-changed";
 
 /** Share simultaneous reads only. A later read always rechecks the server session. */
 export async function fetchAccount(options: RequestInit = {}) {
@@ -17,4 +18,9 @@ export async function fetchAccount(options: RequestInit = {}) {
 
 export function invalidateAccountRead() {
   inflight = undefined;
+}
+
+export function notifyAccountProfileChanged() {
+  invalidateAccountRead();
+  window.dispatchEvent(new Event(ACCOUNT_PROFILE_CHANGED));
 }

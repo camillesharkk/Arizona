@@ -14,6 +14,7 @@ export async function middleware(request: NextRequest) {
   if (!productionStateBlocked("IN") && (path === "/preview/indiana" || path.startsWith("/preview/indiana/"))) { const url = request.nextUrl.clone(); url.pathname = path.replace("/preview/indiana", "/indiana"); return NextResponse.redirect(url); }
   if (path.startsWith("/admin")) {
     const section = path === "/admin/community" || path.startsWith("/admin/community/") ? "社区管理"
+      : path === "/admin/reviews" || path.startsWith("/admin/reviews/") ? "网站评价管理"
       : path === "/admin/pro-grants" || path.startsWith("/admin/pro-grants/") ? "Pro 授权后台" : "运营日报";
     const token = request.cookies.get(SESSION_COOKIE)?.value;
     const user = token ? await readSessionToken(token) : null;

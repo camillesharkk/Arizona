@@ -1,6 +1,6 @@
 "use client";
 
-import { fetchAccount, invalidateAccountRead } from "@/lib/client-account";
+import { ACCOUNT_PROFILE_CHANGED, fetchAccount, invalidateAccountRead } from "@/lib/client-account";
 import { syncGuestProgress } from "@/lib/ca-sync";
 
 import Link from "next/link";
@@ -77,6 +77,13 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   const [me, setMe] = useState<(HeaderUser & { id: string }) | null>(null);
   const [authStatus, setAuthStatus] = useState<AuthStatus>("loading");
   const [returnTo, setReturnTo] = useState(pathname);
+  const [profileVersion, setProfileVersion] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setProfileVersion((version) => version + 1);
+    window.addEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
+    return () => window.removeEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,7 +111,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
       cancelled = true;
       window.clearTimeout(request);
     };
-  }, [pathname, setMemberCopy]);
+  }, [pathname, profileVersion, setMemberCopy]);
 
   useEffect(() => {
     setOpenMore(false);

@@ -1,0 +1,214 @@
+.canvas,
+.page { background: #fff; }
+
+.page {
+  --review-ink: #16352b;
+  --review-muted: #465b55;
+  --review-border: #b8c8c8;
+  --review-focus: #205b77;
+  color: var(--review-ink);
+  width: min(100% - 32px, 850px);
+  padding: clamp(30px, 6vw, 78px) 0 72px;
+}
+
+.heading,
+.summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 16px;
+}
+
+.heading { margin-bottom: 30px; }
+.heading h1 { margin: 0 0 8px; font-size: clamp(2.15rem, 6vw, 3.65rem); }
+.heading p, .summary p { margin: 0; color: var(--review-muted); }
+.summary h2, .composer h2 { margin: 0; }
+.composer h2 { margin-bottom: 15px; }
+.listSection { margin-top: 32px; }
+
+.glass {
+  border-radius: 18px;
+  border: 1px solid #dbe5ee;
+  padding: clamp(14px, 3.4vw, 24px);
+  background:
+    url("/images/website-review-frost.webp") left top / min(65%, 340px) auto no-repeat,
+    linear-gradient(140deg, rgba(251, 254, 255, .96), rgba(255, 255, 255, .96) 60%, rgba(247, 245, 255, .86)),
+    #fff;
+  box-shadow: inset 1px 1px 0 #fff, 0 2px 5px #334a6010, 0 10px 30px #47647e13;
+}
+
+.composer { scroll-margin-top: 100px; }
+
+.filters, .formColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.filters { align-items: end; margin-bottom: 20px; }
+
+.filters label,
+.field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.filters :is(input, select), .form :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid #879f9f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--review-ink);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.form textarea { resize: vertical; }
+
+.page :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--review-focus);
+  outline-offset: 3px;
+}
+
+.page :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: #9c2427;
+}
+
+.reviews {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviews > li { min-width: 0; scroll-margin-top: 100px; }
+
+.reviewHeader {
+  display: flex;
+  gap: 8px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.identity { flex: 1 1 135px; min-width: 0; }
+.identity h3 { font-size: 1.05rem; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+.stars { color: #8b5b05; letter-spacing: .07em; white-space: nowrap; }
+
+.meta,
+.reviewMeta {
+  color: var(--review-muted);
+  font-size: .875rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.meta span + time::before {
+  content: "·";
+  display: inline-block;
+  margin-inline: .38em;
+}
+
+.reviewText { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.reviewMore { margin-block: 12px; }
+.reviewMore summary { min-height: 34px; cursor: pointer; line-height: 1.55; }
+.reviewLead { white-space: pre-wrap; overflow-wrap: anywhere; }
+.moreLabel, .lessLabel { color: #205b77; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.reviewMore:not([open]) .lessLabel,
+.reviewMore[open] :is(.reviewLead, .moreLabel) { display: none; }
+
+.reviewMeta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.pagination, .formActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pagination { justify-content: center; margin-top: 22px; }
+.page a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
+.action, .pagination a { min-width: 0; min-height: 44px; text-align: center; }
+.pagination a { display: inline-flex; align-items: center; }
+
+.form, .fields { display: grid; gap: 13px; margin: 0; }
+.form p { margin: 0; }
+.fields, .rating { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.rating legend { padding: 0; font-weight: 600; }
+.ratingOptions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.ratingOption, .check { display: flex; align-items: center; gap: 6px; }
+.ratingOption { min-height: 44px; padding-inline: 4px; cursor: pointer; }
+.ratingOption span[aria-hidden] { color: #8b5b05; }
+.form input:is([type="radio"], [type="checkbox"]) { accent-color: #15523e; width: 17px; height: 17px; flex: none; }
+.check { min-height: 44px; }
+.photoChoice { padding: 2px 0; }
+.photoChoice a { margin-inline-start: 23px; }
+.error { color: #8f2124; font-size: .9rem; font-weight: 600; }
+.status:empty { margin: -6px 0; }
+.deleteConfirm p { margin-bottom: 9px; }
+.deleteButton { color: #fff; background: #962b2d; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@supports not (accent-color: auto) {
+  .form :is(.check, .ratingOption) { position: relative; }
+  .form :is(.check, .ratingOption) > input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .form :is(.check, .ratingOption) > span {
+    position: relative;
+    padding-inline-start: 24px;
+  }
+  .form :is(.check, .ratingOption) > span::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: .22em;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #416151;
+    border-radius: 3px;
+    background: #fff;
+  }
+  .form .ratingOption > span::before { border-radius: 50%; }
+  .form :is(.check, .ratingOption) > input:checked + span::before {
+    background: #15523e;
+    box-shadow: inset 0 0 0 3px #fff;
+  }
+  .form :is(.check, .ratingOption) > input:focus-visible + span::before {
+    outline: 2px solid var(--review-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (min-width: 640px) {
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+}
+
+@media (max-width: 374px) {
+  .formColumns { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page :is(a, button, input, select, textarea) { transition: none; scroll-behavior: auto; }
+}

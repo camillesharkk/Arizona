@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PracticeAfterword } from "@/components/PracticeAfterword";
-import { PracticeLaunch } from "@/components/PracticeLaunch";
+import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { prepPacks } from "@/lib/prep-pack";
 import { publicPracticeSamples } from "@/lib/public-practice-samples";
 import { pageMeta } from "@/lib/seo";
@@ -21,7 +21,7 @@ export default function Page() {
     <h1>New York Notary Practice Test</h1>
     <p>Start with Quick 10 for free and see the explanation after each answer. The New York bank has {counts.free} free questions out of {counts.published}. This site’s full practice uses {pack.fullCount} questions in {pack.fullMinutes} minutes.</p>
     <p>These original questions help you study for the NYS notary exam. <Link href={study}>Read the New York study guide</Link> or <a href="#sample-questions">see the free samples</a>.</p>
-    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><PracticeLaunch stateCode="NY" /></Suspense>
+    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch stateCode="NY" /></Suspense>
     <PracticeAfterword
       publicLanding
       during={<>Full practice shows explanations after you submit. The state’s written exam is multiple choice and allows one hour after instructions. The <a href="https://dos.ny.gov/july-december-2026-notary-written-exam-info-and-schedule">New York Department of State bulletin</a>, updated November 24, 2026 and checked November 27, reports pass or fail and gives no question count or numeric passing score.</>}

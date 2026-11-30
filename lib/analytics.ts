@@ -132,12 +132,23 @@ export function isSensitiveAnalyticsPath(pathname: string) {
     "/account",
     "/pricing",
     "/contact",
+    "/reviews",
+    "/admin/reviews",
   ];
   return prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
 export function pageViewKey(pathname: string, search = "") {
-  const query = search.replace(/^\?/, "");
+  let query = search.replace(/^\?/, "");
+  const path = pathname.replace(/\/+$/, "");
+  const params = new URLSearchParams(query);
+  if (path === "/reviews" && params.has("resume")) {
+    params.delete("resume");
+    query = params.toString();
+  } else if (["/login", "/register", "/verify-email"].includes(path) && params.get("next")?.startsWith("/reviews/")) {
+    params.delete("next");
+    query = params.toString();
+  }
   return query ? `${pathname}?${query}` : pathname;
 }
 

@@ -10,6 +10,7 @@ import { getSession } from "@/lib/session";
 import { CommunityComposer, CommunityLike, CommunityNickname, CommunityRemove, CommunityReport, CommunityShare } from "./CommunityPostForms";
 import { CommunityInsightFeed } from "./CommunityInsightFeed";
 import { CommunityAnnouncementPager } from "./CommunityAnnouncementPager";
+import { PublicAvatar } from "./PublicAvatar";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
@@ -18,8 +19,9 @@ function Message({ post }: { post: CommunityPost }) {
   return (
     <>
       {post.title && <h3>{post.title}</h3>}
-      <p className="community-meta">
-        {post.author} · <time dateTime={post.date}>{dateFormat.format(new Date(post.date))} UTC</time>
+      <p className="community-meta community-author">
+        <PublicAvatar name={post.author} src={post.avatarUrl} size={26} />
+        <span>{post.author} · <time dateTime={post.date}>{dateFormat.format(new Date(post.date))} UTC</time></span>
       </p>
       <p className="community-message">{post.body}</p>
     </>
@@ -245,7 +247,8 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
                   <p className="community-meta">Visible only to you and moderators while under review.</p>
                 </details>
               )}
-              {!member.banned && <CommunityNickname nickname={member.nickname} />}
+              {!member.banned && <><CommunityNickname nickname={member.nickname} />
+                <Link href={`${paths.account}#profile-photo`}>Manage profile photo</Link></>}
             </div>
           )}
           {!threadId && !context.banned && (

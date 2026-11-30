@@ -2,7 +2,7 @@ import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PracticeAfterword } from "@/components/PracticeAfterword";
-import { PracticeLaunch } from "@/components/PracticeLaunch";
+import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { activeCaQuestions, caQuestionCounts } from "@/data/ca-questions";
 import { CA_EXAM, caPaths } from "@/lib/ca-site";
 import { caStudyTopics } from "@/lib/ca-topics";
@@ -49,7 +49,7 @@ export default function Page() {
         Quick 10 is free and shows each explanation immediately. The official exam is a separate closed-book CPS HR test. These questions are practice, not released exam items.
       </MemberCopy></p>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
-        <PracticeLaunch stateCode="CA" />
+        <StatePracticeLaunch stateCode="CA" />
       </Suspense>
       {counts.free === counts.published && <p>
         Every California question is available for free. A free account keeps wrong answers, favorites and Daily Study synced across devices. Pro adds repeat Full 45 practice after the included sitting and a higher AI Tutor allowance. <Link href={caPaths.mistakes}>Review wrong answers</Link>

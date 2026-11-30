@@ -48,7 +48,7 @@ export function PracticeAfterword({
         <h2 id="sample-questions">Sample questions with answers and explanations</h2>
         <p><MemberCopy member={<>These items are from the published starter set.</>}>These items are from the published free set.</MemberCopy></p>
         {samples.map((q, i) => (
-          <article key={q.question_id} className="card" style={{ marginTop: 16 }}>
+          <article key={q.question_id} id={`sample-${q.question_id}`} className="card" style={{ marginTop: 16 }}>
             <h3>{i + 1}. {q.question_text}</h3>
             <ol type="A">{Object.entries(q.options).map(([letter, text]) => <li key={letter}>{text}</li>)}</ol>
             <p><strong>Answer: {q.correct}. {q.options[q.correct]}</strong></p>

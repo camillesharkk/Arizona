@@ -40,6 +40,11 @@ export function QuestionsClient({
   const topicList = topicChoices ?? pack?.topics.map(item => ({ ...item, short: item.label })) ?? topics;
   const [filter, setFilter] = useState<string>(topic ?? "all");
   const [difficulty, setDifficulty] = useState<"all" | Difficulty>("all");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("difficulty") === "hard") {
+      setDifficulty("hard");
+    }
+  }, []);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, "A" | "B" | "C" | "D">>({});
   const [progress, setProgress] = useState(() => loadProgress(stateCode));
