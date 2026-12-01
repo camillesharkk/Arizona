@@ -7,7 +7,7 @@ import { testLoader } from "./pack-test-utils.mjs";
 
 const load = testLoader();
 const { prepPacks } = load("lib/prep-pack.ts");
-const { drawPractice } = load("lib/practice-draw.ts");
+const { drawPractice, eligiblePracticeBank, questionByBankId } = load("lib/practice-draw.ts");
 const { publicPracticeSamples, publicPracticeSampleVersions } = load("lib/public-practice-samples.ts");
 const { resolveAnswerEvidence } = load("lib/answer-evidence.ts");
 const { explanationParts } = load("lib/explanation.ts");
@@ -16,7 +16,49 @@ const ledger = new Map(readFileSync("docs/question-bank-audit/evidence.jsonl", "
   .trim().split("\n").map(line => JSON.parse(line)).map(row => [row.id, row]));
 
 const questionsPages = { MO: "missouri", RI: "rhode-island", WI: "wisconsin", OR: "oregon", NM: "new-mexico" };
-const { serverStateQuestions } = load("data/full-state-server.ts");
+const addedQuestionStates = [
+  "AR", "CA", "CO", "CT", "HI", "IL", "IN", "LA", "ME", "MD", "MT", "NE", "NV", "NJ",
+  "NY", "NC", "PA", "TX", "UT", "VT", "WY",
+];
+const { publicQuestionPageSamples, publicArizonaTopicSamples } = load("lib/public-practice-samples.ts");
+const { arizonaTopicNotes } = load("data/arizona-public-topic-notes.ts");
+const additionalQuestionPaths = { CA: "/california/questions/", HI: "/hawaii/questions/" };
+
+function verifyReviewedSample(sample, state) {
+  const question = questionByBankId(sample.question_id);
+  assert.ok(question?.is_free, sample.question_id);
+  assert.equal(question.state, state);
+  assert.equal(question.version, sample.version);
+  assert.ok(sample.options[sample.correct]?.trim(), sample.question_id);
+  assert.ok(Object.keys(sample.options).filter(letter => letter !== sample.correct).every(letter => sample.optionFeedback[letter]?.trim()), sample.question_id);
+  assert.ok(resolveAnswerEvidence(sample).href?.startsWith("https://"));
+  const review = ledger.get(sample.question_id);
+  assert.match(review?.status, /^(verified_unchanged|revised_rechecked)$/);
+  assert.equal(review.version, question.version);
+  const fingerprint = createHash("sha256").update(JSON.stringify([
+    question.state, question.question_id, question.version, question.question_text, question.scenario_text,
+    ...["A", "B", "C", "D"].map(letter => [question[`option_${letter.toLowerCase()}`], question.option_feedback?.[letter]]),
+    question.correct_option, question.explanation, question.source_id, question.source_reference,
+    question.effective_from, question.topic, question.study_topic, question.is_free,
+  ])).digest("hex");
+  assert.equal(review.contentSha256, fingerprint, sample.question_id);
+}
+
+for (const state of addedQuestionStates) {
+  const samples = publicQuestionPageSamples(state);
+  assert.equal(samples.length, 5, `${state}: five audited free samples`);
+  for (const sample of samples) verifyReviewedSample(sample, state);
+}
+for (const [topic, note] of Object.entries(arizonaTopicNotes)) {
+  const samples = publicArizonaTopicSamples(topic);
+  const count = topic === "copy-certification" ? 0 : topic === "electronic-ron" ? 1 : 2;
+  assert.equal(samples.length, count, topic);
+  assert.ok(note.paragraphs.length && note.sources.length, topic);
+  for (const sample of samples) {
+    verifyReviewedSample(sample, "AZ");
+    assert.equal(questionByBankId(sample.question_id).topic, topic);
+  }
+}
 
 for (const state of ["NY", "OH", "NC", ...Object.keys(questionsPages)]) {
   assert.ok(Object.hasOwn(publicPracticeSampleVersions, state), state);
@@ -24,24 +66,9 @@ for (const state of ["NY", "OH", "NC", ...Object.keys(questionsPages)]) {
   assert.equal(samples.length, Object.keys(publicPracticeSampleVersions[state]).length);
   assert.ok(samples.length >= (state === "NC" ? 3 : 5) && samples.length <= 6);
   if (questionsPages[state]) assert.equal(samples.length, 5, state);
-  const bank = questionsPages[state] ? serverStateQuestions(state) : prepPacks[state].questions();
   for (const sample of samples) {
-    const question = bank.find(row => row.question_id === sample.question_id);
-    assert.ok(question?.is_free);
-    assert.equal(question.state, state);
-    assert.ok(["A", "B", "C", "D"].filter(letter => letter !== sample.correct).every(letter => sample.optionFeedback[letter]?.trim()));
+    verifyReviewedSample(sample, state);
     assert.ok(prepPacks[state].topics.some(topic => sample.guideHref === `${prepPacks[state].paths.study}#${topic.id}`));
-    assert.ok(resolveAnswerEvidence(sample).href?.startsWith("https://"));
-    const review = ledger.get(sample.question_id);
-    assert.match(review.status, /^verified_/);
-    assert.equal(review.version, question.version);
-    const fingerprint = createHash("sha256").update(JSON.stringify([
-      question.state, question.question_id, question.version, question.question_text, question.scenario_text,
-      ...["A", "B", "C", "D"].map(letter => [question[`option_${letter.toLowerCase()}`], question.option_feedback?.[letter]]),
-      question.correct_option, question.explanation, question.source_id, question.source_reference,
-      question.effective_from, question.topic, question.study_topic, question.is_free,
-    ])).digest("hex");
-    assert.equal(review.contentSha256, fingerprint, sample.question_id);
   }
   if (state === "NC" || questionsPages[state]) continue;
   const start = examStartParams({ mode: "full", questionCount: prepPacks[state].fullCount, plan: "free", state });
@@ -66,31 +93,39 @@ if (process.env.PRACTICE_SEO_BASE) {
   const bundles = staticFiles.filter(file => file.endsWith(".js"))
     .map(file => readFileSync(join(dist, file), "utf8"));
   assert.ok(bundles.length);
-  const ohio = serverStateQuestions("OH");
-  for (const [state, bank] of [
-    ["NY", prepPacks.NY.questions()], ["OH", ohio],
-    ...Object.keys(questionsPages).map(state => [state, serverStateQuestions(state)]),
-  ]) {
-    const approved = publicPracticeSampleVersions[state];
-    const protectedStems = bank.filter(question => !Object.hasOwn(approved, question.question_id));
+  const publishedPages = [
+    ...Object.entries(questionsPages).map(([state, slug]) => [state, `/${slug}/questions/`, publicQuestionPageSamples(state)]),
+    ...addedQuestionStates.map(state => [state, additionalQuestionPaths[state] ?? prepPacks[state].paths.questions, publicQuestionPageSamples(state)]),
+    ...Object.keys(arizonaTopicNotes).map(topic => ["AZ", `/arizona/questions/${topic}/`, publicArizonaTopicSamples(topic), topic]),
+  ];
+  const allPublicIds = new Set([...publishedPages.flatMap(([, , samples]) => samples.map(sample => sample.question_id)),
+    ...["NY", "NC", "OH"].flatMap(state => Object.keys(publicPracticeSampleVersions[state]))]);
+  const banks = new Map([...new Set(publishedPages.map(([state]) => state).concat("OH"))]
+    .map(state => [state, eligiblePracticeBank(state)]));
+  for (const [state, bank] of banks) {
+    const protectedStems = bank.filter(question => !allPublicIds.has(question.question_id));
     assert.ok(protectedStems.length > 0);
     for (const question of protectedStems) {
       const jsonStem = JSON.stringify(question.question_text).slice(1, -1);
       assert.ok(!bundles.some(bundle => bundle.includes(question.question_text) || bundle.includes(jsonStem)),
         `${question.question_id} is present in a client chunk`);
     }
-    const page = questionsPages[state] ? `/${questionsPages[state]}/questions/` : prepPacks[state].paths.practice;
+    console.log(`${state}: inspected ${bundles.length} client chunks for ${protectedStems.length} non-sample questions.`);
+  }
+  const olderPracticePages = ["NY", "OH", "NC"].map(state => [state, prepPacks[state].paths.practice, null]);
+  for (const [state, page, samples, topic] of [...publishedPages, ...olderPracticePages]) {
+    const publicIds = new Set((samples ?? publicPracticeSamples(state)).map(sample => sample.question_id));
+    const protectedStems = banks.get(state).filter(question => !publicIds.has(question.question_id));
     for (const headers of [{}, { RSC: "1" }]) {
       const response = await fetch(base + page, { headers });
-      assert.equal(response.status, 200);
+      assert.equal(response.status, 200, page);
       const markup = await response.text();
       assert.ok(!markup.includes("previous_versions"));
-      if (questionsPages[state] && !headers.RSC) {
+      if (samples && !headers.RSC) {
         const document = html.parse(markup);
         const section = document.querySelector('main section[aria-labelledby="sample-questions"]');
-        assert.ok(section && !section.closest('[hidden]') && !section.closest('template'), page);
-        const cards = section.querySelectorAll("article");
-        const samples = publicPracticeSamples(state);
+        if (samples.length) assert.ok(section && !section.closest('[hidden]') && !section.closest('template'), page);
+        const cards = section?.querySelectorAll("article") ?? [];
         assert.deepEqual(cards.map(card => card.id), Array.from(samples, sample => `sample-${sample.question_id}`));
         for (const [index, sample] of samples.entries()) {
           const card = cards[index];
@@ -100,11 +135,15 @@ if (process.env.PRACTICE_SEO_BASE) {
           assert.equal(card.querySelector(".answer-source a")?.getAttribute("href"), resolveAnswerEvidence(sample).href);
           assert.equal(card.querySelector("time")?.getAttribute("datetime"), sample.last_verified_at);
         }
+        if (topic) {
+          const note = document.querySelector('main section[aria-labelledby="topic-rule"]');
+          assert.ok(note && !note.closest("[hidden]") && note.querySelectorAll("a").length > 0, topic);
+        }
       }
       for (const question of protectedStems) {
         assert.ok(!markup.includes(question.question_text), `${question.question_id} is present in the practice response`);
       }
     }
-    console.log(`${state}: inspected HTML, RSC and ${bundles.length} client chunks for ${protectedStems.length} non-sample questions.`);
+    console.log(`${page}: inspected HTML and RSC for ${protectedStems.length} non-sample questions.`);
   }
 }

@@ -204,7 +204,7 @@
     outline-color: CanvasText;
   }
 }
-body:has(.public-question-page) {
+body:has(.public-question-page, .public-learning-page) {
   background: #fff;
 }
 

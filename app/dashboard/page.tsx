@@ -12,6 +12,7 @@ export const metadata = pageMeta({
   title: "Dashboard",
   description: "Your Arizona notary study progress, scores, and readiness.",
   path: paths.dashboard,
+  index: false,
 });
 
 export default async function DashboardPage() {

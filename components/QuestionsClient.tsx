@@ -56,6 +56,7 @@ export function QuestionsClient({
   const [submitting, setSubmitting] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [nextPageError, setNextPageError] = useState("");
   const [pastIndex, setPastIndex] = useState<number | null>(null);
   const [isPro, setIsPro] = useState(false);
   const [authReady, setAuthReady] = useState(false);
@@ -135,6 +136,7 @@ export function QuestionsClient({
   useEffect(() => {
     if (!authReady || loadedKey !== modeKey || seed == null) return;
     let cancel = false;
+    setNextPageError("");
     const snapshot = progressRef.current;
     fetch("/api/practice/batch/", {
       method: "POST",
@@ -156,8 +158,7 @@ export function QuestionsClient({
         const body = await response.json().catch(() => ({}));
         if (cancel) return;
         if (!response.ok) {
-          setSubmitError(body.error || "Could not load these questions.");
-          setServed([]);
+          setBootError(true);
           return;
         }
         const list = (body.questions || []) as Question[];
@@ -233,6 +234,7 @@ export function QuestionsClient({
     }
     if (paging.current) return;
     paging.current = true;
+    setNextPageError("");
     const offset = pageMeta.nextOffset;
     try {
       const response = await fetch("/api/practice/batch/", {
@@ -253,7 +255,7 @@ export function QuestionsClient({
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setSubmitError(body.error || "Could not load the next questions. Your answers are still here.");
+        setNextPageError(body.error || "Could not load the next questions. Your answers are still here.");
         return;
       }
       const list = (body.questions || []) as Question[];
@@ -264,6 +266,8 @@ export function QuestionsClient({
       });
       setOrder((current) => [...(current || []), ...list.map((item) => item.question_id)]);
       setPageMeta({ total: body.total || 0, nextOffset: body.nextOffset ?? null, freeCount: body.freeCount || 0, topicCount: body.topicCount || 0 });
+    } catch {
+      setNextPageError("Could not load the next questions. Your answers are still here.");
     } finally {
       paging.current = false;
     }
@@ -328,10 +332,6 @@ export function QuestionsClient({
 
   if (!authReady) return <LoadingNote />;
 
-  if (!q && !proOnlyTopic) {
-    return <p>No questions match these filters.</p>;
-  }
-
   return (
     <div>
       <div className="tool-row">
@@ -395,7 +395,7 @@ export function QuestionsClient({
             Free Quick 10
           </MemberCopy></Link>
         </div>
-      ) : done ? (
+      ) : q && done ? (
         <div className="card">
           <h2>You finished this set.</h2>
           <p>{correctSession} of {active.length} correct in this sitting.</p>
@@ -511,6 +511,12 @@ export function QuestionsClient({
                     progress={`${safeIdx + 1} / ${active.length}`}
                   />
                   {submitting ? <SubmitStatus /> : null}
+                  {nextPageError && (
+                    <p className="form-error" role="alert">
+                      {nextPageError}{" "}
+                      <button className="btn btn-ghost" type="button" onClick={() => void loadNextPage()}>Retry next questions</button>
+                    </p>
+                  )}
                   {submitError ? (
                     <p className="form-error" role="alert">
                       {submitError}{" "}
@@ -522,7 +528,7 @@ export function QuestionsClient({
             />
         )}
       </div>
-      ) : null}
+      ) : <p role="status">No questions match these filters.</p>}
     </div>
   );
 }

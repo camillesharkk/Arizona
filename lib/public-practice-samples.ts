@@ -1,9 +1,14 @@
 import "server-only";
 
-import { serverStateQuestions } from "@/data/full-state-server";
+import { additionalPublicReferences, arizonaTopicVersions, questionPageVersions } from "@/data/public-question-approvals";
 import { resolveAnswerEvidence } from "@/lib/answer-evidence";
-import { prepPacks } from "@/lib/prep-pack";
+import { caPaths } from "@/lib/ca-site";
+import { hiPaths } from "@/lib/hi-site";
+import { paths as azPaths } from "@/lib/paths";
+import { questionByBankId } from "@/lib/practice-draw";
+import { packFor } from "@/lib/prep-pack";
 import { isActiveQuestion } from "@/lib/question-status";
+import type { StateCode, TopicId } from "@/lib/types";
 
 // An entry approves only this reviewed revision for public display, never a replacement.
 export const publicPracticeSampleVersions = {
@@ -18,6 +23,27 @@ export const publicPracticeSampleVersions = {
 };
 
 export const publicQuestionPageTopics = {
+  AR: "commissioning, identification, copy certification, journals, and stamps",
+  CA: "commission qualifications, acknowledgments, identification, journals, and immigration advertising",
+  CO: "commissioning, acknowledgments, identification, stamps, and journals",
+  CT: "commissioning, identification, acknowledgments, copy certification, and conflicts",
+  HI: "commission qualifications, client identification, oaths, stamps, and journals",
+  IL: "commissioning, identification, jurats, journals, and conflicts",
+  IN: "commission eligibility, jurats, acknowledgments, certificates, and seals",
+  LA: "commission eligibility, bonds, parish rules, authentic acts, and mandates",
+  ME: "commissioning, conflicts, journals, identification, and copy certification",
+  MD: "commissioning, conflicts, identification, journals, and fees",
+  MT: "commissioning, identification, journal privacy, stamp security, and acknowledgments",
+  NE: "commission eligibility, relatives, seals, identification, and venue",
+  NV: "personal appearance, when authority begins, family conflicts, records, and certificates",
+  NJ: "commissioning, the county oath, conflicts, identification, and copy certification",
+  NY: "appointment, exam exemptions, fees, journals, and electronic notarization",
+  NC: "identification, acknowledgments, certificates, conflicts, and fees",
+  PA: "commission eligibility, education, identification, notarial acts, and journals",
+  TX: "education, appointment, personal appearance, oaths, and seals",
+  UT: "commissioning, jurats, copy certification, journals, and remote notarization",
+  VT: "commissioning, exemptions, identification, certificates, and remote authority",
+  WY: "commissioning, stamps, acknowledgments, remote notarization, and fees",
   MO: "commissioning, conflicts of interest, journals, fees, and remote notarization",
   RI: "commissioning, jurats, copy certification, fees, and journals",
   WI: "commissioning, bonds, acknowledgments, contact changes, and remote notarization",
@@ -44,34 +70,50 @@ const publicReferences: Partial<Record<string, string>> = {
   "nm-008": "New Mexico Notary Handbook, Copy certifications, p. 8 https://www.sos.nm.gov/wp-content/uploads/2023/10/Notary-Handbook-100223.pdf#page=8",
 };
 
-export function publicPracticeSamples(state: keyof typeof publicPracticeSampleVersions) {
-  const pack = prepPacks[state];
-  const approved = Object.entries(publicPracticeSampleVersions[state]);
-  const questions = hasPublicQuestionPage(state) ? serverStateQuestions(state) : pack.questions();
-  const bank = new Map(questions.map(question => [question.question_id, question]));
-  return approved.flatMap(([id, version]) => {
-    const q = bank.get(id);
+function approvedSamples(state: StateCode, versions: Record<string, number>, topicFilter?: TopicId) {
+  const pack = packFor(state);
+  const paths = pack?.paths ?? (state === "CA" ? caPaths : state === "HI" ? hiPaths : azPaths);
+  return Object.entries(versions).flatMap(([id, version]) => {
+    const q = questionByBankId(id);
     if (!q || q.state !== state || !q.is_free || q.version !== version || !isActiveQuestion(q) ||
-      !q.last_verified_at || !q.option_feedback || !q.study_topic) return [];
-    const reference = publicReferences[id] ?? q.source_reference;
+      q.scenario_text || (topicFilter && q.topic !== topicFilter) || !q.last_verified_at || !q.option_feedback) return [];
+    const reference = publicReferences[id] ?? additionalPublicReferences[id] ?? q.source_reference;
     if (!resolveAnswerEvidence({ ...q, source_reference: reference }).href) return [];
-    const topic = pack.topics.find(topic => topic.id === q.study_topic);
+    const studyId = q.study_topic ?? q.topic;
+    const topic = pack?.topics.find(topic => topic.id === studyId);
 
     return [{
       question_id: q.question_id,
       state: q.state,
       version: q.version,
       question_text: q.question_text,
-      options: { A: q.option_a, B: q.option_b, C: q.option_c, D: q.option_d },
+      options: Object.fromEntries(Object.entries({
+        A: q.option_a, B: q.option_b, C: q.option_c, D: q.option_d,
+      }).filter(([, text]) => text.trim())),
       correct: q.correct_option,
       explanation: q.explanation,
       optionFeedback: q.option_feedback,
       source_id: q.source_id,
       source_reference: reference,
       last_verified_at: q.last_verified_at,
-      moreHref: `${pack.paths.practice}?mode=practice&area=${encodeURIComponent(q.study_topic)}`,
-      guideHref: topic ? `${pack.paths.study}#${encodeURIComponent(topic.id)}` : undefined,
-      cardsHref: `${pack.paths.studyCards}?topic=${encodeURIComponent(q.study_topic)}`,
+      moreHref: `${paths.practice}?mode=practice&area=${encodeURIComponent(studyId)}`,
+      guideHref: topic ? `${paths.study}#${encodeURIComponent(topic.id)}` : undefined,
+      cardsHref: `${paths.studyCards}?topic=${encodeURIComponent(studyId)}`,
     }];
   });
+}
+
+export function publicPracticeSamples(state: keyof typeof publicPracticeSampleVersions) {
+  return approvedSamples(state, publicPracticeSampleVersions[state]);
+}
+
+export function publicQuestionPageSamples(state: keyof typeof publicQuestionPageTopics) {
+  if (Object.hasOwn(questionPageVersions, state)) {
+    return approvedSamples(state, questionPageVersions[state as keyof typeof questionPageVersions]);
+  }
+  return publicPracticeSamples(state as keyof typeof publicPracticeSampleVersions);
+}
+
+export function publicArizonaTopicSamples(topic: TopicId) {
+  return approvedSamples("AZ", arizonaTopicVersions, topic);
 }

@@ -6,6 +6,7 @@ export const metadata = pageMeta({
   title: "Sign in",
   description: "Sign in to save Arizona notary practice scores and your wrong-answer notebook.",
   path: paths.login,
+  index: false,
 });
 
 export default function LoginPage() {

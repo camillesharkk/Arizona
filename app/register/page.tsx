@@ -7,6 +7,7 @@ export const metadata = pageMeta({
   title: "Create a free Arizona Exam account",
   description: "Register to sync practice tests, mistakes, and study progress in the cloud.",
   path: paths.register,
+  index: false,
 });
 
 export default function RegisterPage() {

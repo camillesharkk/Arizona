@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prepPageEnabled } from "@/lib/state-release";
 import { notFound } from "next/navigation";
 import { StudyCardsClient } from "@/components/StudyCardsClient";
+import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 import { prepPacks, type PrepCode } from "@/lib/prep-pack";
 import type { PublicStudyCard } from "@/lib/study-cards";
 
@@ -29,7 +30,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     pending: false,
   }));
   return (
-    <main className="wrap hero">
+    <main className="wrap hero public-learning-page">
       <h1>{pack.name} study cards</h1>
       <p className="lede">{cards.length} independent cards. These are not copies of the question stems.</p>
       {code === "NY" && <p>Review <Link href={pack.paths.studyCards + "?topic=appointment"}>notarial terms and acts</Link>, compare <Link href={pack.paths.studyCards + "?topic=fees"}>which fee applies</Link>, or work through <Link href={pack.paths.studyCards + "?topic=electronic"}>electronic notarization and identity rules</Link>. Then practice the same topic with new questions.</p>}
@@ -42,6 +43,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         practiceBaseHref={pack.paths.practice}
         guideBaseHref={code === "NY" ? pack.paths.study : undefined}
       />
+      <PublicStudyCardExamples state={code} cards={cards} />
     </main>
   );
 }

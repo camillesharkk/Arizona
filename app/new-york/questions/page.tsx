@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "New York Notary Practice Questions",
-  description: "Study 203 published New York notary questions with explanations and official references.",
+  description: "Read original New York notary questions about appointment, exam exemptions, fees, journals, and electronic notarization.",
   path: "/new-york/questions/",
   index: true,
 });

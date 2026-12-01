@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Louisiana Notary Practice Questions",
-  description: "Study 203 published Louisiana notary questions with explanations and official references.",
+  description: "Read original Louisiana notary questions on qualifying, bonds, parish rules, authentic acts, and mandates with official sources.",
   path: "/louisiana/questions/",
   index: true,
 });

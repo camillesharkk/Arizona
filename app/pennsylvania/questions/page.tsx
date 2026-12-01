@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Pennsylvania Notary Practice Questions",
-  description: "Study 203 published Pennsylvania notary questions with explanations and official references.",
+  description: "Review Pennsylvania commission requirements, education, identification, notarial acts, and journals with official sources.",
   path: "/pennsylvania/questions/",
   index: true,
 });

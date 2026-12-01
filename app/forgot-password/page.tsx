@@ -2,7 +2,7 @@ import { AuthForm } from "@/components/AuthForm";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
-export const metadata = pageMeta({ title: "Forgot password", description: "Reset your Arizona Exam password.", path: paths.forgot });
+export const metadata = pageMeta({ title: "Forgot password", description: "Reset your Arizona Exam password.", path: paths.forgot, index: false });
 
 export default function ForgotPage() {
   return (

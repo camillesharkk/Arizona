@@ -9,6 +9,7 @@ export const metadata = pageMeta({
   title: "Delete account",
   description: "Permanently delete your Arizona Exam account.",
   path: paths.accountDelete,
+  index: false,
 });
 
 export default async function DeleteAccountPage() {

@@ -1,0 +1,61 @@
+import "server-only";
+
+// Exact approved revisions. See docs/question-bank-audit/evidence.jsonl.
+export const questionPageVersions = {
+  AR: { "ar-001": 1, "ar-004": 1, "ar-005": 1, "ar-006": 1, "ar-007": 1 },
+  CA: { "ca-001": 1, "ca-007": 1, "ca-021": 1, "ca-031": 1, "ca-026": 1 },
+  CO: { "co-001": 1, "co-004": 1, "co-005": 1, "co-006": 1, "co-007": 1 },
+  CT: { "ct-001": 1, "ct-033": 2, "ct-065": 1, "ct-117": 1, "ct-161": 1 },
+  HI: { "hi-001": 1, "hi-066": 2, "hi-098": 1, "hi-108": 1, "hi-124": 1 },
+  IL: { "il-001": 1, "il-005": 1, "il-006": 1, "il-007": 1, "il-009": 1 },
+  IN: { "in-005": 1, "in-051": 1, "in-070": 1, "in-102": 1, "in-134": 1 },
+  LA: { "la-004": 2, "la-005": 2, "la-007": 1, "la-009": 1, "la-081": 1 },
+  ME: { "me-001": 1, "me-004": 1, "me-006": 1, "me-008": 1, "me-009": 1 },
+  MD: { "md-001": 1, "md-005": 1, "md-006": 1, "md-007": 1, "md-009": 1 },
+  MT: { "mt-001": 1, "mt-003": 1, "mt-004": 1, "mt-005": 1, "mt-006": 1 },
+  NE: { "ne-001": 1, "ne-003": 1, "ne-005": 1, "ne-006": 1, "ne-007": 1 },
+  NV: { "nv-005": 1, "nv-003": 1, "nv-004": 1, "nv-006": 1, "nv-010": 1 },
+  NJ: { "nj-001": 1, "nj-004": 1, "nj-005": 1, "nj-006": 1, "nj-010": 1 },
+  NC: { "nc-001": 1, "nc-033": 1, "nc-069": 1, "nc-105": 1, "nc-140": 1 },
+  PA: { "pa-001": 1, "pa-004": 1, "pa-012": 1, "pa-015": 1, "pa-019": 1 },
+  TX: { "tx-001": 1, "tx-002": 1, "tx-003": 1, "tx-005": 1, "tx-007": 1 },
+  UT: { "ut-001": 1, "ut-002": 1, "ut-003": 1, "ut-004": 1, "ut-007": 1 },
+  VT: { "vt-001": 1, "vt-003": 1, "vt-004": 1, "vt-005": 1, "vt-008": 1 },
+  WY: { "wy-001": 1, "wy-003": 1, "wy-004": 1, "wy-008": 1, "wy-009": 1 },
+};
+
+export const arizonaTopicVersions = {
+  "az-001": 1, "az-002": 1, "az-007": 1, "az-008": 1, "az-012": 1, "az-013": 1,
+  "az-016": 1, "az-017": 1, "az-020": 1, "az-021": 1, "az-024": 1, "az-025": 1,
+  "az-029": 1, "az-030": 1, "az-034": 1, "az-035": 1, "az-208": 1,
+};
+
+export const additionalPublicReferences: Partial<Record<string, string>> = {
+  "ar-001": "Arkansas Secretary of State Notary and Apostille Customer Manual, p. 13 https://www.sos.arkansas.gov/uploads/bcs/NOTARYAPOSTILLECustomerManual_%28July_2026%29.pdf#page=13",
+  "ar-006": "Arkansas Secretary of State Notary Handbook, p. 8 https://www.sos.arkansas.gov/uploads/bcs/NotaryHandbook2025.pdf#page=12",
+  "ar-007": "Arkansas Secretary of State Notary Handbook, p. 7 https://www.sos.arkansas.gov/uploads/bcs/NotaryHandbook2025.pdf#page=11",
+  "ca-007": "2026 California Notary Public Handbook, pp. 12–13 https://notary.cdn.sos.ca.gov/forms/notary-handbook-current.pdf#page=13",
+  "ca-021": "2026 California Notary Public Handbook, Civil Code §1185(b), p. 47 https://notary.cdn.sos.ca.gov/forms/notary-handbook-current.pdf#page=47",
+  "ca-026": "2026 California Notary Public Handbook, Government Code §8219.5, p. 40 https://notary.cdn.sos.ca.gov/forms/notary-handbook-current.pdf#page=40",
+  "ca-031": "2026 California Notary Public Handbook, Government Code §8206(a)(1), p. 32 https://notary.cdn.sos.ca.gov/forms/notary-handbook-current.pdf#page=32",
+  "co-001": "Colorado Secretary of State, Notary Program Rules, Rule 2.1.3 https://www.coloradosos.gov/pubs/rule_making/CurrentRules/8CCR1505-11Notary.pdf#page=3",
+  "ct-001": "Connecticut Notary Public Manual, §2.1 https://portal.ct.gov/-/media/sots/business-services/notary/state_of_connecticut_notary_public_manual_rev2023.pdf#page=6",
+  "ct-065": "Connecticut Notary Public Manual, §4.2 https://portal.ct.gov/-/media/sots/business-services/notary/state_of_connecticut_notary_public_manual_rev2023.pdf#page=10",
+  "ct-117": "Connecticut Notary Public Manual, §4.11 https://portal.ct.gov/-/media/sots/business-services/notary/state_of_connecticut_notary_public_manual_rev2023.pdf#page=16",
+  "ct-161": "Connecticut Notary Public Manual, §§4.15–4.16 https://portal.ct.gov/-/media/sots/business-services/notary/state_of_connecticut_notary_public_manual_rev2023.pdf#page=20",
+  "il-005": "Illinois Notary Public Act, 5 ILCS 312/6-102(d)(3) https://www.ilga.gov/documents/legislation/ilcs/documents/000503120K6-102.htm",
+  "il-006": "Illinois Notary Public Act, 5 ILCS 312/6-101(c) and 6-102(b) https://www.ilga.gov/Documents/legislation/ilcs/documents/000503120K6-101.htm https://www.ilga.gov/documents/legislation/ilcs/documents/000503120K6-102.htm",
+  "il-009": "Illinois Secretary of State Notary Public Handbook, Performing Notarizations FAQ, p. 26 https://www.ilsos.gov/content/dam/publications/pdf_publications/ipub16.pdf#page=26",
+  "in-051": "Indiana Secretary of State, 2025 County Recorders presentation, Forms of Notarial Acts https://www.in.gov/sboa/files/Grosser_SOS-Business-Services-Division_Notary.pdf#page=2",
+  "in-070": "Indiana Secretary of State, 2025 County Recorders presentation, Forms of Notarial Acts https://www.in.gov/sboa/files/Grosser_SOS-Business-Services-Division_Notary.pdf#page=2",
+  "in-102": "Indiana Secretary of State, 2025 County Recorders presentation, Notarial Certificates https://www.in.gov/sboa/files/Grosser_SOS-Business-Services-Division_Notary.pdf#page=5",
+  "in-134": "Indiana Secretary of State, 2025 County Recorders presentation, Notary Seals https://www.in.gov/sboa/files/Grosser_SOS-Business-Services-Division_Notary.pdf#page=4",
+  "nj-004": "New Jersey Notary Public Manual, Chapter 4 https://www.nj.gov/treasury/revenue/pdf/notarypublicmanual.pdf#page=8",
+  "nj-005": "New Jersey Notary Public Manual, Chapter 3 https://www.nj.gov/treasury/revenue/pdf/notarypublicmanual.pdf#page=7",
+  "nj-006": "New Jersey Notary Public Manual, Chapter 7, Documentation https://www.nj.gov/treasury/revenue/pdf/notarypublicmanual.pdf#page=17",
+  "nj-010": "New Jersey Notary Public Manual, Chapter 7, Copy Certification Requirements https://www.nj.gov/treasury/revenue/pdf/notarypublicmanual.pdf#page=17",
+  "nc-001": "North Carolina General Statutes, Chapter 10B, G.S. 10B-3(22)a https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_10B.html",
+  "nc-033": "North Carolina General Statutes, Chapter 10B, G.S. 10B-3(1)c.i https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_10B.html",
+  "ut-003": "Utah Code §46-1-2(4) https://le.utah.gov/xcode/Title46/Chapter1/C46-1-S2_2026050620260506.pdf",
+  "ut-007": "Utah Code §46-1-3.6(1) https://le.utah.gov/xcode/Title46/Chapter1/C46-1-S3.6_2026050620260506.pdf",
+};

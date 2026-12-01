@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StudyCardsClient } from "@/components/StudyCardsClient";
+import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 import { caCards } from "@/data/ca-cards";
 import { caPaths } from "@/lib/ca-site";
 import { caStudyTopics } from "@/lib/ca-topics";
@@ -31,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const { topic } = await searchParams;
   const known = topic && caStudyTopics.some((item) => item.id === topic);
   return (
-    <main className="wrap hero">
+    <main className="wrap hero public-learning-page">
       <h1>California Notary Study Cards</h1>
       <p className="lede">Flip a card for the rule. Use Previous and Next when you want the next one. Cards do not advance on their own.</p>
       <StudyCardsClient
@@ -42,6 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         dailyHref={caPaths.daily}
         practiceBaseHref={caPaths.practice}
       />
+      <PublicStudyCardExamples state="CA" cards={cards} />
     </main>
   );
 }

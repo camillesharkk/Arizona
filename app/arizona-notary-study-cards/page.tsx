@@ -6,6 +6,7 @@ import { isTopicSlug, publicStudyCards } from "@/lib/study-cards";
 import { hasArizonaPro } from "@/lib/entitlements";
 import { getSession } from "@/lib/session";
 import { StudyCardsClient } from "@/components/StudyCardsClient";
+import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 
 export const metadata = pageMeta({
   title: "Arizona Notary Study Cards",
@@ -22,10 +23,11 @@ export default async function StudyCardsPage({
   const session = await getSession();
   const pro = await hasArizonaPro(session?.id);
   const cards = publicStudyCards(pro);
-  const freeCards = publicStudyCards(false).filter((card) => !card.locked && !card.pending).length;
+  const freeDeck = pro ? publicStudyCards(false) : cards;
+  const freeCards = freeDeck.filter((card) => !card.locked && !card.pending).length;
   const allCards = publicStudyCards(true).filter((card) => !card.pending).length;
   return (
-    <main className="wrap hero">
+    <main className="wrap hero public-learning-page">
       <h1>Arizona Notary Study Cards</h1>
       <p className="lede">Flip a card for the rule. Use Previous and Next when you want the next one. Cards do not advance on their own.</p>
       {pro ? (
@@ -36,6 +38,7 @@ export default async function StudyCardsPage({
         </p>
       )}
       <StudyCardsClient initialCardId={card} cards={cards} initialTopic={isTopicSlug(topic) ? topic : "all"} />
+      <PublicStudyCardExamples state="AZ" cards={freeDeck} />
     </main>
   );
 }

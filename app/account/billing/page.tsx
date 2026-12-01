@@ -6,6 +6,7 @@ export const metadata = pageMeta({
   title: "Billing & Access",
   description: "View Arizona Pro purchases, promotions used, and refund eligibility.",
   path: paths.billing,
+  index: false,
 });
 
 export default function BillingPage() {

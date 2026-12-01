@@ -9,6 +9,8 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { StatePracticeLaunch } from '@/components/StatePracticeLaunch';
 import { PracticeAfterword } from '@/components/PracticeAfterword';
+import { PublicStateQuestionBank } from '@/components/PublicStateQuestionBank';
+import { PublicStudyCardExamples } from '@/components/PublicStudyCardExamples';
 import { CloudMistakes } from '@/components/CloudMistakes';
 import { DailyStudyClient } from '@/components/DailyStudyClient';
 import { FreeStateGuide, FreeStateSources } from '@/components/FreeStatePages';
@@ -76,26 +78,17 @@ export default async function Page({ params, searchParams }: {
   if (section === 'study-cards') {
     const query = await searchParams;
     const cards = pack.cards.map(item => ({ ...item, topic: item.study, back: item.rule, sourceLabel: item.source, locked: false, pending: false }));
-    return <main className="wrap hero"><h1>{state[1]} Study Cards</h1><p>{cards.length} independent rule cards with official references.</p>
+    return <main className="wrap hero public-learning-page"><h1>{state[1]} Study Cards</h1><p>{cards.length} independent rule cards with official references.</p>
       <StudyCardsClient cards={cards} initialTopic={pack.topics.some(item => item.id === query.topic) ? query.topic! : 'all'} initialCardId={query.card}
-        topics={pack.topics} cardsHref={site.studyCards} dailyHref={site.daily} practiceBaseHref={site.practice} /></main>;
+        topics={pack.topics} cardsHref={site.studyCards} dailyHref={site.daily} practiceBaseHref={site.practice} />
+      <PublicStudyCardExamples state={code} cards={cards} />
+    </main>;
   }
   if (section === 'questions') {
     const query = await searchParams;
-    if (hasPublicQuestionPage(code)) return <main className="wrap hero public-question-page">
-      <h1>{state[1]} Notary Practice Questions</h1>
-      <p>Review {publicQuestionPageTopics[code]}. These original practice questions are separate from the state’s official assessment.</p>
-      <PracticeAfterword readOnly samples={publicPracticeSamples(code)} links={[]} />
-      <p className="tool-row">
-        <Link className="btn btn-primary" href={`${site.practice}?mode=quick`}>Start Free {state[1]} Quick 10</Link>
-        <Link href={site.study}>{state[1]} study guide</Link>
-        <Link href={site.resources}>Official {state[1]} resources</Link>
-      </p>
-      <section id="question-bank" aria-labelledby="interactive-questions">
-        <h2 id="interactive-questions">Interactive question bank</h2>
-        <QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} focusOnLoad={false} />
-      </section>
-    </main>;
+    if (hasPublicQuestionPage(code)) return <PublicStateQuestionBank code={code} name={state[1]} paths={site}>
+      <QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} focusOnLoad={false} />
+    </PublicStateQuestionBank>;
     if (code === 'OH') return <main className="wrap hero" data-public-practice>
       <h1>Ohio Notary Questions and Answers</h1>
       <p>Review original Ohio scenarios with answers, explanations and official references. Use the question bank to answer on your own, or <a href="#sample-questions">read the worked examples</a>.</p>

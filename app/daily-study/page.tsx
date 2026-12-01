@@ -8,6 +8,7 @@ export const metadata = pageMeta({
   title: "Daily Study",
   description: "Today’s Arizona notary cards and questions, plus the reviews that are due.",
   path: paths.daily,
+  index: false,
 });
 
 export default async function DailyStudyPage() {
