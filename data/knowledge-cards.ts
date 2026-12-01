@@ -77,7 +77,7 @@ export const knowledgeCards: Flashcard[] = [
     boundary: "If the right thumb is unavailable, use the left thumb or any available finger and say so in the journal. If no print is physically possible, record that fact and the reason. A foreclosure trustee's deed and a deed of release and reconveyance are listed exceptions.",
     example: "The signer at a closing lost the right thumb years ago and can use the left one. You take the left print and write that down.",
     mixup: "A remote session does not automatically cancel this. The remote exception has its own two conditions.",
-    question_ids: ["az-203", "az-206"],
+    question_ids: ["az-203", "az-208"],
     source_id: "ars_41_254",
   },
   {
@@ -89,7 +89,6 @@ export const knowledgeCards: Flashcard[] = [
     front: "Why is the journal condition for a remote deed under review?",
     back: "A.R.S. § 41-254(D)(3) conditions the remote thumbprint exception on a credential number in the journal and at least seven years of recording retention. The administrative rule for credential analysis excludes the serial or identification number from that journal description.",
     rule: "The statute and A.A.C. R2-12-1309(A)(5) address the same journal number in different ways. How those provisions work together remains under review.",
-    question_ids: ["az-206"],
     source_id: "ars_41_254",
     compare: {
       left: "Ordinary deed print",

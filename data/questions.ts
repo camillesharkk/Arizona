@@ -30,7 +30,9 @@ function publish(drafts: Draft[]): Question[] {
     effective_from: q.effective_from ?? "2024-01-01",
     effective_to: questionDrawHold(q.question_id),
     last_verified_at: questionReviewDate(q.question_id, q.last_verified_at ?? "2026-08-01"),
-  })), azQuestionEdits);
+  })), azQuestionEdits).map((q) => (
+    azQuestionEdits[q.question_id]?.replacementId ? { ...q, status: "retired" } : q
+  ));
 }
 
 const drafts: Draft[] = [
@@ -1190,7 +1192,7 @@ const drafts: Draft[] = [
 export const questions: Question[] = publish([...drafts, ...expansionDrafts, ...wave2Drafts, ...scenarioDrafts]);
 
 export function historicalAzQuestions(): Question[] {
-  return questions.filter((q) => q.status === "published");
+  return questions.filter((q) => q.status === "published" || q.status === "retired");
 }
 
 export function publishedQuestions(): Question[] {

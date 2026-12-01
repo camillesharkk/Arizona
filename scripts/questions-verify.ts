@@ -2,12 +2,14 @@
  * Question-bank quality gate. Run: npm run questions:verify
  * Does not invent legal answers. Flags gaps for human review.
  */
-import { questions, publishedQuestions } from "../data/questions.ts";
+import { historicalAzQuestions, questions, publishedQuestions } from "../data/questions.ts";
 import { sources } from "../data/sources.ts";
 import { examConfig, topics } from "../data/exam-config.ts";
 import { chapters } from "../data/study-guide.ts";
+import { azExamDayExercises } from "../data/az-exam-day-exercises.ts";
 import { questionReviewTimestamps } from "../data/question-review-dates.ts";
 import { isActiveQuestion } from "../lib/question-status.ts";
+import { resolveQuestionVersion } from "../lib/question-version.ts";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 type Letter = (typeof LETTERS)[number];
@@ -36,6 +38,15 @@ function normText(s: string) {
 
 const published = publishedQuestions();
 const all = questions;
+
+const retiredDeed = historicalAzQuestions().find((q) => q.question_id === "az-206");
+const replacementDeed = published.find((q) => q.question_id === "az-208");
+if (retiredDeed?.status !== "retired" || !resolveQuestionVersion(retiredDeed, 1)) {
+  fail("az-206: retired original must still resolve for historical version-1 attempts");
+}
+if (published.some((q) => q.question_id === "az-206") || replacementDeed?.replaces_question_id !== "az-206") {
+  fail("az-206/az-208: only the reviewed replacement belongs in the active bank");
+}
 
 info(`Total bank rows: ${all.length}`);
 info(`Published + active: ${published.length}`);
@@ -198,8 +209,19 @@ const chapterOnly = chapters.filter((ch) => !topicIds.has(ch.topic as (typeof to
 if (!chapterOnly.length) {
   info("  All study-guide chapters map onto an exam topic id. Extra chapters (exam-day, after-exam) reuse topic=commission.");
 }
-const examDayQs = published.filter((q) => /exam day|open.book|passing score/i.test(q.question_text));
-if (examDayQs.length === 0) warn("No published questions specifically drill exam-day / open-book procedure (study chapter exam-day).");
+const examDayTopics = ["exam-materials", "retake-wait"];
+if (azExamDayExercises.length !== examDayTopics.length ||
+    !examDayTopics.every((id) => azExamDayExercises.some((exercise) => exercise.id === id))) {
+  fail("exam-day: missing or duplicate exercise for exam materials or retake waiting period");
+}
+for (const exercise of azExamDayExercises) {
+  if (exercise.status !== "reviewed" || !sources[exercise.sourceId] || !exercise.sourceSection.trim() ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(exercise.verifiedOn) || !exercise.prompt.trim() ||
+      !exercise.rule.trim() || !exercise.reasoning.trim() || !exercise.options[exercise.answer] ||
+      !LETTERS.every((letter) => exercise.options[letter]?.text.trim() && exercise.options[letter]?.feedback.trim())) {
+    fail(`exam-day/${exercise.id}: incomplete reviewed exercise or source evidence`);
+  }
+}
 const afterQs = published.filter((q) => /bond|oath|filing|commission issu/i.test(q.question_text));
 if (afterQs.length === 0) warn("Few/no questions on post-exam commissioning steps (bond/oath/filing).");
 

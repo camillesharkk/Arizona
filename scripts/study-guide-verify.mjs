@@ -8,6 +8,21 @@ const localStorage = {
 };
 const load = testLoader({}, { window: new EventTarget(), localStorage, Event });
 const { loadProgress, saveProgress } = load("lib/storage.ts");
+const { guestAttemptFromSitting } = load("lib/guest-sitting-attempt.ts");
+const retiredAttempt = guestAttemptFromSitting({
+  done: true,
+  examId: "legacy-az-206",
+  state: "AZ",
+  mode: "quick",
+  seed: 206,
+  startedAt: Date.parse("2026-11-18T12:00:00Z"),
+  questionIds: ["az-206"],
+  questionVersions: { "az-206": 1 },
+  answers: { "az-206": "C" },
+});
+assert.equal(retiredAttempt?.questionIds[0], "az-206", "guest archive resolves the retired original ID");
+assert.equal(retiredAttempt?.questionVersions["az-206"], 1, "guest archive preserves the historical version");
+assert.equal(retiredAttempt?.correctIds.length + retiredAttempt?.wrongIds.length, 1, "guest archive can score the stored answer");
 localStorage.setItem("az-notary-session", "stale-legacy@example.invalid");
 localStorage.setItem("az-notary-progress", JSON.stringify({ chapterReads: ["commission"] }));
 assert.equal(loadProgress("AZ", null).chapterReads[0], "commission", "AZ guest history keeps its original key");
@@ -57,6 +72,15 @@ for (const slug of ["arizona", "new-york", "pennsylvania", "louisiana", "connect
     assert.ok(html.includes(`href="#${id}"`), `${slug}/${id} is in the chapter directory`);
     assert.ok((body.match(/<h3>/g) || []).length >= 4, `${slug}/${id} has sections, example and facts`);
     assert.ok(body.includes("Official source:"), `${slug}/${id} has a source`);
+    if (slug === "arizona" && id === "exam-day") {
+      const exercises = [...body.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
+      assert.equal(exercises.length, 2, "Exam-Day Strategy renders two free exercises in HTML");
+      for (const [, exercise] of exercises) {
+        for (const content of ["<summary>", "Correct answer", "Rule", "Reasoning", "Option feedback", "https://azsos.gov/business/notary", "Verified"]) {
+          assert.ok(exercise.includes(content), `Exam-day exercise contains ${content}`);
+        }
+      }
+    }
     if (slug !== "arizona") {
       assert.ok(!body.includes("/arizona"), `${slug}/${id} keeps learning links in its state`);
       assert.ok(body.includes(`/${slug}/practice/?mode=practice`), `${slug}/${id} links to topic practice`);
