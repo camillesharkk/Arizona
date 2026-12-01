@@ -136,7 +136,7 @@
 .sample-frame {
   position: relative;
   isolation: isolate;
-  background: #e8ecdf;
+  background: var(--sidebar-background);
   border: 1px solid var(--line);
   border-radius: 19px;
   padding: clamp(14px, 2.1vw, 29px);
@@ -184,7 +184,7 @@
   padding: 8px 12px;
   font: inherit;
   color: var(--ink);
-  background: white;
+  background: var(--glass-control);
   border: 1px solid var(--control-line);
   border-radius: 7px;
   text-align: left;
@@ -245,7 +245,7 @@
 .editorial-community-foot { margin-top: 20px; align-items: center; font-size: .9375rem; }
 .editorial-community-foot p { margin: 0; color: var(--muted); }
 
-.editorial-learning { background: #e8ecdf; padding-block: var(--section-space); }
+.editorial-learning { background: var(--sidebar-background); padding-block: var(--section-space); }
 .editorial-learning-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: clamp(22px, 5vw, 84px); }
 .editorial-learning-grid > div:first-child > p:not(.editorial-kicker) { color: var(--muted); max-width: 40ch; }
 .learning-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }

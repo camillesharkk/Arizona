@@ -4,7 +4,7 @@
 }
 
 .section > p {
-  color: #405851;
+  color: var(--muted);
   margin-block: .25rem 1rem;
 }
 
@@ -36,11 +36,11 @@
   gap: .25rem;
   height: 100%;
   padding: .875rem;
-  border: 1px solid #dae5e9;
-  border-radius: 1rem;
-  color: #17362f;
-  background: linear-gradient(145deg, #fff, rgba(247, 251, 253, .84));
-  box-shadow: inset 1px 1px 0 #fff, 0 5px 14px rgba(59, 82, 104, .08);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--glass-fill);
+  box-shadow: var(--card-shadow);
 }
 
 a.card {
@@ -48,30 +48,30 @@ a.card {
 }
 
 a.card:hover {
-  border-color: #6a9189;
+  border-color: var(--control-line);
 }
 
 a.card:focus-visible, .bank a:focus-visible {
-  outline: 3px solid #23695d;
+  outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
 
 .card h3 {
   margin: .125rem 0 0;
-  color: #17362f;
+  color: var(--ink);
   font-size: 1rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .card .count {
-  color: #405851;
+  color: var(--muted);
   font-size: .875rem;
 }
 
 .action {
   align-self: end;
-  color: #145248;
+  color: var(--brand);
   font-size: .875rem;
   font-weight: 650;
 }
@@ -86,14 +86,10 @@ a.card:hover .action {
   place-items: center;
   width: 3.75rem;
   aspect-ratio: 1;
-  border: 1px solid #e0ebee;
+  border: 1px solid var(--line);
   border-radius: .75rem;
   overflow: hidden;
-  background: linear-gradient(145deg, #f3fbfc, #eaf4f4);
-}
-
-.grid > :nth-child(3n + 2) .art {
-  background: linear-gradient(145deg, #f9f8ff, #efeff8);
+  background: var(--bg-2);
 }
 
 .art:has(img[hidden])::before {
@@ -101,7 +97,7 @@ a.card:hover .action {
   position: absolute;
   width: .875rem;
   height: 1.25rem;
-  border: 1px solid #67847e;
+  border: 1px solid var(--control-line);
   border-inline-start-width: 3px;
   border-radius: 2px;
 }

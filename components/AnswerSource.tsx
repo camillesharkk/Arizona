@@ -30,10 +30,7 @@ export function AnswerSource({ question }: { question: AnswerEvidenceFields }) {
           </span>
         ))}
       </p>
-      <p>
-        Last verified{" "}
-        {date ? <time dateTime={date}>{date}</time> : "Date unavailable"}
-      </p>
+      {date && <p>Last verified <time dateTime={date}>{date}</time></p>}
     </div>
   );
 }

@@ -496,7 +496,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
           top: 80,
           margin: "0 auto",
           maxWidth: 480,
-          background: "#fff",
+          background: "var(--surface)",
           display: actionMessage ? "block" : "none",
         }}
       >
@@ -548,7 +548,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
             aria-modal="true"
             aria-labelledby="mistake-prompt-title"
             tabIndex={-1}
-            style={{ maxWidth: 480, margin: "18vh auto", background: "#fff" }}
+            style={{ maxWidth: 480, margin: "18vh auto", background: "var(--surface)" }}
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="mistake-prompt-title">{prompt.copy.title}</h2>

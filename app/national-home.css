@@ -53,9 +53,7 @@
   position: relative;
   padding: 74px 0 62px;
   text-align: center;
-  background:
-    radial-gradient(ellipse at 12% 30%, #e9f0ffb3, transparent 48%),
-    radial-gradient(ellipse at 88% 65%, #e4faf0c4, transparent 46%), #fff;
+  background: var(--bg);
 }
 .home-hero .home-container {
   position: relative;
@@ -111,7 +109,7 @@
   padding: 0 48px 0 18px;
   font: inherit;
   font-size: 16px;
-  background: #fff;
+  background: var(--surface);
   color: var(--home-ink);
   box-shadow: 0 3px 10px #254c6c05;
 }
@@ -151,7 +149,7 @@
   padding: 6px;
   border: 1px solid var(--home-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 14px 38px #203a5926;
 }
 .home-state-list[hidden] {
@@ -170,7 +168,7 @@
   min-height: 52px;
   border: 0;
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   padding: 10px 12px;
   text-align: left;
   font: inherit;
@@ -368,7 +366,7 @@
 .home-carousel-controls button {
   border: 1px solid var(--control-line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   width: 46px;
   height: 46px;
   color: var(--home-blue-dark);

@@ -1,8 +1,8 @@
 .panel {
   scroll-margin-block-start: 6rem;
-  background: linear-gradient(135deg, rgb(251 255 255 / 95%), rgb(249 247 255 / 82%));
-  border: 1px solid #dce9ee;
-  box-shadow: inset 1px 1px #fff, 0 10px 25px rgb(43 69 93 / 7%);
+  background: var(--glass-fill);
+  border: 1px solid var(--card-edge);
+  box-shadow: var(--card-shadow);
 }
 
 .layout {
@@ -20,9 +20,9 @@
   gap: .25rem;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid #d6e4eb;
+  border: 1px solid var(--line);
   border-radius: .875rem;
-  background: linear-gradient(135deg, #f9ffff, #eff0fa);
+  background: var(--bg-2);
 }
 
 .preview canvas {
@@ -51,12 +51,12 @@
   padding-inline: .65rem;
   border: 1px solid #6b8580;
   border-radius: .5rem;
-  background: #fff;
+  background: var(--glass-control);
   color: #16463d;
 }
 
 .fields :is(input, button):focus-visible {
-  outline: 2px solid #195c50;
+  outline: 2px solid var(--focus-color);
   outline-offset: 3px;
 }
 

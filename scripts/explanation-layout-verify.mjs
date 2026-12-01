@@ -42,6 +42,8 @@ const componentLoader = testLoader({
 const q = componentLoader("data/questions.ts")
   .publishedQuestions()
   .find((item) => item.question_id === "az-001");
+assert.match(q.last_verified_at, /^\d{4}-\d{2}-\d{2}$/);
+const verifiedMarkup = `Last verified <time dateTime="${q.last_verified_at}">${q.last_verified_at}</time>`;
 const { AnswerResult } = componentLoader("components/AnswerResult.tsx");
 const result = renderToStaticMarkup(
   React.createElement(AnswerResult, {
@@ -62,9 +64,8 @@ assert.match(
   "Supporting reasons need their own visible section",
 );
 assert.match(result, /Four years/);
-assert.match(
-  result,
-  /Last verified <time dateTime="2026-09-01">2026-09-01<\/time>/,
+assert.ok(
+  result.includes(verifiedMarkup),
   "Recorded verification dates remain intact",
 );
 const expanded = renderToStaticMarkup(
@@ -103,7 +104,7 @@ assert.match(compactOpen, /aria-expanded="true"/);
 assert.match(compactOpen, /Hide detailed explanation/);
 assert.doesNotMatch(compactOpen, /answer-option-comparison"[^>]* hidden=""/);
 assert.match(compactOpen, /Official source/);
-assert.match(compactOpen, /Last verified <time dateTime="2026-09-01">2026-09-01<\/time>/);
+assert.ok(compactOpen.includes(verifiedMarkup));
 
 const { AnswerExplain } = componentLoader("components/AnswerExplain.tsx");
 const staticAnswer = renderToStaticMarkup(
@@ -149,7 +150,7 @@ const unresolved = renderToStaticMarkup(React.createElement(AnswerSource, {
   question: { source_id: "unknown", source_reference: "", last_verified_at: "" },
 }));
 assert.match(unresolved, /Official source.*Reference unavailable · Link unavailable/);
-assert.match(unresolved, /Last verified Date unavailable/);
+assert.doesNotMatch(unresolved, /Last verified|Date unavailable/);
 console.log(
   "Answer rendering keeps the rule visible, separates reasoning and option feedback, honors expanded, and preserves official evidence.",
 );

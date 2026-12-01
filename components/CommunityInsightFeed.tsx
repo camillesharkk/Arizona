@@ -70,7 +70,7 @@ export function CommunityInsightFeed({ insights, activity, memberPosts, signedIn
   sources?: ReturnType<typeof filterCommunitySources>;
 }) {
   const metrics = new Map(activity?.map((item) => [item.id, item] as const));
-  const reviewed = insights.map((insight) => ({ insight, activity: metrics.get(insight.id), image: thumbnailFor(insight) }))
+  const reviewed = insights.map((insight) => ({ insight, activity: metrics.get(insight.id), image: thumbnailFor(insight), publishedAt: sourceDate(insight.source) }))
     .sort((a, b) => engagement(b.activity) - engagement(a.activity) || b.insight.updatedAt.localeCompare(a.insight.updatedAt));
   const spotlight = showHighlights ? [
     ...reviewed.map(({ insight, activity, image }) => ({
@@ -123,7 +123,7 @@ export function CommunityInsightFeed({ insights, activity, memberPosts, signedIn
         <h2 id="community-editorial-heading">External discussions</h2>
         {sources && <CommunitySourceControls sources={sources} />}
         <div className="community-editorial-list">
-          {reviewed.map(({ insight, activity, image }) => (
+          {reviewed.map(({ insight, activity, image, publishedAt }) => (
             <article className="card community-insight-post" key={insight.id} id={`insight-${insight.id}`} aria-labelledby={`title-${insight.id}`}>
               <div className="community-insight-image"><Thumbnail name={image} /></div>
               <div className="community-insight-content">
@@ -134,7 +134,7 @@ export function CommunityInsightFeed({ insights, activity, memberPosts, signedIn
                 <div className="community-source-links">
                   {publicSourceUrl(insight.platform, insight.postUrl) && <a className="btn btn-ghost card-action" href={insight.postUrl} target="_blank" rel="noopener noreferrer">{sourceLinkLabel(insight.platform, insight.source)} <span aria-hidden="true">↗</span></a>}
                   {insight.officialUrl && <a className="btn btn-ghost card-action" href={insight.officialUrl} target="_blank" rel="noopener noreferrer">Official reference <span aria-hidden="true">↗</span></a>}
-                  <span className="community-meta">{sourceDate(insight.source) ? <time dateTime={sourceDate(insight.source)!}>{sourceDate(insight.source)}</time> : "Date unavailable"}</span>
+                  {publishedAt && <time className="community-meta" dateTime={publishedAt}>{publishedAt}</time>}
                   <span className="community-meta">Last checked <time dateTime={insight.checkedAt}>{insight.checkedAt}</time></span>
                 </div>
               </div>

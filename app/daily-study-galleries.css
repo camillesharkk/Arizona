@@ -76,9 +76,9 @@
   aspect-ratio: 1;
   color: var(--ink);
   background: var(--brand-soft);
-  border: 1px solid rgba(255, 255, 255, .88);
+  border: 1px solid var(--line);
   border-radius: 50%;
-  box-shadow: 0 7px 20px rgba(46, 77, 112, .15);
+  box-shadow: var(--card-shadow);
   text-align: center;
 }
 
@@ -97,9 +97,8 @@
   max-inline-size: 88%;
   margin-block-end: 11%;
   padding: .32rem .8rem;
-  background: rgba(249, 252, 255, .93);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, .9);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink);
   font-size: clamp(.9rem, 1.4vw, 1.25rem);
@@ -109,7 +108,7 @@
 
 a.daily-state-tile { text-decoration: none; }
 a.daily-state-tile .daily-state-caption > span { text-decoration: underline; text-underline-offset: .15em; }
-a.daily-state-tile:hover .daily-state-caption { background: #fff; }
+a.daily-state-tile:hover .daily-state-caption { background: var(--bg-2); }
 .daily-state-tile[aria-current="true"] { border-color: var(--brand-dark); }
 
 .daily-state-caption strong {
@@ -247,7 +246,7 @@ a.daily-state-tile:hover .daily-state-caption { background: #fff; }
   border: 1px solid rgba(255, 255, 255, .95);
   border-radius: clamp(12px, 1.5vw, 20px);
   background: var(--bg-2);
-  box-shadow: 0 7px 19px rgba(46, 77, 112, .15);
+  box-shadow: var(--card-shadow);
   color: var(--ink);
   text-align: center;
   font: inherit;

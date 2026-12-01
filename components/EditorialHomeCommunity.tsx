@@ -39,7 +39,7 @@ export function EditorialHomeCommunity({ insights, updatedAt }: { insights: Insi
               {item.postUrl && <a href={item.postUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>}
               {item.officialUrl && <a href={item.officialUrl}>Official reference ↗</a>}
             </div>
-            <small>{item.publishedAt ? <time dateTime={item.publishedAt}>{item.publishedAt}</time> : "Date unavailable"} · Checked <time dateTime={item.checkedAt}>{item.checkedAt}</time></small>
+            <small>{item.publishedAt && <><time dateTime={item.publishedAt}>{item.publishedAt}</time> · </>}Checked <time dateTime={item.checkedAt}>{item.checkedAt}</time></small>
           </article>
         ))}
       </div>

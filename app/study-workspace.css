@@ -3,7 +3,6 @@
 
 .study-sidebar,
 .study-drawer {
-  --sidebar-background: #e8ede1;
   background: var(--sidebar-background);
   color: var(--ink);
 }

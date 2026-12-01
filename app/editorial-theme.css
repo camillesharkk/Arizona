@@ -1,11 +1,14 @@
 :root {
+  /* Community Insights palette. See docs/visual-standard.md. */
+  color-scheme: light;
   --bg: #f6f5ee;
   --bg-2: #edf1e7;
+  --sidebar-background: #e8ede1;
   --surface: #fffefa;
   --ink: #173c36;
   --muted: #5c6e63;
   --line: #d9dfd4;
-  --control-line: #839789;
+  --control-line: #74897c;
   --brand: #205d4e;
   --brand-hover: #194c40;
   --brand-dark: #173c36;
@@ -39,8 +42,14 @@
 
 @media (forced-colors: active) {
   :root {
+    --bg: Canvas;
+    --bg-2: Canvas;
+    --sidebar-background: Canvas;
+    --surface: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
     --focus-color: CanvasText;
-    --glass-fill: Canvas;
+    --control-line: ButtonText;
     --card-edge: CanvasText;
     --card-shadow: none;
   }
