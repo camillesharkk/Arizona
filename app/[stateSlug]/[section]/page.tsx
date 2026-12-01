@@ -14,6 +14,7 @@ import { PublicStudyCardExamples } from '@/components/PublicStudyCardExamples';
 import { CloudMistakes } from '@/components/CloudMistakes';
 import { DailyStudyClient } from '@/components/DailyStudyClient';
 import { FreeStateGuide, FreeStateSources } from '@/components/FreeStatePages';
+import { MontanaNotaryGuides, montanaGuideMetadata } from '@/components/MontanaNotaryGuides';
 import { freeStateContent } from '@/data/free-state-content';
 import { freeStateCatalog, freeStateFeatures, freeStateForSlug, freeStatePaths, releasedFreeStates } from '@/lib/free-state-catalog';
 import { productionStateBlocked } from '@/lib/state-release';
@@ -32,6 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   const { stateSlug, section } = await params;
   const state = freeStateForSlug(stateSlug);
   if (!state) return {};
+  if (state[0] === 'MT' && (section === 'become-a-notary' || section === 'exam-guide')) {
+    return montanaGuideMetadata(section, releasedFreeStates.includes('MT') && process.env.VERCEL_ENV !== 'preview');
+  }
   if (section === 'questions' && hasPublicQuestionPage(state[0])) return pageMeta({
     title: `${state[1]} Notary Practice Questions | Answers & Explanations`,
     description: `Read free ${state[1]} notary sample questions with answers and official sources. Review ${publicQuestionPageTopics[state[0]]}.`,
@@ -63,6 +67,9 @@ export default async function Page({ params, searchParams }: {
   const state = freeStateForSlug(stateSlug);
   if (!state || !sections.includes(section) || productionStateBlocked(state[0]) || !freeStateContent[state[0]]) notFound();
   const code = state[0];
+  if (code === 'MT' && (section === 'become-a-notary' || section === 'exam-guide')) {
+    return <MontanaNotaryGuides guide={section} />;
+  }
   const content = freeStateContent[code]!;
   const site = freeStatePaths(stateSlug);
   const pack = prepPacks[code];
