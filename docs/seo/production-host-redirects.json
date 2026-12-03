@@ -1,0 +1,79 @@
+{
+  "utc": "2026-12-03T15:17:51.593164+00:00",
+  "rows": [
+    {
+      "url": "http://arizonanotaryprep.com/",
+      "status": 200,
+      "final": "https://arizonanotaryprep.com/",
+      "chain": [
+        [
+          308,
+          "https://arizonanotaryprep.com/"
+        ]
+      ]
+    },
+    {
+      "url": "http://arizonanotaryprep.com/missouri/questions/?ref=seo-check",
+      "status": 200,
+      "final": "https://arizonanotaryprep.com/missouri/questions/?ref=seo-check",
+      "chain": [
+        [
+          308,
+          "https://arizonanotaryprep.com/missouri/questions/?ref=seo-check"
+        ]
+      ]
+    },
+    {
+      "url": "http://www.arizonanotaryprep.com/",
+      "status": 200,
+      "final": "https://arizonanotaryprep.com/",
+      "chain": [
+        [
+          308,
+          "https://www.arizonanotaryprep.com/"
+        ],
+        [
+          308,
+          "https://arizonanotaryprep.com/"
+        ]
+      ]
+    },
+    {
+      "url": "http://www.arizonanotaryprep.com/missouri/questions/?ref=seo-check",
+      "status": 200,
+      "final": "https://arizonanotaryprep.com/missouri/questions/?ref=seo-check",
+      "chain": [
+        [
+          308,
+          "https://www.arizonanotaryprep.com/missouri/questions/?ref=seo-check"
+        ],
+        [
+          308,
+          "https://arizonanotaryprep.com/missouri/questions/?ref=seo-check"
+        ]
+      ]
+    },
+    {
+      "url": "https://www.arizonanotaryprep.com/",
+      "status": 200,
+      "final": "https://arizonanotaryprep.com/",
+      "chain": [
+        [
+          308,
+          "https://arizonanotaryprep.com/"
+        ]
+      ]
+    },
+    {
+      "url": "https://www.arizonanotaryprep.com/missouri/questions/?ref=seo-check",
+      "status": 200,
+      "final": "https://arizonanotaryprep.com/missouri/questions/?ref=seo-check",
+      "chain": [
+        [
+          308,
+          "https://arizonanotaryprep.com/missouri/questions/?ref=seo-check"
+        ]
+      ]
+    }
+  ]
+}

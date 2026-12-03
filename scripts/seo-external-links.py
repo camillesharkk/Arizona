@@ -72,6 +72,9 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--include", type=Path, help="Additional newline-separated source URLs to check")
+    cache = parser.add_mutually_exclusive_group()
+    cache.add_argument("--reuse", type=Path, help="Reuse HTTP 200 observations from an earlier inventory")
+    cache.add_argument("--reuse-same-run", type=Path, help="Reuse attempted transport outcomes from this audit run")
     args = parser.parse_args()
     crawl = json.loads(args.crawl.read_text(encoding="utf-8-sig"))
     paths = external_links(crawl)
@@ -79,14 +82,26 @@ def main():
         if url.strip():
             paths[url.strip()].add("(editorial source review)")
 
-    targets = sorted({urldefrag(url).url for url in paths if is_official(url)})
+    cols = ["observed_at_utc", "url", "status", "final_url", "content_type", "redirects", "attempts", "detail", "site_paths"]
+    scoped = {urldefrag(url).url for url in paths if is_official(url)}
+    results = {}
+    prior_inventory = args.reuse_same_run or args.reuse
+    if prior_inventory:
+        with prior_inventory.open(newline="", encoding="utf-8-sig") as previous:
+            for row in csv.DictReader(previous):
+                url = urldefrag(row["url"]).url
+                can_reuse = bool(row["attempts"]) if args.reuse_same_run else row["status"] == "200"
+                if can_reuse and url in scoped:
+                    results[url] = {key: row[key] for key in cols if key not in {"url", "site_paths"}}
+
+    reused = len(results)
+    targets = sorted(scoped - results.keys())
     random.Random(0).shuffle(targets)
     host_slots = {urlsplit(url).hostname: threading.Semaphore(2) for url in targets}
     observed = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        results = dict(zip(targets, pool.map(lambda url: inspect(url, host_slots[urlsplit(url).hostname]), targets)))
+        results.update(zip(targets, pool.map(lambda url: inspect(url, host_slots[urlsplit(url).hostname]), targets)))
 
-    cols = ["observed_at_utc", "url", "status", "final_url", "content_type", "redirects", "attempts", "detail", "site_paths"]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     totals = Counter()
     with args.output.open("w", newline="", encoding="utf-8-sig") as output:
@@ -96,7 +111,7 @@ def main():
             result = results.get(urldefrag(url).url, {"status": "outside-source-scope"})
             totals[str(result["status"])] += 1
             writer.writerow({"observed_at_utc": observed, "url": url, **result, "site_paths": " | ".join(sorted(referring))})
-    print(json.dumps({"observed_at_utc": observed, "transport_requests": len(targets), "url_rows": len(paths), "statuses": totals}))
+    print(json.dumps({"observed_at_utc": observed, "checked_targets": len(targets), "reused_targets": reused, "url_rows": len(paths), "statuses": totals}))
 
 
 if __name__ == "__main__":

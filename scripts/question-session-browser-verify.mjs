@@ -115,10 +115,12 @@ try {
     const secondOption = page.locator('.q-option').first();
     const secondChoice = await secondOption.innerText();
     await secondOption.click();
+    await page.locator('.q-option.correct').first().waitFor(options);
     await page.locator('.answer-result').first().waitFor(options);
     const secondBatch = getBatch();
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.deepEqual((await (await secondBatch).json()).questionIds, first.questionIds);
+    await page.locator('.q-option.correct').first().waitFor(options);
     await page.locator('.answer-result').first().waitFor(options);
     assert.equal(await page.locator('.quiz-stem').first().innerText(), secondStem);
     assert.ok((await page.locator('.q-option[aria-pressed=true]').first().innerText()).startsWith(secondChoice));

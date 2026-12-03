@@ -1,0 +1,47 @@
+{
+  "origin": "https://arizonanotaryprep.com",
+  "environment": "Edge Chromium, 390px",
+  "checkedAt": "2026-12-03T15:18:50.784Z",
+  "audit": {
+    "AZ": {
+      "batch": 200,
+      "freeRedacted": 10,
+      "keyboardAnswer": true,
+      "secondQuestionSurvivesRefresh": true,
+      "sameOrderedSet": true,
+      "priorFeedback": true
+    },
+    "NY": {
+      "batch": 200,
+      "freeRedacted": 10,
+      "keyboardAnswer": true,
+      "secondQuestionSurvivesRefresh": true,
+      "sameOrderedSet": true,
+      "priorFeedback": true
+    },
+    "NC": {
+      "batch": 200,
+      "freeRedacted": 10,
+      "keyboardAnswer": true,
+      "secondQuestionSurvivesRefresh": true,
+      "sameOrderedSet": true,
+      "priorFeedback": true
+    },
+    "WY": {
+      "batch": 200,
+      "freeRedacted": 10,
+      "keyboardAnswer": true,
+      "secondQuestionSurvivesRefresh": true,
+      "sameOrderedSet": true,
+      "priorFeedback": true
+    },
+    "MO": {
+      "batch": 200,
+      "freeRedacted": 10,
+      "keyboardAnswer": true,
+      "secondQuestionSurvivesRefresh": true,
+      "sameOrderedSet": true,
+      "priorFeedback": true
+    }
+  }
+}

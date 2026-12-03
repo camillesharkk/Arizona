@@ -1,0 +1,55 @@
+{
+  "origin": "https://arizonanotaryprep.com",
+  "checkedAt": "2026-12-03T15:23:11.338Z",
+  "results": {
+    "/colorado/become-a-notary/": true,
+    "/colorado/exam-guide/": true,
+    "/louisiana/passing-score/": true,
+    "/texas/resources/": true,
+    "/new-jersey/become-a-notary/": true,
+    "/arizona-notary-exam-prep/": true,
+    "/community-insights/?sourcesPage=3": true,
+    "/reviews/": true,
+    "pricingCTA": [
+      "pro-checkout",
+      "lifetime-checkout"
+    ],
+    "avatars": [
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 5240
+      },
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 8450
+      },
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 8632
+      },
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 7564
+      },
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 4360
+      },
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 10020
+      },
+      {
+        "status": 200,
+        "hasAlt": true,
+        "bytes": 7428
+      }
+    ]
+  }
+}

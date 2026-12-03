@@ -33,6 +33,8 @@ This review covers the traditional first-commission path in the 28 supported sta
 - **Wisconsin.** DFI’s public final instructions specify 30 questions and 90% or better. DFI separately lists the permanent attorney pathway. No numeric exam timer was established. [DFI application](https://dfi.wi.gov/Pages/ConsumerServices/NotaryPublic/NotaryFileOnline.aspx), [DFI final-exam instructions](https://apps.dfi.wi.gov/apps/notarytutorialexam/FinalExamInstructions.aspx)
 - **Wyoming.** The SOS posts the application with exam, and lists approved education and examination providers as an alternate path. The January 2026 form contains 20 true/false items and specifies 14 correct for a passing grade. A timer was not established. [SOS notary forms](https://sos.wyo.gov/Services/Notaries.aspx), [January 2026 application with exam](https://sos.wyo.gov/Forms/NotariesPublic/WYNotaryApp.pdf#page=3)
 
+Arizona’s November 27 Register published R26-215 as a proposal. Proposed R2-12-1106 retains the $10 fee caps by signature, certified page or oath/affirmation, and proposed R2-12-1104 restates the current $35 exam fee. The published Arizona guide still uses the codified R2-12-1102 and the active SOS exam notice. No final adoption was found in this check. [Codified Arizona fees rule](https://apps.azsos.gov/public_services/Title_02/2-12.pdf#page=11), [November 27 proposed rule, 32 A.A.R. 3023–3027](https://apps.azsos.gov/public_services/register/2026/48/contents.pdf#page=5)
+
 ## Texas source migration evidence
 
 The prior release’s eight agency destinations and the added statutory fee pinpoint were reviewed against the expected landed content. A local candidate crawl contained zero links to the eight previously identified obsolete destinations.
@@ -47,6 +49,14 @@ The prior release’s eight agency destinations and the added statutory fee pinp
 8. The [migrated Texas Register HTML](https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html) returned HTTP 200. The page itself contains the Chapter 87 adoption and the final 70% and 90-day terms. The [official adoption issue PDF](https://www.sos.state.tx.us/texreg/pdf/backview/1226/1226adop.pdf) identifies the final December 26, 2025 adoption in 50 TexReg 8542–8544.
 
 The additional [Government Code § 406.024](https://tcss.legis.texas.gov/resources/GV/htm/GV.406.htm#406.024) source points to the acknowledgment fee provision. The question audit preserves five distinct replacement mappings: `tx-102` → `tx-204`, `tx-190` → `tx-205`, `tx-006` → `tx-206`, `tx-176` → `tx-207`, and `tx-197` → `tx-208`. Current generic state exam guides now use the active approved projection for their curated sample IDs, including `tx-206` in place of expired `tx-006`. Historic versions remain in the underlying bank. See [the question audit records](../question-bank-audit/evidence.jsonl).
+
+## Final production external links
+
+The production crawl at 23:18 Shanghai time contained 614 distinct external hrefs with referring site paths. The CSV tracks 578 government, education and exam-provider hrefs, including fragment variants, and lists the remaining 36 as outside the source check. The 578 hrefs correspond to 522 unique GET targets. These yielded 166 HTTP 200 responses, 126 HTTP 403 responses and 230 network or TLS errors, with zero HTTP 404 or 410 responses. The retained outcomes and new checks keep their original observation timestamps. [External link inventory](official-external-links.csv)
+
+The final scan reused 515 identical source targets from the earlier same-day scan and probed the seven newly linked targets. Hawaii’s October 2026 manual, Pearson’s Arizona scheduling page and Montana’s state-linked exam entry returned HTTP 200. Colorado’s application checklist and certificate PDF returned HTTP 403 to the direct client. New Jersey’s enacted law and the Oregon training transcript timed out twice. The web reader independently opened all four restricted or timed-out pages and supplied the exact text or PDF used above.
+
+The eight obsolete Texas hrefs had zero occurrences on production. The eight replacements all returned HTTP 200. Among other successful redirects, New York’s official links landed on its schedule, filing and law PDFs, and Nevada’s link retained the same notary-program page. The remaining Hawaii 2023 manual link appears on the study-plan article with its edition in the label. The Hawaii laws and resources pages refer to the October 2026 manual.
 
 ## Checking limits
 

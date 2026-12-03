@@ -1,0 +1,66 @@
+{
+  "origin": "https://arizonanotaryprep.com",
+  "engine": "chromium",
+  "observedAt": "2026-12-03T15:17:26.172Z",
+  "observations": [
+    {
+      "width": 320,
+      "canvas": "rgb(255, 255, 255)",
+      "neighbors": 2,
+      "keyboardFaq": true,
+      "focus": {
+        "outline": "solid",
+        "color": "rgb(32, 93, 78)"
+      },
+      "stateLinks": 28
+    },
+    {
+      "width": 375,
+      "canvas": "rgb(255, 255, 255)",
+      "neighbors": 4,
+      "keyboardFaq": true,
+      "focus": {
+        "outline": "solid",
+        "color": "rgb(32, 93, 78)"
+      },
+      "stateLinks": 28
+    },
+    {
+      "width": 390,
+      "canvas": "rgb(255, 255, 255)",
+      "neighbors": 4,
+      "keyboardFaq": true,
+      "focus": {
+        "outline": "solid",
+        "color": "rgb(32, 93, 78)"
+      },
+      "stateLinks": 28
+    },
+    {
+      "width": 768,
+      "canvas": "rgb(255, 255, 255)",
+      "neighbors": 4,
+      "keyboardFaq": true,
+      "focus": {
+        "outline": "solid",
+        "color": "rgb(32, 93, 78)"
+      },
+      "stateLinks": 28
+    },
+    {
+      "width": 1440,
+      "canvas": "rgb(255, 255, 255)",
+      "neighbors": 4,
+      "keyboardFaq": true,
+      "focus": {
+        "outline": "solid",
+        "color": "rgb(32, 93, 78)"
+      },
+      "stateLinks": 28
+    }
+  ],
+  "noJavaScript": [
+    "state directory",
+    "community page 3"
+  ]
+}

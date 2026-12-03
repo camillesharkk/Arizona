@@ -142,7 +142,7 @@ for path, row in sorted(rows.items()):
         basis = 'Permanent historical entry' if intent_decision == 'Merge' else 'Existing temporary redirect'
         target = ORIGIN + final.path + (f'?{final.query}' if final.query else '')
         redirects.append([source, hops[0]['status'], target, len(hops), row.get('status'), canonical])
-        if intent_decision == 'Merge' and changed_content and not urlsplit(path).query:
+        if intent_decision == 'Merge' and previous.get('redirects') != hops and not urlsplit(path).query:
             changed.append(source)
     elif canonical and canonical != source:
         intent_decision, basis, target = 'Variant', 'Canonical selection for alternate entry', canonical
