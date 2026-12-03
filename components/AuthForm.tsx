@@ -298,10 +298,10 @@ export function AuthForm({
       <p className="notice">
         {mode === "login" && (
           <>
-            <Link href={returnTo ? `${paths.register}?next=${encodeURIComponent(returnTo)}` : paths.register}>Create account</Link> · <Link href={paths.forgot}>Forgot password</Link>
+            <Link href={returnTo ? `${paths.register}?next=${encodeURIComponent(returnTo)}` : paths.register} prefetch={false}>Create account</Link> · <Link href={paths.forgot}>Forgot password</Link>
           </>
         )}
-        {mode === "register" && !hideCreate && <Link href={returnTo ? `${paths.login}?next=${encodeURIComponent(returnTo)}` : paths.login}>Already have an account?</Link>}
+        {mode === "register" && !hideCreate && <Link href={returnTo ? `${paths.login}?next=${encodeURIComponent(returnTo)}` : paths.login} prefetch={false}>Already have an account?</Link>}
         {mode === "register" && (registerBlock === "unverified-exists" || error === "Email already registered") && (
           <>
             <Link href={returnTo ? `${paths.login}?next=${encodeURIComponent(returnTo)}` : paths.login}>Go to sign in</Link>

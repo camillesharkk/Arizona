@@ -36,10 +36,10 @@ export function AccountInvite({ compact, returnTo }: { compact?: boolean; return
           ? "Create a free account to keep wrong answers in the cloud."
           : "You have answered enough questions to keep a cloud notebook. Registration is optional until you want progress on every device."}
       </p>
-      <Link className={returnTo ? "btn btn-ghost" : "btn btn-primary"} href={next ? `${paths.register}?next=${encodeURIComponent(next)}` : paths.register}>
+      <Link className={returnTo ? "btn btn-ghost" : "btn btn-primary"} href={next ? `${paths.register}?next=${encodeURIComponent(next)}` : paths.register} prefetch={returnTo ? false : undefined}>
         Create Free Account
       </Link>
-      {returnTo && <Link className="btn btn-ghost" href={`${paths.login}?next=${encodeURIComponent(returnTo)}`}>Sign in to save this practice</Link>}
+      {returnTo && <Link className="btn btn-ghost" href={`${paths.login}?next=${encodeURIComponent(returnTo)}`} prefetch={false}>Sign in to save this practice</Link>}
     </div>
   );
 }

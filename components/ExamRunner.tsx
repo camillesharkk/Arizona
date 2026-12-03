@@ -954,7 +954,7 @@ export function ExamRunner({
           <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing}
             offer={resultReady && !review ? resultOffer : null} analytics={analytics}>
             {diagnosis.firstMissedId && (scopedAttempt || !quickOrFull) && <Link href={`${site.mistakes}${scopedAttempt}`}>Wrong Answers notebook</Link>}
-            {(!pack?.freeLaunch) && <Link href={dailyHref}>Daily Study</Link>}
+            {(!pack?.freeLaunch) && <Link href={dailyHref} prefetch={signedIn ? undefined : false}>Daily Study</Link>}
             {mode === "quick" && !fullLocked && pack?.fullReady !== false &&
               <Link href={fullHref}>{fullResume ? "Resume" : "Start"} {fullName}</Link>}
             {mode === "quick" && !preset && layout === "page"

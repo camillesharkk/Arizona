@@ -222,7 +222,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
             </span>
           )}
           {authStatus === "signed-out" && (
-            <Link href={signInHref} className={`header-signin ${active(pathname, paths.login) ? "active" : ""}`}>
+            <Link href={signInHref} prefetch={false} className={`header-signin ${active(pathname, paths.login) ? "active" : ""}`}>
               Sign in
             </Link>
           )}

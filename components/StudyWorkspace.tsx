@@ -188,7 +188,7 @@ export function StudyWorkspace(props: Props) {
       <button type="button" ref={trigger} className="study-icon-button" aria-label="Open study navigation" aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={open}
         onClick={() => { if (!drawer.current?.open) { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("[data-drawer-close]")?.focus(); setOpen(true); } }}><Icon name="menu" /></button>
       <div className="study-mobile-context"><strong>{current}</strong><span>{stateName ?? "Notary Exam Prep"}</span></div>
-      {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <span role="status" aria-label="Loading account" className="spinner" /> : <Link className="header-signin" href={signInHref}>Sign in</Link>}
+      {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <span role="status" aria-label="Loading account" className="spinner" /> : <Link className="header-signin" href={signInHref} prefetch={false}>Sign in</Link>}
     </header>
     <dialog ref={drawer} id={drawerId} aria-label="Study navigation" className="study-drawer"
       onClose={() => { setOpen(false); if (trigger.current?.getClientRects().length) trigger.current.focus({ preventScroll: true }); }}
