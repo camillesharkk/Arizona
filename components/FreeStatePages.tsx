@@ -2,10 +2,10 @@ import { MemberCopy } from "@/components/MemberCopy";
 import { prepPacks } from '@/lib/prep-pack';
 import Link from 'next/link';
 import { AnswerExplain } from '@/components/AnswerExplain';
-import { freeStateQuestions } from '@/data/free-state-questions';
 import { freeStateContent } from '@/data/free-state-content';
 import { fullStateCards } from '@/data/full-state-cards';
 import { freeStateFeatures, freeStatePaths, type FreeStateCode } from '@/lib/free-state-catalog';
+import { isActiveQuestion } from '@/lib/question-status';
 
 export function FreeStateSources({ code }: { code: FreeStateCode }) {
   const content = freeStateContent[code]!;
@@ -49,10 +49,11 @@ export function FreeStateHome({ code }: { code: FreeStateCode }) {
 export function FreeStateApplication({ code }: { code: FreeStateCode }) {
   const content = freeStateContent[code]!;
   const site = freeStatePaths(content.slug);
+  const officialApplication = content.officialApplication ?? content.officialNext;
   return <main className="wrap hero">
     <h1>How to Become a Notary in {content.name}</h1>
     <p className="lede">{content.summary}</p>
-    <div className="tool-row"><a className="btn btn-primary" href={content.officialNext.url}>{content.officialNext.label}</a>
+    <div className="tool-row"><a className="btn btn-primary" href={officialApplication.url}>{officialApplication.label}</a>
       <Link className="btn btn-ghost" href={`${site.practice}?mode=quick&start=1`}><MemberCopy member={<>Start Member Quick 10</>}>Start Free Quick 10</MemberCopy></Link></div>
     <section><h2>Training before you apply</h2><p>{content.training}</p>
       <p><Link href={site.examGuide}>Check the official assessment requirements</Link></p>
@@ -69,7 +70,12 @@ export function FreeStateApplication({ code }: { code: FreeStateCode }) {
 export function FreeStateAssessment({ code }: { code: FreeStateCode }) {
   const content = freeStateContent[code]!;
   const site = freeStatePaths(content.slug);
-  const guideQuestions = freeStateQuestions(code);
+  const guideQuestionIds = new Set(content.questions.map(question => question.id));
+  const guideQuestions = prepPacks[code].questions().filter(question =>
+    question.is_free && isActiveQuestion(question) &&
+    (guideQuestionIds.has(question.question_id) ||
+      (question.replaces_question_id && guideQuestionIds.has(question.replaces_question_id))),
+  );
   const specs = [
     content.specs.questions === null ? null : `${content.specs.questions} official questions`,
     content.specs.minutes === null ? null : `${content.specs.minutes} official minutes`,

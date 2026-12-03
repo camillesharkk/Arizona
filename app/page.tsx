@@ -10,8 +10,7 @@ import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/Home
 import { JsonLd, faqJson } from "@/components/JsonLd";
 import { canonicalUrl } from "@/lib/site";
 import { paths } from "@/lib/paths";
-import { prepStates, stateByCode, statesByName } from "@/lib/states";
-import { stateEntry } from "@/lib/state-entry";
+import { availableStates, stateByCode } from "@/lib/states";
 import { communityInsights, communityInsightsUpdatedAt, homepageCommunityInsights } from "@/data/community-insights";
 import { publishedNyQuestions } from "@/data/ny-content";
 import { guarantee } from "@/lib/pricing/membership-benefits";
@@ -26,8 +25,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "Notary Practice Tests by State · Notary Exam Prep" },
   description:
-    "Find free practice questions, answer explanations, and study guides for your state.",
+    "Prepare for your state's notary public exam with free practice questions, answer explanations, and state-specific study guides.",
   alternates: { canonical: canonicalUrl("/") },
+  openGraph: { url: canonicalUrl("/"), siteName: "Notary Exam Prep", type: "website", locale: "en_US" },
   robots: { index: true, follow: true },
 };
 
@@ -78,22 +78,26 @@ export default async function Page() {
       <JsonLd data={faqJson(faqs)} />
       <section className="editorial-wrap editorial-hero" aria-labelledby="home-title">
         <div>
-          <p className="editorial-kicker"><span />Notary practice by state</p>
-          <h1 id="home-title">Know the rule.<br /> <em>Know why.</em></h1>
-          <p className="editorial-lead">Practice for your state. Understand each answer. Learn from the questions people actually ask.</p>
+          <h1 id="home-title">Notary Practice Tests by State</h1>
+          <p className="editorial-lead"><strong>Know the rule. Know why.</strong> Prepare for your state’s notary public exam with practice questions, answer explanations, and study guides.</p>
           <div>
             <StatePicker indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
             <noscript>
               <style>{".editorial-home .home-state-form { display: none; }"}</style>
-              <nav className="editorial-static-states" aria-label="State study destinations">
-                {statesByName(prepStates).map(state => <a href={stateEntry(state).href} key={state.code}>{state.name}</a>)}
-              </nav>
             </noscript>
           </div>
           <a href="#community" className="editorial-hero-link">Explore Community Insights ↗</a>
         </div>
         <HomeSample question={question} />
       </section>
+      <nav className="editorial-wrap editorial-state-directory" aria-labelledby="state-directory-heading">
+        <h2 id="state-directory-heading">Browse study tools by state</h2>
+        <ul>
+          {availableStates().map(({ code, homePath, name }) => (
+            <li key={code}><a href={homePath!}>{name}</a></li>
+          ))}
+        </ul>
+      </nav>
       <EditorialHomeTrust />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />
@@ -102,7 +106,7 @@ export default async function Page() {
       <section className="editorial-wrap editorial-section editorial-faq" id="faq" aria-labelledby="faq-heading">
         <div>
           <p className="editorial-kicker">FAQ</p>
-          <h2 id="faq-heading">Before you<br />get started.</h2>
+          <h2 id="faq-heading">Before you get started</h2>
           <a href="#contact">Have another question? →</a>
         </div>
         <div className="editorial-faq-list">

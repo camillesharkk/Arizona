@@ -6,26 +6,27 @@ const har = "https://ag.hawaii.gov/wp-content/uploads/2022/03/HAR-Ch-5-11.pdf";
 const scheduler = "https://notary.ehawaii.gov/notary/public/notary-scheduler.html";
 const hrs = (file: string) => `https://data.capitol.hawaii.gov/hrscurrent/Vol10_Ch0436-0474/HRS0456/${file}`;
 
-function item(slug: string, article: Omit<StateArticle, "state" | "slug" | "path" | "updated">): StateArticle {
-  return { ...article, state: "HI", slug, path: `/hawaii/${slug}/`, updated: "2026-11-07" };
+function item(slug: string, article: Omit<StateArticle, "state" | "slug" | "path" | "updated">, updated = "2026-11-07"): StateArticle {
+  return { ...article, state: "HI", slug, path: `/hawaii/${slug}/`, updated };
 }
 
 export const hiArticles: StateArticle[] = [
   item("exam-retake", {
     id: "hi-retake",
+    published: "2026-11-07",
     keyword: "hawaii notary exam retake rules",
     intent: "The Hawaii retake window after a failed notary exam.",
     title: "Failed the Hawaii Notary Exam? Retake Rules",
     description: "After a first Hawaii notary exam failure, a reexamination without a new application is available only inside 14 days of the notice. A second failure brings a 90-day wait.",
     h1: "Failed the Hawaii Notary Exam? Retake Rules and Next Steps",
     kicker: "Retake",
-    lede: "A first failure can be retaken without a new application only if you request the reexamination, pay the exam fee, and schedule it within 14 calendar days of the failure notice. Miss that window and you file a new application. A second failure means a 90-day wait before a new application.",
-    checked: "HAR §5-11-32 and the fee lines in HAR §5-11-46, as used in the published study notes checked November 7, 2026. The Attorney General page, read the same day, confirms the written closed-book exam and does not publish a question count.",
+    lede: "After a first failure, request and schedule the retake and pay the exam fee within 14 calendar days of the failure notice to avoid filing a new application. After a second failure, wait 90 days from the date you took the second exam before reapplying.",
+    checked: "HAR §§5-11-32 and 5-11-46 and the Attorney General’s notary page were checked November 7, 2026. The retake deadlines in HAR §5-11-32(e)–(f) were rechecked December 3, 2026.",
     ledeCta: { href: `${hiPaths.questions}?topic=application-exam`, label: "Practice the retake questions", placement: "lede", targetMode: "topic" },
     sections: [
       {
-        heading: "The 14 days are a request window",
-        body: "The 14 days run from the failure notice. They are not 14 days to keep studying and then decide. The request, the exam fee, and the new date all have to be handled inside that period. The exam fee on the rule schedule is $10. That is not the $20 application fee and not the $25 no-show fine.",
+        heading: "Request, pay and book within 14 days",
+        body: "Complete all three steps within 14 calendar days of the first failure notice. The retake itself may take place later. The rule lists a $10 exam fee. If you miss the booking window, file a new application and pay the applicable application and exam fees.",
         points: [
           "More than 48 hours before the sitting, a reschedule is $15.",
           "Less than 48 hours before the sitting, a reschedule is $20.",
@@ -45,10 +46,10 @@ export const hiArticles: StateArticle[] = [
       { href: har, label: "HAR Chapter 5-11" },
     ],
     faqs: [
-      { q: "Can I retake the next morning without a new application?", a: "Only if the request, the exam fee, and the new schedule all fall within 14 calendar days of the failure notice. A same-day unlimited retake is not the rule." },
-      { q: "What if I fail twice?", a: "HAR §5-11-32 requires a 90-day wait before a new application after a second failure." },
+      { q: "Do I need to sit the retake within 14 days?", a: "No. Under HAR §5-11-32(e), the 14-day deadline is for requesting, paying for and scheduling the retake." },
+      { q: "When can I reapply after failing twice?", a: "HAR §5-11-32(f) starts the 90-day wait on the date of the second exam." },
     ],
-  }),
+  }, "2026-12-03"),
   item("open-book", {
     id: "hi-open-book",
     keyword: "is the hawaii notary exam open book",

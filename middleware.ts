@@ -7,6 +7,13 @@ import { readSessionToken, SESSION_COOKIE } from "@/lib/session-token";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  if (/^\/[a-f0-9]{32}\.txt$/.test(path)) {
+    const key = process.env.INDEXNOW_KEY;
+    if (key && path === `/${key}.txt`) {
+      return new NextResponse(key, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+    return new NextResponse(null, { status: 404 });
+  }
   // Deny before rendering (including RSC requests), not merely via noindex or links.
   if (process.env.VERCEL_ENV === "production" && (path === "/preview" || path.startsWith("/preview/"))) {
     return new NextResponse("Not found", { status: 404 });
@@ -45,5 +52,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.svg|.*\\..*).*)"],
+  matcher: ["/:key([a-f0-9]{32}).txt", "/((?!_next/static|_next/image|icon.svg|.*\\..*).*)"],
 };

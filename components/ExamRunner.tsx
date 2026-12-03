@@ -3,7 +3,7 @@
 import { MemberCopy } from "@/components/MemberCopy";
 import { isFreeState } from "@/lib/free-state-catalog";
 import { fetchAccount } from "@/lib/client-account";
-import { checkPracticeAnswer, type AnswerFeedback } from "@/lib/answer-feedback";
+import { checkPracticeAnswer, gradePractice, withAnswerFeedback, type AnswerFeedback } from "@/lib/answer-feedback";
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import Link from "next/link";
@@ -37,34 +37,6 @@ import { scrollUnderHeaderAfterLayout } from "@/lib/scroll-under-header";
 import { claimResultView, diagnosePractice, RESULT_EVENT_VERSION, type PracticeResultOffer } from "@/lib/practice-result";
 
 type Mode = "quick" | "full" | "weak" | "practice";
-
-function withAnswerFeedback(question: Question, feedback: AnswerFeedback): Question {
-  return { ...question, correct_option: feedback.correctOption, explanation: feedback.explanation, option_feedback: feedback.optionFeedback };
-}
-
-async function gradePractice(token: string, questions: Question[], answers: Record<string, Letter>, signal?: AbortSignal) {
-  const response = await fetch("/api/practice/feedback/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
-    body: JSON.stringify({
-      token,
-      action: "grade",
-      answers: questions.map(item => ({ questionId: item.question_id, display: answers[item.question_id] })),
-    }),
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || "We couldn't score this set. Your answers are still here.");
-  const rows = new Map<string, AnswerFeedback>((body.results || []).map((row: AnswerFeedback & { questionId: string }) => [row.questionId, row]));
-  const graded = questions.map(question => {
-    const feedback = rows.get(question.question_id);
-    return feedback?.correctOption ? withAnswerFeedback(question, feedback) : question;
-  });
-  if (graded.some(question => answers[question.question_id] && !question.correct_option)) {
-    throw new Error("Feedback is incomplete. Your answers are still here.");
-  }
-  return { questions: graded, rows, token: body.token as string | undefined };
-}
 
 export function ExamRunner({
   mode,
@@ -287,12 +259,13 @@ export function ExamRunner({
           setResultOffer(body.resultOffer ?? null);
           return body as { seed: number; questionIds: string[]; presentationVersion?: number; token: string; questions: Question[] };
         }
-        async function restoreFeedback(batch: Awaited<ReturnType<typeof openBatch>>, savedAnswers: Record<string, Letter>) {
+        async function restoreFeedback(batch: Awaited<ReturnType<typeof openBatch>>, savedAnswers: Record<string, Letter>, completed: boolean) {
           if (!batch.questions.some(item => savedAnswers[item.question_id] && !item.correct_option)) return;
           const graded = await gradePractice(batch.token, batch.questions, savedAnswers, controller.signal);
           if (cancel) return;
           setServed(graded.questions);
-          tokenRef.current = graded.token || batch.token;
+          // Keep the original redacted batch token for any unfinished sitting.
+          if (completed && graded.token) tokenRef.current = graded.token;
           for (const [id, row] of graded.rows) {
             if (row.canonical && savedAnswers[id]) canonicalRef.current[`${id}:${savedAnswers[id]}`] = row.canonical;
           }
@@ -328,7 +301,7 @@ export function ExamRunner({
                   presentationVersion: archived.presentationVersion ?? 1,
                 });
                 if (restored.questionIds?.join("|") !== archived.questionIds.join("|")) return null;
-                await restoreFeedback(restored, archived.answers);
+                await restoreFeedback(restored, archived.answers, true);
                 return restored;
               } catch {
                 return null;
@@ -372,18 +345,18 @@ export function ExamRunner({
             const restored = await openBatch({
               seed: existing?.seed,
               questionIds: existing?.questionIds,
-              token: startFresh ? undefined : existing?.practiceToken,
+              token: existing?.practiceToken,
               restoreExamId: mode === "full" && existing?.done ? existing.examId : undefined,
-              ...(mode === "quick" && existing?.done ? {
+              ...(mode === "quick" && existing?.questionIds.length === 10 ? {
                 restoreQuickVersions: existing.questionIds.map(id => existing.questionVersions?.[id] ?? 1),
               } : {}),
               presentationVersion: existing?.presentationVersion ?? 2,
             });
-            if (existing?.done) {
+            if (existing && (existing.done || (mode === "quick" && Object.keys(existing.answers).length > 0))) {
               if (restored.questionIds?.join("|") !== existing.questionIds.join("|")) {
                 throw new Error("The saved questions could not be restored.");
               }
-              await restoreFeedback(restored, existing.answers);
+              await restoreFeedback(restored, existing.answers, existing.done);
             }
             return restored;
           } catch (error) {

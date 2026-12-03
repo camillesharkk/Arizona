@@ -331,14 +331,14 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "name": "Colorado",
     "slug": "colorado",
     "group": "onlineApplicationOrTraining",
-    "processKind": "Application assessment",
-    "summary": "Complete approved training and the Secretary of State's online, open-book exam before filing the commission application.",
+    "processKind": "Exam",
+    "summary": "Prepare your notarized affirmation, identification and two completion certificates before filing with the Colorado Secretary of State.",
     "training": "New applicants complete approved notary training. Free Secretary of State eLearning is available. Training and exam completion must fall within 90 days before application.",
-    "assessment": "The Secretary of State administers an online open-book examination. Official question count, time limit and passing score were not verified in the opened public instructions.",
+    "assessment": "The Colorado Secretary of State administers an online, open-book notary exam. Rule 2.1.7 lists Colorado’s notarial acts law, interests in land, initiative and referendum law, and the official handbook as the tested sources. The public instructions reviewed give no question count, time limit or passing score.",
     "steps": [
       "Confirm eligibility and complete approved training.",
-      "Pass the Secretary of State examination within 90 days before filing.",
-      "Complete and notarize the official affirmation, prepare acceptable identification and training/exam certificates, and apply online with the filing fee.",
+      "Pass the Secretary of State examination within 90 days before filing. Save the state’s exam certificate from Achievements after passing.",
+      "Sign the official affirmation before a Colorado notary. Submit acceptable identification and the separate training and exam certificates with your application and filing fee.",
       "After approval, print the commission certificate and obtain the required official stamp and journal before performing acts."
     ],
     "exceptions": [
@@ -348,8 +348,12 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "renewal": "Commissions last four years. Renewal may be filed up to 90 days before expiration. Complete approved renewal training and the state exam within 90 days before renewal and submit the supporting documents.",
     "ron": "An active Colorado notary completes separate remote-notary training and exam, applies through the notary account, obtains approval, and uses an approved provider. Remote acts require real-time communication and recording.",
     "officialNext": {
-      "label": "Colorado official training and exam",
+      "label": "Open Colorado’s official training and exam",
       "url": "https://www.coloradosos.gov/pubs/notary/notaryTraining.html"
+    },
+    "officialApplication": {
+      "label": "Open Colorado’s official application checklist",
+      "url": "https://www.coloradosos.gov/notary/pages/common/intro.xhtml"
     },
     "sources": [
       {
@@ -372,6 +376,13 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
         "url": "https://www.coloradosos.gov/pubs/notary/notaryTraining.html",
         "reference": "State eLearning and approved vendors",
         "checkedAt": "2026-11-14"
+      },
+      {
+        "id": "co-filing-checklist",
+        "title": "Colorado new notary application checklist and certificate examples",
+        "url": "https://www.coloradosos.gov/pubs/notary/files/PrintableAttachmentInfoApply.pdf#page=2",
+        "reference": "Page 2, sample training and exam certificates and the 90-day requirement",
+        "checkedAt": "2026-12-03"
       },
       {
         "id": "co-duties",
@@ -2060,7 +2071,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "processKind": "Independent exam",
     "summary": "Approved education and a separate online state examination precede Montana’s commission application.",
     "training": "New applicants complete at least four hours of approved education within the 12 months before applying.",
-    "assessment": "New and renewing applicants pass the Montana examination within six months before applying. Passing is 80%. After three unsuccessful attempts, wait three months before another attempt.",
+    "assessment": "New and renewing applicants pass the Montana examination within six months before applying. The state-linked exam lists 30 questions. Passing is 80%. After three unsuccessful attempts, wait three months before another attempt.",
     "steps": [
       "Check qualifications and complete approved education.",
       "Pass the examination and retain both certificates.",
@@ -2108,6 +2119,13 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
         "checkedAt": "2026-11-14"
       },
       {
+        "id": "mt-exam-format",
+        "title": "Montana State Notary Exam entry",
+        "url": "https://www.proprofs.com/quiz-school/ugc/story.php?ew=430&id=4383693&title=ndm4mtm3nay635",
+        "reference": "Public exam landing linked from the Secretary of State, 30 displayed questions",
+        "checkedAt": "2026-12-03"
+      },
+      {
         "id": "mt-title",
         "title": "Montana SOS — Certification & Notary Services",
         "url": "https://sosmt.gov/notary/",
@@ -2116,7 +2134,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
       }
     ],
     "specs": {
-      "questions": null,
+      "questions": 30,
       "minutes": null,
       "passing": "80%",
       "credential": "Passing examination certificate"
@@ -2743,7 +2761,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "group": "onlineApplicationOrTraining",
     "processKind": "Application assessment",
     "summary": "New Jersey integrates its online education attestation and examination with the first-time commissioning application.",
-    "training": "Follow the current DORES portal by reading the official manual, watching the entire official training-video series and attesting completion. The September 2026 manual requires the Treasurer’s course. An older Treasury announcement describes six initial hours and three continuing hours, while the current manual omits those figures.",
+    "training": "For a non-attorney first commission, read the official manual, watch the full training-video series and follow the DORES portal’s education attestation. The September 2026 manual explains the Treasurer’s course requirement.",
     "assessment": "Start the portal’s New Commissioning Application, pass the online exam, then complete the registration application. The opened official materials do not establish a current question count, time limit or passing percentage.",
     "steps": [
       "Review the official manual and complete the full training-video series.",
@@ -2756,7 +2774,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
       "A commission expired more than 30 days is treated as a new application for the examination.",
       "Eligible nonresidents may qualify through New Jersey employment or practice, with the additional required information and county-clerk oath route."
     ],
-    "renewal": "The active-notary renewal portal does not require an exam. The 2026 manual requires continuing education for the specified renewal category. An older announcement calls it three hours. A lapse over 30 days triggers the portal’s new-applicant examination treatment. Initial and renewed commissions both require timely county-clerk swearing-in.",
+    "renewal": "The active-notary renewal portal does not require an exam. The 2026 manual requires continuing education for the specified renewal category. A lapse over 30 days triggers the portal’s new-applicant examination treatment. Initial and renewed commissions both require timely county-clerk swearing-in.",
     "ron": "Before the first act using communication technology, electronically notify the State Treasurer and identify the technology. The notary must be in New Jersey and meet the separate identification, security, certificate, recording and retention requirements in Chapter 8.",
     "officialNext": {
       "label": "New Jersey official education and online exam process",
@@ -2778,10 +2796,17 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
         "checkedAt": "2026-11-14"
       },
       {
+        "id": "nj-enacted-education",
+        "title": "New Jersey enacted notary education and examination law",
+        "url": "https://pub.njleg.gov/bills/2020/PL21/179_.HTM",
+        "reference": "P.L. 2021, c.179 §§ 4, 6 and 7, initial course, continuing education and exam",
+        "checkedAt": "2026-12-03"
+      },
+      {
         "id": "nj-announcement",
-        "title": "New Jersey Treasury — Educational and Testing Announcement",
+        "title": "New Jersey Treasury — Historical Educational and Testing Announcement",
         "url": "https://www.nj.gov/treasury/revenue/notary-education-testing.shtml",
-        "reference": "Earlier six-hour initial and three-hour continuing-course announcement",
+        "reference": "Earlier six-hour initial and three-hour continuing-course announcement. Follow the current manual and portal for the applicable course.",
         "checkedAt": "2026-11-14"
       }
     ],
@@ -4125,7 +4150,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "processKind": "Independent exam",
     "summary": "Complete Notary Basics, pass the Secretary of State examination, and finish the commission application and notarized oath process.",
     "training": "Every applicant, including a currently commissioned notary seeking another term, must complete Notary Basics. Training must be completed within six months before application. The Secretary of State offers free training, and approved providers are another option.",
-    "assessment": "The state examination is open book and available online, with yes/no, true/false and multiple-choice items. An approved provider's course leads back to the Secretary of State examination. The opened official guidance does not establish a current question count, time limit or numeric passing score.",
+    "assessment": "Oregon’s online state exam is open book. The Secretary of State’s training transcript describes 20 randomly selected questions, an 80% passing score and retakes without a mandated waiting period. Use your education number to open the state exam after training.",
     "steps": [
       "Confirm eligibility and complete an approved Notary Basics course.",
       "Retrieve the education number and use the official Take the Exam and Apply route.",
@@ -4181,6 +4206,13 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
         "checkedAt": "2026-11-14"
       },
       {
+        "id": "or-exam-format",
+        "title": "Oregon Secretary of State self-paced training transcript",
+        "url": "https://sos.oregon.gov/business/notary/Documents/TRANSCRIPT-FOR-SELF-PACED-TRAINING.pdf#page=8",
+        "reference": "Page 8, state exam count, passing score and retakes",
+        "checkedAt": "2026-12-03"
+      },
+      {
         "id": "or-ron",
         "title": "Remote Online Notarization",
         "url": "https://sos.oregon.gov/business/notary/Pages/remote-online-notarization.aspx",
@@ -4189,9 +4221,9 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
       }
     ],
     "specs": {
-      "questions": null,
+      "questions": 20,
       "minutes": null,
-      "passing": null,
+      "passing": "80%",
       "credential": "Secretary of State notary commission"
     },
     "difference": "Oregon requires Basics before the state examination for every new commission, including another term for an active notary.",

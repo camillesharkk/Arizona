@@ -2,7 +2,7 @@ import { LegalCopy } from "@/components/LegalCopy";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
-export const metadata = pageMeta({ title: "Affiliate Disclosure", description: "How Arizona Exam is compensated for comparison links.", path: paths.affiliate });
+export const metadata = pageMeta({ title: "Affiliate Disclosure", description: "How Notary Exam Prep is compensated for comparison links.", path: paths.affiliate });
 
 export default function Page() {
   return (

@@ -213,7 +213,8 @@ export const expandedGuides: SeoGuide[] = [
     "description": "Practical answers about format, open-book access, retakes and independent free practice.",
     "kicker": "Arizona Notary Exam FAQ",
     "h1": "Arizona Notary Exam FAQ",
-    "lede": "Use these answers to plan your preparation, then verify booking instructions on the live SOS page. Our tests are original study material, not released official exam questions.",
+    "lede": "Arizona’s notary exam has 45 questions, a 60-minute time limit and an 80% passing score. Pearson administers the test with the official manual built in. New and renewing notaries must pass.",
+    modified: "2026-12-03",
     checked: officialExamChecked,
     "sections": [
       {

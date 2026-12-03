@@ -33,7 +33,7 @@ const guides: Guide[] = [
     ['Optional equipment', 'If using a seal, match the appointment name and required wording. Place the impression near the signature without covering it. Supply commission-expiration information in the permitted form. Complete the certificate and original signature for every act requiring them.', 'Manual §§4.12–4.13; C.G.S. §3-94k'],
     ['Personal control', 'Keep the seal when you leave a job with your commission still active. Under section 3-94j(b), immediately destroy it when the commission lapses, expires or is revoked, or when you resign. For loss or theft, the manual recommends notifying the police and the Secretary of the State, and giving written notice to the DMV Dealers, Repairers & Emissions Division.', 'Manual §4.14 and Appendix B, C.G.S. §3-94j'],
   ]],
-  ['current-fees', 'Applying Connecticut’s 2026 Fee Amendment', 'Use the law effective for the act date. The current licensing page and updated manual reflect the July 1, 2026 fee change.', [
+  ['current-fees', 'Applying Connecticut’s 2026 Fee Amendment', 'Since July 1, 2026, Connecticut notaries may charge up to $10 per notarial act. The separate mileage charge may not exceed the IRS business standard mileage rate in effect for the travel.', [
     ['Act fee', 'P.A. 26-81 section 13 raises the maximum ordinary notarial-act fee to $10. The maximum limits what can be charged. It does not require charging the maximum or charging every customer.', 'C.G.S. §3-95 as amended by P.A. 26-81 §13'],
     ['Mileage', 'The current mileage ceiling follows the IRS business standard mileage rate. Check the applicable rate when calculating travel. The former fixed $0.35 amount is superseded, so an old handout can produce an incorrect charge.', 'P.A. 26-81 §13; Manual §5.8'],
     ['Different transactions', 'The $120 first-application fee and the manual’s $20 appointment-recording fee belong to separate transactions. Do not use those amounts as the fee for an ordinary act. Review specific exemptions when they apply.', 'Manual §§2.1, 3.2, 5.8'],
@@ -60,8 +60,8 @@ const revisedGuides = new Set(['in-person-identity', 'copies-and-records', 'jour
 export const ctArticles: StateArticle[] = guides.map(([slug, title, lede, sections]) => ({
   id: `ct-guide-${slug}`, state: 'CT', slug, path: `/connecticut/guides/${slug}/`, keyword: title,
   intent: lede, title, description: lede, h1: title, kicker: 'Connecticut handbook practice', lede,
-  checked: `Official sources checked ${revisedGuides.has(slug) ? '2026-11-19' : CT_CHECKED_ON}. Manual Rev. 2026-1.`,
-  updated: revisedGuides.has(slug) ? '2026-11-19' : CT_CHECKED_ON,
+  checked: `Official sources checked ${revisedGuides.has(slug) ? '2026-11-19' : CT_CHECKED_ON}. Manual Rev. 2026-1.${slug === 'current-fees' ? ' The fee and mileage limits were rechecked December 3, 2026.' : ''}`,
+  ...(slug === 'current-fees' ? { published: CT_CHECKED_ON, updated: '2026-12-03' } : { updated: revisedGuides.has(slug) ? '2026-11-19' : CT_CHECKED_ON }),
   ledeCta: { href: `${ctPaths.practice}?mode=quick`, label: 'Practice With the Handbook', placement: 'lede', targetMode: 'quick' },
   sections: sections.map(([heading, body, reference]) => ({ heading, body, link: { href: slug === 'current-fees' ? ctSources.feeAct : ctSources.manual, label: reference, placement: 'section', targetMode: 'official' } })),
   endCta: { href: ctPaths.studyCards, label: 'Review Connecticut Rule Cards', placement: 'end', targetMode: 'guide' },

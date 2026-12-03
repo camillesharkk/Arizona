@@ -19,12 +19,8 @@ const steps = [
     d: "Confirm age, residency, English, and character rules in A.R.S. § 41-269(B) on the SOS site before you pay anyone. Working in Arizona alone does not establish the tax-residency test.",
   },
   {
-    t: "Apply",
-    d: "Use the official application. This site does not file paperwork for you.",
-  },
-  {
     t: "Exam",
-    d: `The SOS notice checked on ${officialExam.checkedOn} requires the exam for new and renewing notaries. It lists ${officialExam.questionCount} questions, ${officialExam.timeLimitMinutes} minutes, and ${officialExam.passingScorePercent}% to pass, administered by ${officialExam.provider} for $${officialExam.examFeeUsd} per proctored exam. A.R.S. § 41-270 does not set those figures. Practice on this site is separate.`,
+    d: `Register with ${officialExam.provider} and obtain your candidate ID before completing the state application. New and renewing applicants must pass the state exam.`,
   },
   {
     t: "Bond",
@@ -32,7 +28,7 @@ const steps = [
   },
   {
     t: "Oath / filing",
-    d: "Complete the oath and any recording or filing the SOS requires. Missing a filing can stall your commission.",
+    d: "Complete the oath and submit the signed state application, notarized bond and standard filing fee to the Secretary of State.",
   },
   {
     t: "Supplies",
@@ -77,6 +73,7 @@ export default function BecomePage() {
           <a href={officialExam.filingUrl}>SOS filing page</a>. Checked {officialExam.checkedOn}. The filing page still
           also cites A.R.S. § 41-312(E) in one block; the qualification text used here is the current § 41-269(B).
         </p>
+        <p><a href={officialExam.bookingUrl}>Book the Arizona notary exam with Pearson VUE</a></p>
         <p>
           <Link href={`${paths.practice}?mode=quick`}><MemberCopy member={<>Start Member Quick 10</>}>Try 10 free questions</MemberCopy></Link>
           {" before you buy a stamp. "}

@@ -1,3 +1,5 @@
+import { officialExam } from "./exam-config";
+
 export const arizonaHomeFaq = [
   {
     question: "What’s on the Arizona notary exam, and how do I register?",
@@ -6,7 +8,7 @@ export const arizonaHomeFaq = [
     links: [
       {
         label: "Pearson VUE — Arizona Notary Exam",
-        href: "https://www.pearsonvue.com/us/en/az/notary.html",
+        href: officialExam.bookingUrl,
       },
     ],
   },

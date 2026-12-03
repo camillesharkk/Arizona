@@ -4,7 +4,7 @@ import { freeStatePaths } from "@/lib/free-state-catalog";
 import { pageMeta } from "@/lib/seo";
 
 const paths = freeStatePaths("montana");
-const sosApplication = "https://sosmt.gov/notary/applying-for-a-commission-new-%20%20%20%20%20and-renewal/";
+const sosApplication = "https://sosmt.gov/notary/applying-for-a-commission-new-and-renewal/";
 const sosExam = "https://sosmt.gov/notary/montana-notary-exam/";
 const sosAcademy = "https://sosmt.gov/notary/academy/";
 const sosHandbook = "https://sosmt.gov/notary/notary-handbook/";
@@ -24,7 +24,7 @@ const guides = {
     path: paths.examGuide,
     heading: "Montana Notary Exam Guide",
     title: "Montana Notary Exam Guide | Requirements, Topics & Practice",
-    description: "Find Montana’s official notary exam, review the published passing and retake rules, and work through original examples and a free Quick 10.",
+    description: "Find Montana’s official 30-question notary exam, review the 80% passing score and retake rules, and try original practice questions.",
   },
 };
 

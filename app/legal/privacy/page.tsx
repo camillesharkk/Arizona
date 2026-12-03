@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 import { site } from "@/lib/site";
 
-export const metadata = pageMeta({ title: "Privacy Policy", description: "How Arizona Exam handles account and study data.", path: paths.privacy });
+export const metadata = pageMeta({ title: "Privacy Policy", description: "How Notary Exam Prep handles account and study data.", path: paths.privacy });
 
 export default function Page() {
   return (

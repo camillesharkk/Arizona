@@ -1,6 +1,5 @@
 export const paths = {
   home: "/arizona-notary-exam/",
-  hub: "/arizona/",
   practice: "/arizona-notary-practice-test/",
   practiceFree: "/arizona-notary-practice-test-free/",
   questions: "/arizona-notary-exam-questions/",

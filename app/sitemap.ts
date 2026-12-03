@@ -1,4 +1,5 @@
 import { fullStateSummary } from '@/data/full-state-summary';
+import { laReferenceArticles } from '@/data/la-articles';
 import { stateSeoArticles } from '@/lib/seo-article-catalog';
 import { stateByCode } from '@/lib/states';
 import { freeStateCatalog, freeStateFeatures, freeStatePaths, releasedFreeStates } from "@/lib/free-state-catalog";
@@ -115,8 +116,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const indexed = [...new Set([...urls, ...seoGuides.filter((guide) => guide.index !== false).map((guide) => guide.path), ...articles.map((article) => article.path)])];
   const updated = new Map<string, string>([
     ...articles.map((article) => [article.path, article.updated] as const),
+    ...Object.values(laReferenceArticles).map((article) => [article.path, article.updated] as const),
     ...seoGuides.flatMap((guide) => guide.index !== false && guide.modified ? [[guide.path, guide.modified] as const] : []),
     [paths.flashcards, "2026-11-07"],
+    ["/", "2026-12-03"],
+    ["/reviews/", "2026-12-03"],
+    [paths.become, "2026-12-03"],
+    [paths.examGuide, "2026-12-03"],
+    [laPaths.examGuide, "2026-12-03"],
+    [nyPaths.become, "2026-12-03"],
+    [nyPaths.laws, "2026-12-03"],
+    [nyPaths.passingScore, "2026-12-03"],
+    [inPaths.examGuide, "2026-12-03"],
+    [inPaths.passingScore, "2026-12-03"],
+    [inPaths.laws, "2026-12-03"],
+    [ncPaths.examGuide, "2026-12-03"],
+    [ncPaths.passingScore, "2026-12-03"],
+    ...freeStateCatalog.filter(([code]) => releasedFreeStates.includes(code)).flatMap(([, , slug]) => {
+      const state = freeStatePaths(slug);
+      return [state.become, state.examGuide, state.laws, state.resources]
+        .map(path => [path, "2026-12-03"] as const);
+    }),
+    ...["/colorado/", "/new-jersey/", "/montana/", "/oregon/"].map(path => [path, "2026-12-03"] as const),
     [paths.law("sb1479-journal-thumbprint"), "2026-11-27"],
     ...arizonaTopics.map(topic => [paths.topic(topic.id), topic.id === 'copy-certification' ? "2026-12-03" : "2026-12-01"] as const),
     ...(communityInsightsUpdatedAt ? [[paths.community, communityInsightsUpdatedAt] as const] : []),

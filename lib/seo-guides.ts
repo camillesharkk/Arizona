@@ -96,7 +96,8 @@ const existingGuides: SeoGuide[] = [
     h1: "Arizona Notary Bond Requirements",
     lede: `Before a commission is issued, A.R.S. § 41-269(D) requires a $5,000 surety bond filed with the Secretary of State. You may perform notarial acts in Arizona only while that assurance is on file. The bond is the surety’s promise to claimants. It is not an insurance policy that pays you.`,
     checked:
-      "A.R.S. § 41-269 was read on azleg.gov on 2026-10-19, including subsections B, D, E, F, and G. The SOS Notary Resources page was not re-opened that day, so this page does not quote an SOS slogan about the bond. The $5,000 figure below is the amount in the statute, not a vendor quote.",
+      "A.R.S. § 41-269(B), (D)–(G), reviewed October 19 and rechecked December 3, 2026. Subsection (D) establishes the bond amount and filing requirements.",
+    modified: "2026-12-03",
     sections: [
       {
         heading: "The filing the statute requires",
@@ -144,7 +145,8 @@ const existingGuides: SeoGuide[] = [
     h1: "Arizona Remote Online Notary Requirements",
     lede: "You may notarize for someone who is not in the room only if you are in Arizona and you meet A.R.S. § 41-263: prove identity as that section requires, confirm you have the same record, record the session, and say on the certificate that communication technology was used. A video call by itself is not that process. Notify the Secretary of State before the first remote act.",
     checked:
-      "A.R.S. §§ 41-263, 41-254, 41-255, and 41-252 were read on azleg.gov on 2026-10-19. The SOS Remote & eNotary page was not re-opened that day, so technology-vendor approval rules are not restated here. Follow the live SOS instructions before the first remote act.",
+      "A.R.S. §§ 41-263, 41-254, 41-255 and 41-252 were reviewed October 19, 2026. The remote-act requirements in § 41-263 were rechecked December 3, 2026.",
+    modified: "2026-12-03",
     sections: [
       {
         heading: "Conditions in § 41-263",
@@ -156,7 +158,7 @@ const existingGuides: SeoGuide[] = [
           "The certificate states that communication technology was used. A sufficient short form includes: “This notarial act involved the use of communication technology.”",
           "If the signer is outside the United States, the record must have the U.S. connection in § 41-263(B)(4), and the notary must not actually know that the foreign state forbids the act.",
         ],
-        body: "“Communication technology” means a device or process that lets you and the signer communicate at the same time by sight and sound. Sight and sound are necessary. They are not sufficient without identity proofing, the recording, the certificate language, and the advance SOS notice.",
+        body: "Communication technology must let you and the signer communicate at the same time by sight and sound. You must also establish the signer’s identity by one of the methods above, make the recording, use the required certificate language and notify the Secretary of State before your first remote act.",
         sourceId: "ars_41_263",
       },
       {
@@ -262,7 +264,8 @@ const existingGuides: SeoGuide[] = [
       "Arizona notary exam mistakes tied to statute: the wrong ID, skipping a verification, a video call treated as RON, a fee over the cap, a spouse conflict, and a practice score treated as a commission.",
     kicker: "Mistakes to avoid",
     h1: "Arizona Notary Exam Mistakes to Avoid",
-    lede: "These are application errors, not trivia. Each one below is tied to a statute or fee rule checked on 2026-09-29. After you can explain the miss, take a timed 45-question practice exam. The items on this site are practice questions, not official exam forms.",
+    lede: "Avoid accepting unqualified ID, certifying a verification the signer never made, or treating an ordinary video call as remote notarization. Review the rules behind these and four other common errors, then try them in a timed 45-question practice exam.",
+    modified: "2026-12-03",
     checked:
       "A.R.S. §§ 41-252, 41-253, 41-255, 41-263, and 41-269 were read on azleg.gov on September 29, 2026. A.R.S. §§ 41-266 and 41-316 and the official Arizona Administrative Code R2-12-1102 were checked on November 19, 2026.",
     sections: [
@@ -282,7 +285,7 @@ const existingGuides: SeoGuide[] = [
       },
       {
         heading: "Treating a video call as remote notarization",
-        body: "A.R.S. § 41-263 requires the notary to be in Arizona, identity proofing as that section states, a reasonable confirmation that you have the same record, an audiovisual recording, certificate language that communication technology was used, and notice to the Secretary of State before the first remote act. A consumer video app can supply sight and sound. It does not, by itself, supply the rest.",
+        body: "A.R.S. § 41-263 requires the notary to be in Arizona, establish the signer’s identity by personal knowledge, a qualifying credible witness or at least two types of identity proofing, and reasonably confirm that both are using the same record. The notary also needs an audiovisual recording, certificate language indicating use of communication technology and notice to the Secretary of State before the first remote act.",
         sourceId: "ars_41_263",
         href: paths.ron,
         hrefLabel: "Remote online notary requirements",

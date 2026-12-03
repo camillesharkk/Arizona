@@ -1,16 +1,3 @@
-export const homeWebsiteRating = {
-  value: 4.6,
-  source: "owner_provided",
-  maintainedOn: "2026-11-30",
-} as const;
-
-export const homeTrustMetrics = [
-  ["6 years", "Focused on exam preparation"],
-  ["200+", "Practice questions per state"],
-  ["100+", "Social media study guides collected"],
-  ["3,000+", "People helped"],
-] as const;
-
 export const homeTrustEvidence = [
   {
     title: "Check the source",

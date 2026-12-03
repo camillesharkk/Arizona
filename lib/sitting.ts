@@ -13,6 +13,8 @@ export type Sitting = {
   seed: number;
   questionIds: string[];
   questionVersions?: Record<string, number>;
+  topicProgress?: { wrongIds: string[]; answeredIds: string[] };
+  topicCorrect?: number;
   /** Missing means original three-choice presentation; keep saved letters stable. */
   presentationVersion?: number;
   idx: number;
@@ -92,6 +94,12 @@ export function parseSitting(raw: unknown, owner: string, mode: string, state: S
     seed: row.seed,
     questionIds: stringList(row.questionIds),
     questionVersions: row.questionVersions,
+    topicProgress: row.topicProgress && {
+      wrongIds: stringList(row.topicProgress.wrongIds),
+      answeredIds: stringList(row.topicProgress.answeredIds),
+    },
+    topicCorrect: typeof row.topicCorrect === "number" && Number.isSafeInteger(row.topicCorrect)
+      && row.topicCorrect >= 0 && row.topicCorrect <= row.questionIds.length ? row.topicCorrect : undefined,
     presentationVersion: row.presentationVersion ?? 1,
     idx: typeof row.idx === "number" && row.idx >= 0 ? Math.floor(row.idx) : 0,
     answers: letters(row.answers),

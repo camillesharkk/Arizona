@@ -1,0 +1,14 @@
+{
+  "environment": "http://127.0.0.1:3426",
+  "observed_at_utc": "2026-12-03T15:06:11.192913+00:00",
+  "sitemap_urls": 648,
+  "crawled_urls": 777,
+  "unreachable_from_home": [],
+  "max_depth": 4,
+  "indexability_issues": 0,
+  "lastmod_missing": 213,
+  "redirect_sources": 37,
+  "exact_duplicate_groups": 0,
+  "near_duplicate_pairs": 255,
+  "non_200_final": []
+}

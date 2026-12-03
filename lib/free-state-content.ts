@@ -16,6 +16,7 @@ export type FreeStateContent = {
   renewal: string;
   ron: string;
   officialNext: { label: string; url: string };
+  officialApplication?: { label: string; url: string };
   sources: { id: string; title: string; url: string; reference: string; checkedAt: string }[];
   specs: { questions: number | null; minutes: number | null; passing: string | null; credential: string | null };
   difference: string;

@@ -15,7 +15,7 @@ export function canonicalUrl(path = "/") {
 export const publicBrand = "Notary Exam Prep";
 
 export const site = {
-  name: "Arizona Exam",
+  name: publicBrand,
   legalName: "Arizona Notary Exam Practice",
   tagline: "Free Arizona notary practice test and study platform",
   independent:

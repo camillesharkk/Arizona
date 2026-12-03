@@ -10,7 +10,7 @@ import Link from "next/link";
 import { topics } from "@/data/exam-config";
 import type { Difficulty } from "@/lib/types";
 import type { Letter } from "@/lib/answer-sequence";
-import { checkPracticeAnswer } from "@/lib/answer-feedback";
+import { checkPracticeAnswer, gradePractice, withAnswerFeedback } from "@/lib/answer-feedback";
 import { QuestionBlock, type AnswerCheckFailure } from "@/components/ExamRunner";
 import { ExamNav, LoadingNote, QuestionJump, RestartPracticeDialog } from "@/components/QuizChrome";
 import { loadProgress, recordAnswer, saveProgress, subscribeProgress } from "@/lib/storage";
@@ -23,7 +23,20 @@ import { paths } from "@/lib/paths";
 import { caPaths } from "@/lib/ca-site";
 import { hiPaths } from "@/lib/hi-site";
 import { packFor } from "@/lib/client-pack";
+import { TOPIC_PAGE_SIZE, topicPageOffset } from "@/lib/practice-topic";
 import type { Question, StateCode } from "@/lib/types";
+
+type TopicRequest = {
+  controller: AbortController;
+  seed: number;
+  progress: { wrongIds: string[]; answeredIds: string[] };
+};
+
+class ChangedTopicSet extends Error {
+  constructor() {
+    super("This question set has changed. Your previous answers are still on this device.");
+  }
+}
 
 export function QuestionsClient({
   topic,
@@ -42,10 +55,12 @@ export function QuestionsClient({
   const topicList = topicChoices ?? pack?.topics.map(item => ({ ...item, short: item.label })) ?? topics;
   const [filter, setFilter] = useState<string>(topic ?? "all");
   const [difficulty, setDifficulty] = useState<"all" | Difficulty>("all");
+  const [filtersReady, setFiltersReady] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("difficulty") === "hard") {
       setDifficulty("hard");
     }
+    setFiltersReady(true);
   }, []);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, "A" | "B" | "C" | "D">>({});
@@ -56,136 +71,160 @@ export function QuestionsClient({
   const [submitting, setSubmitting] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [nextPageError, setNextPageError] = useState("");
+  const [pageError, setPageError] = useState<{ message: string; index: number; preview: boolean } | null>(null);
   const [pastIndex, setPastIndex] = useState<number | null>(null);
   const [isPro, setIsPro] = useState(false);
-  const [authReady, setAuthReady] = useState(false);
   const [owner, setOwner] = useState("guest");
-  const [seed, setSeed] = useState<number | null>(null);
-  const [order, setOrder] = useState<string[] | null>(null);
   const [marked, setMarked] = useState<string[]>([]);
   const [explainOpen, setExplainOpen] = useState<Record<string, boolean>>({});
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
-  const [bootError, setBootError] = useState(false);
+  const [bootError, setBootError] = useState("");
+  const [changedBank, setChangedBank] = useState(false);
   const [bootTry, setBootTry] = useState(0);
   const recordedIds = useRef<string[]>([]);
   const modeKey = `questions:${topic || filter}:${difficulty}`;
+  const requestKey = `${stateCode}:${modeKey}:${bootTry}`;
+  const ready = loadedKey === requestKey;
+  const activeLoad = useRef<AbortController | null>(null);
+  const requestRef = useRef<TopicRequest | null>(null);
   const tokenById = useRef<Record<string, string>>({});
-  const canonicalRef = useRef<Record<string, Letter>>({});
   const progressRef = useRef(progress);
   progressRef.current = progress;
-  const [served, setServed] = useState<Question[]>([]);
-  const [pageMeta, setPageMeta] = useState({ total: 0, nextOffset: null as number | null, freeCount: 0, topicCount: 0 });
+  const [served, setServed] = useState<Record<string, Question>>({});
+  const [questionIds, setQuestionIds] = useState<string[]>([]);
+  const [questionVersions, setQuestionVersions] = useState<Record<string, number>>({});
+  const [correctSession, setCorrectSession] = useState(0);
+  const [pageMeta, setPageMeta] = useState({ total: 0, freeCount: 0, topicCount: 0 });
   const choiceLock = useRef<string | null>(null);
   const [pendingChoice, setPendingChoice] = useState<Letter>();
   const [answerFailures, setAnswerFailures] = useState<Record<string, AnswerCheckFailure | undefined>>({});
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const reviewScroll = useRef(0);
   const doneOnce = useRef(false);
-  const paging = useRef(false);
+  const [paging, setPaging] = useState(false);
+  const pagingRef = useRef(false);
   const attemptIds = useRef<Record<string, string>>({});
   const pendingSaves = useRef<Promise<Response>[]>([]);
   const scrollIdx = useRef<number | null>(null);
   const scrollExplain = useRef(false);
 
-  useEffect(() => subscribeProgress(() => setProgress(loadProgress(stateCode))), [stateCode]);
-  useEffect(() => {
-    let cancel = false;
-    setAuthReady(false);
-    setBootError(false);
-    fetchAccount()
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("account"))))
-      .then((data) => {
-        if (cancel) return;
-        const nextOwner = data.user?.id || "guest";
-        const pro = clientStatePro(data.user, stateCode);
-        const existing = readSitting(sessionStorage, nextOwner, modeKey, stateCode);
-        setOwner(nextOwner);
-        setIsPro(pro);
-        setSeed(existing?.seed ?? Math.floor(Math.random() * 1_000_000_000));
-        setOrder(existing?.questionIds ?? null);
-        if (existing) {
-          setIdx(existing.idx);
-          setAnswers(existing.answers);
-          setExplainOpen(existing.explainOpen);
-          setMarked(existing.flaggedIds);
-          recordedIds.current = existing.recordedIds;
-          attemptIds.current = existing.attemptIds;
-          setDone(existing.done);
-          setResumed(true);
-        } else {
-          setIdx(0);
-          setAnswers({});
-          setExplainOpen({});
-          setMarked([]);
-          recordedIds.current = [];
-          attemptIds.current = {};
-          setDone(false);
-        }
-        setAuthReady(true);
-        setLoadedKey(modeKey);
-      })
-      .catch(() => {
-        if (!cancel) setBootError(true);
-      });
-    return () => {
-      cancel = true;
-    };
-  }, [modeKey, bootTry, stateCode]);
-
-  useEffect(() => {
-    if (!authReady || loadedKey !== modeKey || seed == null) return;
-    let cancel = false;
-    setNextPageError("");
-    const snapshot = progressRef.current;
-    fetch("/api/practice/batch/", {
+  async function fetchPage(request: TopicRequest, offset: number, ids: string[], versions: Record<string, number>, savedAnswers: Record<string, Letter>) {
+    const response = await fetch("/api/practice/batch/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
+      signal: AbortSignal.any([request.controller.signal, AbortSignal.timeout(30000)]),
       body: JSON.stringify({
-        kind: "topic",
-        state: stateCode,
-        topic,
-        filter,
-        difficulty,
-        seed,
-        offset: 0,
-        wrongIds: snapshot.wrongIds.slice(0, 80),
-        unansweredIds: snapshot.answeredIds.slice(0, 200),
+        kind: "topic", state: stateCode, topic, filter, difficulty, seed: request.seed, offset,
+        wrongIds: request.progress.wrongIds,
+        unansweredIds: request.progress.answeredIds,
       }),
-    })
-      .then(async (response) => {
-        const body = await response.json().catch(() => ({}));
-        if (cancel) return;
-        if (!response.ok) {
-          setBootError(true);
-          return;
-        }
-        const list = (body.questions || []) as Question[];
-        tokenById.current = {};
-        for (const item of list) tokenById.current[item.question_id] = body.token || "";
-        setServed(list);
-        setOrder(list.map((item) => item.question_id));
-        setPageMeta({ total: body.total || list.length, nextOffset: body.nextOffset ?? null, freeCount: body.freeCount || 0, topicCount: body.topicCount || 0 });
-      })
-      .catch(() => {
-        if (!cancel) setBootError(true);
-      });
-    return () => {
-      cancel = true;
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(body.questions)) throw new Error(body.error || "Could not load this practice set.");
+    if (body.questions.length && typeof body.token !== "string") throw new Error("Could not load this practice set.");
+    const questions = body.questions as Question[];
+    const expected = ids.slice(offset, offset + TOPIC_PAGE_SIZE);
+    // Displayed answer letters depend on the complete ordered batch.
+    if (expected.length && (expected.length !== questions.length || questions.some((item, i) =>
+      expected[i] !== item.question_id || (versions[item.question_id] ?? 1) !== item.version
+    ))) throw new ChangedTopicSet();
+    const feedback = questions.some(item => savedAnswers[item.question_id])
+      ? (await gradePractice(body.token, questions, savedAnswers, request.controller.signal)).questions
+      : questions;
+    return {
+      questions,
+      served: Object.fromEntries(feedback.map(item => [item.question_id, item])),
+      token: body.token as string,
+      meta: { total: Number(body.total) || questions.length, freeCount: body.freeCount || 0, topicCount: body.topicCount || 0 },
     };
-  }, [authReady, loadedKey, modeKey, seed, filter, difficulty, topic, stateCode]);
+  }
+
+  useEffect(() => subscribeProgress(() => setProgress(loadProgress(stateCode))), [stateCode]);
+  useEffect(() => {
+    if (!filtersReady) return;
+    const controller = new AbortController();
+    activeLoad.current = controller;
+    setBootError("");
+    setPageError(null);
+    setPaging(false);
+    pagingRef.current = false;
+    setAnswerFailures({});
+    setPastIndex(null);
+    scrollIdx.current = null;
+    scrollExplain.current = false;
+    doneOnce.current = false;
+
+    async function boot() {
+      try {
+        const response = await fetchAccount({ signal: controller.signal });
+        if (!response.ok) throw new Error("Could not load this practice set.");
+        const data = await response.json();
+        controller.signal.throwIfAborted();
+        const nextOwner = data.user?.id || "guest";
+        setOwner(nextOwner);
+        const existing = readSitting(sessionStorage, nextOwner, modeKey, stateCode);
+        const snapshot = progressRef.current;
+        const savedIds = existing?.questionIds ?? [];
+        const savedAnswers = existing?.answers ?? {};
+        const request = {
+          controller,
+          seed: existing?.seed ?? Math.floor(Math.random() * 1_000_000_000),
+          progress: existing?.topicProgress ?? {
+            // Older sittings did not capture the filter input before these questions were answered.
+            wrongIds: filter === "wrong" ? [...new Set([...savedIds, ...snapshot.wrongIds])].slice(0, 80) : [],
+            answeredIds: filter === "unanswered" ? snapshot.answeredIds.filter(id => !savedIds.includes(id)).slice(0, 200) : [],
+          },
+        };
+        const savedIndex = Math.min(existing?.idx ?? 0, Math.max(0, savedIds.length - 1));
+        const savedVersions = existing?.questionVersions ?? {};
+        const page = await fetchPage(request, topicPageOffset(savedIndex), savedIds, savedVersions, savedAnswers);
+        if (controller.signal.aborted) return;
+        requestRef.current = request;
+        tokenById.current = Object.fromEntries(page.questions.map(item => [item.question_id, page.token]));
+        setIsPro(clientStatePro(data.user, stateCode));
+        setIdx(savedIndex);
+        setAnswers(savedAnswers);
+        setExplainOpen(existing?.explainOpen ?? {});
+        setMarked(existing?.flaggedIds ?? []);
+        recordedIds.current = existing?.recordedIds ?? [];
+        attemptIds.current = existing?.attemptIds ?? {};
+        setDone(Boolean(existing?.done));
+        setResumed(Boolean(existing));
+        setServed(page.served);
+        setQuestionIds(existing ? savedIds : page.questions.map(item => item.question_id));
+        setQuestionVersions({ ...savedVersions, ...Object.fromEntries(page.questions.map(item => [item.question_id, item.version])) });
+        // Legacy sessions only recorded selections and local progress.
+        setCorrectSession(existing?.topicCorrect ?? savedIds.filter(id => savedAnswers[id] && (
+          page.served[id] ? page.served[id].correct_option === savedAnswers[id] : snapshot.answeredIds.includes(id) && !snapshot.wrongIds.includes(id)
+        )).length);
+        setPageMeta(page.meta);
+        setLoadedKey(requestKey);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setChangedBank(error instanceof ChangedTopicSet);
+          setBootError(error instanceof Error && error.name === "Error" ? error.message : "Could not load this practice set.");
+        }
+      }
+    }
+    void boot();
+    return () => controller.abort();
+  }, [filtersReady, requestKey, modeKey, filter, difficulty, topic, stateCode]);
 
   useEffect(() => {
-    if (!authReady || loadedKey !== modeKey || seed == null || !order?.length) return;
+    const request = requestRef.current;
+    if (!ready || !request || !questionIds.length) return;
     try {
       writeSitting(sessionStorage, {
         version: 1,
         owner,
         state: stateCode,
         mode: modeKey,
-        seed,
-        questionIds: order,
+        seed: request.seed,
+        questionIds,
+        questionVersions,
+        topicProgress: request.progress,
+        topicCorrect: correctSession,
         idx,
         answers,
         explainOpen,
@@ -201,75 +240,59 @@ export function QuestionsClient({
     } catch {
       /* storage can be blocked */
     }
-  }, [authReady, loadedKey, modeKey, seed, order, idx, answers, explainOpen, marked, done, owner, stateCode]);
+  }, [ready, modeKey, questionIds, questionVersions, correctSession, idx, answers, explainOpen, marked, done, owner, stateCode]);
 
-  const active = served;
-  const safeIdx = Math.min(idx, Math.max(0, active.length - 1));
-  const q = active[safeIdx];
+  const safeIdx = Math.min(idx, Math.max(0, questionIds.length - 1));
+  const q = served[questionIds[safeIdx]];
+  const past = pastIndex == null ? undefined : served[questionIds[pastIndex]];
   const selected = q ? answers[q.question_id] : undefined;
   const checking = Boolean(pendingChoice);
-  const lastQuestion = safeIdx + 1 >= active.length;
+  const lastQuestion = safeIdx + 1 >= Math.max(questionIds.length, pageMeta.total);
   const answered = progress.answeredIds.length;
-  const correctSession = active.filter((item) => answers[item.question_id] === item.correct_option).length;
-
-  function originalLetter(display: Letter): Letter {
-    if (!q) return display;
-    return canonicalRef.current[`${q.question_id}:${display}`] ?? display;
-  }
-
-  function goTo(nextIdx: number) {
-    setPastIndex(null);
-    setIdx(nextIdx);
-  }
 
   function attemptId(questionId: string) {
     if (!attemptIds.current[questionId]) attemptIds.current[questionId] = crypto.randomUUID();
     return attemptIds.current[questionId];
   }
 
-  async function loadNextPage() {
-    if (pageMeta.nextOffset == null || seed == null) {
-      void finishSet();
+  function showQuestion(index: number, preview: boolean) {
+    setPastIndex(preview ? index : null);
+    if (!preview) setIdx(index);
+  }
+
+  async function goTo(index: number, preview = false) {
+    const request = requestRef.current;
+    if (!request || pagingRef.current) return;
+    setPageError(null);
+    if (served[questionIds[index]]) {
+      showQuestion(index, preview);
       return;
     }
-    if (paging.current) return;
-    paging.current = true;
-    setNextPageError("");
-    const offset = pageMeta.nextOffset;
+    pagingRef.current = true;
+    setPaging(true);
+    const offset = topicPageOffset(index);
     try {
-      const response = await fetch("/api/practice/batch/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-        body: JSON.stringify({
-          kind: "topic",
-          state: stateCode,
-          topic,
-          filter,
-          difficulty,
-          seed,
-          offset,
-          wrongIds: progressRef.current.wrongIds.slice(0, 80),
-          unansweredIds: progressRef.current.answeredIds.slice(0, 200),
-        }),
-      });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setNextPageError(body.error || "Could not load the next questions. Your answers are still here.");
-        return;
+      const page = await fetchPage(request, offset, questionIds, questionVersions, answers);
+      if (request.controller.signal.aborted) return;
+      if (!page.questions[index - offset]) throw new ChangedTopicSet();
+      for (const item of page.questions) tokenById.current[item.question_id] = page.token;
+      if (offset >= questionIds.length) {
+        setQuestionIds(ids => [...ids, ...page.questions.map(item => item.question_id)]);
       }
-      const list = (body.questions || []) as Question[];
-      for (const item of list) tokenById.current[item.question_id] = body.token || "";
-      setServed((current) => {
-        setIdx(current.length);
-        return [...current, ...list];
-      });
-      setOrder((current) => [...(current || []), ...list.map((item) => item.question_id)]);
-      setPageMeta({ total: body.total || 0, nextOffset: body.nextOffset ?? null, freeCount: body.freeCount || 0, topicCount: body.topicCount || 0 });
-    } catch {
-      setNextPageError("Could not load the next questions. Your answers are still here.");
+      setQuestionVersions(versions => ({ ...versions, ...Object.fromEntries(page.questions.map(item => [item.question_id, item.version])) }));
+      setServed(current => ({ ...current, ...page.served }));
+      setPageMeta(page.meta);
+      showQuestion(index, preview);
+    } catch (error) {
+      if (!request.controller.signal.aborted) {
+        const message = error instanceof Error && error.name === "Error" ? error.message : "Could not load the requested questions. Your answers are still here.";
+        setPageError({ message, index, preview });
+      }
     } finally {
-      paging.current = false;
+      if (!request.controller.signal.aborted) {
+        pagingRef.current = false;
+        setPaging(false);
+      }
     }
   }
 
@@ -292,7 +315,7 @@ export function QuestionsClient({
   function openPast() {
     if (safeIdx < 1) return;
     reviewScroll.current = window.scrollY;
-    setPastIndex(safeIdx - 1);
+    void goTo(safeIdx - 1, true);
   }
 
   function closePast() {
@@ -302,7 +325,7 @@ export function QuestionsClient({
   }
 
   useEffect(() => {
-    if (!authReady || !q) return;
+    if (!ready || !q) return;
     const open = Boolean(explainOpen[q.question_id]);
     const initial = scrollIdx.current === null;
     const idxChanged = scrollIdx.current !== safeIdx;
@@ -314,42 +337,43 @@ export function QuestionsClient({
     headingRef.current?.focus({ preventScroll: true });
     const explain = open ? document.querySelector(".home-exam .explain") : null;
     scrollUnderHeaderAfterLayout(open ? explain || headingRef.current : headingRef.current);
-  }, [safeIdx, authReady, q, explainOpen, focusOnLoad]);
+  }, [safeIdx, ready, q, explainOpen, focusOnLoad]);
 
   const selectedTopic: string | null =
     topic ?? (filter !== "all" && filter !== "wrong" && filter !== "unanswered" ? filter : null);
   const topicFreeCount = pageMeta.freeCount;
   const proOnlyTopic = Boolean(selectedTopic && !isPro && topicFreeCount === 0 && pageMeta.topicCount > 0);
 
-  if (bootError) {
-    return (
-      <div className="card">
-        <p className="form-error" role="alert">Could not load this practice set.</p>
-        <button className="btn btn-primary" type="button" onClick={() => setBootTry((n) => n + 1)}>Retry</button>
-      </div>
-    );
+  function resetLoad() {
+    activeLoad.current?.abort();
+    setLoadedKey(null);
+    setBootError("");
+    setChangedBank(false);
   }
 
-  if (!authReady) return <LoadingNote />;
+  function restart(replace: boolean) {
+    setConfirmRestart(false);
+    if (!replace) return;
+    clearSitting(sessionStorage, owner, modeKey, stateCode);
+    resetLoad();
+    setBootTry(n => n + 1);
+  }
 
   return (
     <div>
-      <div className="tool-row">
+      <search className="tool-row" aria-label="Question filters">
         {!topic &&
           (["all", "wrong", "unanswered", ...topicList.map((t) => t.id)]).map((id) => (
             <button
               key={id}
               className={`chip ${filter === id ? "on" : ""}`}
               type="button"
+              aria-pressed={filter === id}
               disabled={checking}
               onClick={() => {
-                setAnswerFailures({});
+                if (filter === id) return;
+                resetLoad();
                 setFilter(id);
-                setIdx(0);
-                setDone(false);
-                doneOnce.current = false;
-                setPastIndex(null);
-                setResumed(true);
               }}
             >
               {id === "all" ? "All topics" : id === "wrong" ? "Wrong" : id === "unanswered" ? "Unanswered" : topicList.find((t) => t.id === id)?.short}
@@ -360,24 +384,32 @@ export function QuestionsClient({
             key={d}
             className={`chip ${difficulty === d ? "on" : ""}`}
             type="button"
+            aria-pressed={difficulty === d}
             disabled={checking}
             onClick={() => {
-              setAnswerFailures({});
+              if (difficulty === d) return;
+              resetLoad();
               setDifficulty(d);
-              setIdx(0);
-              setDone(false);
-              doneOnce.current = false;
-              setPastIndex(null);
             }}
           >
             {d}
           </button>
         ))}
-      </div>
-      <p className="notice">
+      </search>
+      {ready && <p className="notice">
         Answered {answered} · This session correct {correctSession} · Wrong notebook {progress.wrongIds.length}
-      </p>
-      {proOnlyTopic ? (
+      </p>}
+      {confirmRestart && <RestartPracticeDialog onClose={restart} />}
+      {!ready ? bootError ? (
+        <div className="card">
+          <p className="form-error" role="alert">{bootError}</p>
+          <button className="btn btn-primary" type="button" onClick={() => {
+            resetLoad();
+            setBootTry(n => n + 1);
+          }}>Retry</button>
+          {changedBank && <button className="btn btn-ghost" type="button" onClick={() => setConfirmRestart(true)}>Start new</button>}
+        </div>
+      ) : <LoadingNote /> : proOnlyTopic ? (
         <div className="card">
           <h2>{topicList.find((t) => t.id === selectedTopic)?.label} is in the Pro bank</h2>
           <p>
@@ -398,7 +430,7 @@ export function QuestionsClient({
       ) : q && done ? (
         <div className="card">
           <h2>You finished this set.</h2>
-          <p>{correctSession} of {active.length} correct in this sitting.</p>
+          <p>{correctSession} of {questionIds.length} correct in this sitting.</p>
           <div className="row">
             <Link className="btn btn-primary" href={sitePaths.study}>Review the study guide</Link>
             <WrongAnswersLink className="btn btn-ghost" label="Review wrong answers" href={sitePaths.mistakes} stateCode={stateCode} />
@@ -407,49 +439,30 @@ export function QuestionsClient({
       ) : q ? (
       <div className="home-exam" data-editorial-quiz-active="">
         <div className="row space">
-          <span className="notice">Question {safeIdx + 1} of {active.length}{resumed ? " · Resumed" : ""}</span>
+          <span className="notice">Question {safeIdx + 1} of {questionIds.length}{resumed ? " · Resumed" : ""}</span>
           <button className="btn btn-ghost" type="button" disabled={checking} onClick={() => setConfirmRestart(true)}>Start new</button>
         </div>
-        {confirmRestart && (
-          <RestartPracticeDialog onClose={(restart) => {
-            setConfirmRestart(false);
-            if (!restart) return;
-            clearSitting(sessionStorage, owner, modeKey, stateCode);
-            setSeed(Math.floor(Math.random() * 1_000_000_000));
-            setOrder(null);
-            setIdx(0);
-            setAnswers({});
-            setAnswerFailures({});
-            setExplainOpen({});
-            setMarked([]);
-            setDone(false);
-            setResumed(false);
-            recordedIds.current = [];
-            attemptIds.current = {};
-            doneOnce.current = false;
-          }} />
-        )}
         <div className="progress-bar" style={{ margin: "10px 0 18px" }}>
-          <span style={{ width: `${((safeIdx + 1) / active.length) * 100}%` }} />
+          <span style={{ width: `${((safeIdx + 1) / questionIds.length) * 100}%` }} />
         </div>
-        <QuestionJump ids={active.map((item) => item.question_id)} index={pastIndex ?? safeIdx} flagged={marked} onJump={goTo} disabled={checking} />
+        <QuestionJump ids={questionIds} index={pastIndex ?? safeIdx} flagged={marked} onJump={goTo} disabled={checking || paging} />
         {safeIdx > 0 && pastIndex == null ? (
-          <button className="card-corner-btn" type="button" disabled={checking} onClick={openPast}>Previous answer</button>
+          <button className="card-corner-btn" type="button" disabled={checking || paging} onClick={openPast}>Previous answer</button>
         ) : null}
-        {pastIndex != null && active[pastIndex] ? (
+        {pastIndex != null && past ? (
           <QuestionBlock
-            q={active[pastIndex]}
+            q={past}
             index={pastIndex}
-            selected={answers[active[pastIndex].question_id]}
+            selected={answers[past.question_id]}
             reveal
             lockChoice
             isPro={isPro}
-            marked={marked.includes(active[pastIndex].question_id)}
-            extra={<SaveForReview key={active[pastIndex].question_id} questionId={active[pastIndex].question_id} hint={false} />}
-            navigation={<button className="btn btn-ghost" type="button" onClick={closePast}>Back to this question</button>}
-            explainOpen={Boolean(explainOpen[active[pastIndex].question_id])}
+            marked={marked.includes(past.question_id)}
+            extra={<SaveForReview key={past.question_id} questionId={past.question_id} hint={false} />}
+            navigation={<button className="btn btn-ghost" type="button" disabled={paging} onClick={closePast}>Back to this question</button>}
+            explainOpen={Boolean(explainOpen[past.question_id])}
             onToggleExplain={() => {
-              const id = active[pastIndex].question_id;
+              const id = past.question_id;
               setExplainOpen((current) => ({ ...current, [id]: !current[id] }));
             }}
           />
@@ -462,7 +475,7 @@ export function QuestionsClient({
             checking={checking}
             answerFailure={answerFailures[q.question_id]}
             compactFeedback
-            lockChoice={!!selected}
+            lockChoice={!!selected || paging}
             headingRef={headingRef}
             onChoose={async (l) => {
                 const id = q.question_id;
@@ -484,9 +497,9 @@ export function QuestionsClient({
                 }
                 if (answerFailures[id]) setAnswerFailures((current) => ({ ...current, [id]: undefined }));
                 recordedIds.current = [...recordedIds.current, q.question_id];
-                canonicalRef.current[`${q.question_id}:${l}`] = revealed.canonical;
-                setServed((current) => current.map((item) => item.question_id === q.question_id ? { ...item, correct_option: revealed.correctOption, explanation: revealed.explanation, option_feedback: revealed.optionFeedback } : item));
+                setServed(current => ({ ...current, [id]: withAnswerFeedback(q, revealed) }));
                 setAnswers((a) => ({ ...a, [q.question_id]: l }));
+                if (revealed.correct) setCorrectSession(total => total + 1);
                 try {
                   recordAnswer(id, Boolean(revealed.correct), stateCode);
                   saveProgress({ lastQuestionId: id }, stateCode);
@@ -503,20 +516,14 @@ export function QuestionsClient({
               navigation={
                 <>
                   <ExamNav
-                    prevDisabled={checking || safeIdx === 0 || submitting}
-                    nextDisabled={submitting || !selected}
+                    prevDisabled={checking || paging || safeIdx === 0 || submitting}
+                    nextDisabled={submitting || paging || !selected}
                     onPrev={() => goTo(safeIdx - 1)}
-                    onNext={() => (lastQuestion ? void loadNextPage() : goTo(safeIdx + 1))}
-                    nextLabel={lastQuestion && pageMeta.nextOffset == null ? "See results" : "Next"}
-                    progress={`${safeIdx + 1} / ${active.length}`}
+                    onNext={() => (lastQuestion ? void finishSet() : void goTo(safeIdx + 1))}
+                    nextLabel={lastQuestion ? "See results" : "Next"}
+                    progress={`${safeIdx + 1} / ${questionIds.length}`}
                   />
                   {submitting ? <SubmitStatus /> : null}
-                  {nextPageError && (
-                    <p className="form-error" role="alert">
-                      {nextPageError}{" "}
-                      <button className="btn btn-ghost" type="button" onClick={() => void loadNextPage()}>Retry next questions</button>
-                    </p>
-                  )}
                   {submitError ? (
                     <p className="form-error" role="alert">
                       {submitError}{" "}
@@ -526,6 +533,13 @@ export function QuestionsClient({
                 </>
               }
             />
+        )}
+        {paging && <LoadingNote text="Loading questions…" />}
+        {pageError && (
+          <p className="form-error" role="alert">
+            {pageError.message}{" "}
+            <button className="btn btn-ghost" type="button" onClick={() => void goTo(pageError.index, pageError.preview)}>Retry loading questions</button>
+          </p>
         )}
       </div>
       ) : <p role="status">No questions match these filters.</p>}

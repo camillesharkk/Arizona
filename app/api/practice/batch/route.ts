@@ -11,6 +11,7 @@ import { hasStatePro } from "@/lib/entitlements";
 import { ANON_COOKIE, anonymousPracticeActor, ownsPractice, practiceGuestSubject, readPractice, signPractice } from "@/lib/practice-token";
 import { fullTrialAvailable } from "@/lib/practice-trial";
 import { clientQuestions, drawPractice, questionByBankId, topicPage } from "@/lib/practice-draw";
+import { TOPIC_PAGE_SIZE } from "@/lib/practice-topic";
 import { diagnosticCandidates, pickDiagnosticQuestions } from "@/lib/diagnostic";
 import { resolveQuestionVersion } from "@/lib/question-version";
 import { productionStateBlocked } from "@/lib/state-release";
@@ -146,7 +147,7 @@ export async function POST(req: Request) {
         difficulty: body.data.difficulty,
         filter: body.data.filter,
         offset: body.data.offset || 0,
-        limit: 15,
+        limit: TOPIC_PAGE_SIZE,
         seed,
         isPro,
         wrongIds: body.data.wrongIds,

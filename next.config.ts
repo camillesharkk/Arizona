@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
         destination: "https://arizonanotaryprep.com/:path*",
         permanent: true,
       },
+      { source: "/arizona/", destination: "/arizona-notary-exam/", permanent: true },
       { source: "/arizona-notary-courses/", destination: "/courses/", permanent: true },
       { source: "/arizona-notary-training/", destination: "/courses/", permanent: true },
       { source: "/arizona-notary-exam-practice-test", destination: "/arizona-notary-practice-test/", permanent: true },

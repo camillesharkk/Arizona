@@ -17,7 +17,8 @@
       "slug": "failed-exam-review-and-retry-plan",
       "title": "Indiana Notary Exam Retake and Review Plan",
       "description": "Plan an Indiana notary exam retry around the current 24-hour reopening instruction and a focused review of missed or uncertain topics.",
-      "lede": "After an Indiana examination failure, use the waiting period to identify what to change before the next attempt. The May 2026 SOS FAQ describes a 24-hour wait and an email when the exam reopens. Build a review plan around the topics you could not explain, while checking the official Learner Hub status.",
+      "lede": "After failing the Indiana notary exam, wait 24 hours for it to reopen. The Secretary of State’s May 2026 FAQ says you will receive an email when you can try again and allows unlimited attempts. While you wait, use the review plan below to work on the topics you found hardest.",
+      "updated": "2026-12-03",
       "sections": [
         { "heading": "Record useful information while the attempt is fresh", "body": "Write down the subjects that felt unclear without trying to reconstruct protected official questions. Note whether the difficulty was vocabulary, choosing the correct act or understanding an application rule. Keep any official result notice with your account records. A short topic list is enough to direct the next review and avoids spending the waiting period on an unfocused reread of everything." },
         { "heading": "Repair one recurring misunderstanding", "body": "Choose the most persistent subject and read its Indiana Study Guide chapter with the official source beside it. Explain the ordinary procedure, then change one fact in an example and explain whether the result changes. Use a few original practice questions to test the explanation. If the same uncertainty returns, locate the precise condition you are missing before moving on to broader practice.", "study": true },

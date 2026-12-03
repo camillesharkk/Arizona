@@ -7,7 +7,7 @@ import { getStore } from "@/lib/store";
 
 export const metadata = pageMeta({
   title: "Delete account",
-  description: "Permanently delete your Arizona Exam account.",
+  description: "Permanently delete your Notary Exam Prep account.",
   path: paths.accountDelete,
   index: false,
 });

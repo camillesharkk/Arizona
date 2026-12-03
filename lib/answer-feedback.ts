@@ -11,6 +11,35 @@ export type AnswerFeedback = {
   canonical: Letter;
 };
 
+export function withAnswerFeedback(question: Question, feedback: AnswerFeedback): Question {
+  return { ...question, correct_option: feedback.correctOption, explanation: feedback.explanation, option_feedback: feedback.optionFeedback };
+}
+
+export async function gradePractice(token: string, questions: Question[], answers: Record<string, Letter>, signal?: AbortSignal) {
+  const deadline = AbortSignal.timeout(30000);
+  const response = await fetch("/api/practice/feedback/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    body: JSON.stringify({
+      token,
+      action: "grade",
+      answers: questions.map(item => ({ questionId: item.question_id, display: answers[item.question_id] })),
+    }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || "We couldn't score this set. Your answers are still here.");
+  const rows = new Map<string, AnswerFeedback>((body.results || []).map((row: AnswerFeedback & { questionId: string }) => [row.questionId, row]));
+  const graded = questions.map(question => {
+    const feedback = rows.get(question.question_id);
+    return answers[question.question_id] && feedback?.correctOption ? withAnswerFeedback(question, feedback) : question;
+  });
+  if (graded.some(question => answers[question.question_id] && !question.correct_option)) {
+    throw new Error("Feedback is incomplete. Your answers are still here.");
+  }
+  return { questions: graded, rows, token: body.token as string | undefined };
+}
+
 type FeedbackResult = AnswerFeedback | { correctOption?: never; error?: string };
 
 type AnswerCheck = {

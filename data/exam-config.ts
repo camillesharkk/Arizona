@@ -29,6 +29,7 @@ export const officialExam = {
   checkedOn: "2026-10-19",
   noticeUrl: "https://azsos.gov/business/notary-public/new-notary",
   filingUrl: "https://azsos.gov/business/notary",
+  bookingUrl: "https://www.pearsonvue.com/us/en/az/notary.html",
   statuteUrl: "https://www.azleg.gov/ars/41/00270.htm",
   commissionStatuteUrl: "https://www.azleg.gov/ars/41/00269.htm",
   questionCount: 45,
@@ -40,7 +41,7 @@ export const officialExam = {
   attemptsBeforeWait: 3,
   waitDaysAfterLimit: 30,
   manualTitle: "2026 Notary Public Reference Manual",
-  provider: "Pearson",
+  provider: "Pearson VUE",
   legacyProviderStillOnPage: "Prometric",
   requiredSince: "2025-07-01",
   bondUsd: 5000,
@@ -48,7 +49,7 @@ export const officialExam = {
 } as const;
 
 export const officialExamChecked =
-  "Exam notice read on the Arizona Secretary of State New Notary page and the Notary filing page on October 19, 2026. That notice says Pearson, 45 questions, 60 minutes, 80% to pass, $35 for every proctored exam, three attempts, then a 30-day wait, with the manual built into the exam. The same pages still include an older Prometric registration block. A.R.S. § 41-270, read the same day, authorizes the exam and does not set the question count, time, or passing score. The $43 figure on the filing page is the standard commission application fee, not the exam fee. Check the live pages before you pay or book.";
+  "The Arizona Secretary of State exam notice was read on October 19, 2026 and rechecked on December 3, 2026. It lists Pearson VUE, 45 questions, 60 minutes, 80% to pass, a $35 exam fee, and a 30-day wait after three unsuccessful attempts. The manual is built into the exam. The filing page links to Pearson VUE for registration and lists a separate $43 application fee. The New Notary page still displays an older Prometric block. A.R.S. § 41-270, read October 19, authorizes the exam without prescribing its format or passing score.";
 
 export const topics = [
   { id: "commission", label: "Commission & Eligibility", short: "Commission" },

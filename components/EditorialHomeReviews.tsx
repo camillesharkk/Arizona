@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { PublicAvatar } from "@/components/PublicAvatar";
-import { homeWebsiteRating } from "@/data/home-trust";
 import type { PublicWebsiteReview } from "@/lib/website-review-model";
 
 function Stars({ value }: { value: number }) {
@@ -85,10 +84,6 @@ export function EditorialHomeReviews({ featured, unavailable }: {
 
   return (
     <section className="editorial-wrap editorial-section learner-trust learner-experiences">
-      <div className="learner-rating" role="img" aria-label={`Website rating: ${homeWebsiteRating.value} out of 5`}>
-        <Stars value={homeWebsiteRating.value} />
-        <span><strong>{homeWebsiteRating.value}/5</strong> · Website rating</span>
-      </div>
       <section className="learner-reviews" aria-labelledby="learner-experiences" aria-roledescription={total ? "carousel" : undefined}>
         <div className="learner-reviews-header">
           <div>
@@ -102,7 +97,7 @@ export function EditorialHomeReviews({ featured, unavailable }: {
         </div>
         {total > 0 ? <>
         <div className="learner-review-bar">
-          <p>Edited for clarity and length.</p>
+          <p>Imported with permission. Edited for clarity and length.</p>
           <div className="learner-review-controls">
             <span aria-hidden="true">{current + 1} of {total}</span>
             <button type="button" className="btn btn-ghost" aria-label="Previous review" aria-controls="learner-review-cards"

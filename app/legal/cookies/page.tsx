@@ -2,7 +2,7 @@ import { LegalCopy } from "@/components/LegalCopy";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
-export const metadata = pageMeta({ title: "Cookie Policy", description: "Cookies used by Arizona Exam.", path: paths.cookies });
+export const metadata = pageMeta({ title: "Cookie Policy", description: "Cookies used by Notary Exam Prep.", path: paths.cookies });
 
 export default function Page() {
   return (

@@ -4,7 +4,7 @@ import { paths } from "@/lib/paths";
 
 export const metadata = pageMeta({
   title: "Invite & Credits",
-  description: "Share your Arizona Exam referral code and track $3 Referral Credits.",
+  description: "Share your Notary Exam Prep referral code and track $3 Referral Credits.",
   path: paths.referrals,
   index: false,
 });

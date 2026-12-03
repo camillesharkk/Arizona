@@ -1,24 +1,13 @@
-import { homeTrustEvidence, homeTrustMetrics } from "@/data/home-trust";
+import { homeTrustEvidence } from "@/data/home-trust";
 
 export function EditorialHomeTrust() {
   return (
     <section className="editorial-wrap editorial-section learner-trust" aria-labelledby="learner-trust-heading">
       <div className="learner-trust-intro">
         <div>
-          <p className="editorial-kicker"><span />Why study with RekaExam</p>
-          <h2 id="learner-trust-heading">Prepare with clarity. Practice with confidence.</h2>
-          <p>State-specific practice, clear explanations, and insights from fellow learners.</p>
+          <h2 id="learner-trust-heading">How to study with Notary Exam Prep</h2>
         </div>
-        <p className="learner-edition">December 2026 edition</p>
       </div>
-      <dl className="learner-stats">
-        {homeTrustMetrics.map(([value, label]) => (
-          <div className="editorial-card learner-stat" key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
       <div className="learner-evidence-grid">
         {homeTrustEvidence.map(item => (
           <article className="editorial-card learner-evidence" key={item.title}>

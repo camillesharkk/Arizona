@@ -14,7 +14,9 @@ type ReviewRow = {
 
 export type OwnWebsiteReview = Omit<WebsiteReviewInput, "id"> & { id: string; hidden: boolean };
 export const websiteReviewsDatabaseConfigured = () => /^postgres(?:ql)?:\/\//.test(process.env.DATABASE_URL || "");
-const approvedSnapshot = featuredReviewSnapshot();
+// The imported Seattle review is on hold until its original product and version are verified.
+const heldImportId = "megan-cole";
+const approvedSnapshot = featuredReviewSnapshot().filter((review) => review.id !== heldImportId);
 const zeroStats = { website: ratingStats(0, 0), imported: ratingStats(0, 0) };
 
 function publicReview(row: ReviewRow): PublicWebsiteReview {
@@ -33,6 +35,7 @@ function missingRelation(error: unknown) {
 export function websiteReviewStore(sql = getPgSql()) {
   const joinAuthor = sql`left join users u on u.id = r.user_id`;
   const visible = sql`r.deleted_at is null and r.hidden_at is null and r.consent_at is not null
+    and (r.source <> 'external_import' or r.id <> ${heldImportId})
     and (r.source = 'external_import' or (u.id is not null and u.deleted_at is null))`;
   const columns = sql`r.id, r.source, r.nickname, r.rating, r.body, r.state, r.city, r.submitted_at, r.paraphrased,
     case when r.source = 'external_import' then r.imported_avatar_path

@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
 export const metadata = pageMeta({
-  title: "Create a free Arizona Exam account",
+  title: "Create a free Notary Exam Prep account",
   description: "Register to sync practice tests, mistakes, and study progress in the cloud.",
   path: paths.register,
   index: false,

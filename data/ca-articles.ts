@@ -367,6 +367,7 @@ export const caArticles: StateArticle[] = [
   }),
   item("online-notarization", {
     id: "ca-ron",
+    published: "2026-11-07",
     keyword: "can california notaries notarize online",
     intent: "Whether a California notary may perform a remote online notarization today.",
     title: "Can California Notaries Notarize Online?",
@@ -374,14 +375,14 @@ export const caArticles: StateArticle[] = [
     h1: "Can California Notaries Notarize Online? Current Rules",
     kicker: "Online notarization",
     lede: "No. A California notary cannot perform a remote online notarization by audio-video communication today. The person must physically appear. A video image is not personal appearance. In-person electronic notarization is a different act and is already allowed when the paper-act rules are met.",
-    checked: "January 2026 Notary Public Handbook, pages 3, 27, and 43, read November 7, 2026. Government Code section 8231, read the same day, is effective January 1, 2024, and does not by itself authorize a remote act today.",
+    checked: "The January 2026 Notary Public Handbook, pages 3, 27 and 43, and Government Code section 8231 were checked November 7, 2026. The implementation condition in section 8231 was rechecked December 3, 2026.",
     ledeCta: { href: `${caPaths.questions}?topic=electronic-ron`, label: "Practice the remote-notarization questions", placement: "lede", targetMode: "topic" },
     sections: [
       {
         heading: "Signed, effective, and operative are three different statements",
         body: "The Online Notarization Act, Chapter 291, Statutes of 2023 (SB 696), was signed on September 30, 2023. The January 2026 handbook says the Act became effective on January 1, 2024, and is operative in stages. Recognition of notarial acts in Government Code sections 8232 through 8232.4, and Civil Code sections 1182 and 1183, were operative January 1, 2024. Section 8231.18, the security requirements, became operative January 1, 2025. Those dates do not let a notary host a remote signing.",
         points: [
-          "Appointment, discipline, and the duties for remote online notarization wait until the Secretary of State finishes Notary Automation Project 2.0, or January 1, 2030, whichever is earlier.",
+          "The planned launch depends on the Secretary of State’s certification that the technology project is complete or the January 1, 2030 statutory date. The statute allows a delay if the Secretary of State notifies the Legislature and Governor on or before January 1, 2029 that the project will not be ready.",
           "The handbook’s question-and-answer page says current law does not give authority to perform remote online notarization.",
           "A platform that says it is approved does not move that date.",
         ],
@@ -399,8 +400,8 @@ export const caArticles: StateArticle[] = [
       { href: "/california/acknowledgment-vs-jurat/", label: "The in-person certificates" },
     ],
     faqs: [
-      { q: "Did the 2024 effective date make remote notarization available?", a: "No. The handbook says the Act is operative in stages. The parts that would let a notary perform remote online notarization wait for the Secretary of State’s technology project or January 1, 2030, whichever is earlier." },
+      { q: "Did the 2024 effective date make remote notarization available?", a: "No. The Act took effect in stages. Remote online notarization still depends on the Secretary of State’s technology project and the statutory implementation dates, including a possible delay beyond January 1, 2030." },
       { q: "Is an in-person electronic document the same as online notarization?", a: "No. The handbook says electronic notarization is allowed now when the signer physically appears and the paper-act requirements are met. Remote audio-video appearance is not." },
     ],
-  }),
+  }, "2026-12-03"),
 ];

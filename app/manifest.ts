@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { publicBrand } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Arizona Exam",
-    short_name: "AZ Exam",
-    description: "Arizona notary exam practice",
-    start_url: "/arizona-notary-exam/",
+    name: publicBrand,
+    short_name: publicBrand,
+    description: "State-specific notary public exam practice",
+    start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#56758a",

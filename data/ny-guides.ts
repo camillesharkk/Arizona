@@ -10,8 +10,9 @@ const statute = (chapter: string, section: string) => `https://www.nysenate.gov/
 const official = (href: string, label: string) => ({ href, label, placement: "section" as const, targetMode: "official" as const });
 
 function guide(slug: string, title: string, description: string, sections: StateArticle["sections"]): StateArticle {
+  const path = `${root}/${slug}/`;
   return {
-    id: `ny-page-${slug}`, state: "NY", slug, path: `${root}/${slug}/`, keyword: title,
+    id: `ny-page-${slug}`, state: "NY", slug, path, keyword: title,
     intent: "Official-source study guidance", title, h1: title, description, lede: description,
     kicker: "New York guide", checked, updated: "2026-11-12", sections,
     ledeCta: { href: `${root}/practice/`, label: "Open New York practice", placement: "lede", targetMode: "quick" },
@@ -21,7 +22,7 @@ function guide(slug: string, title: string, description: string, sections: State
       { href: `${root}/laws/`, label: "New York notary laws" },
       { href: `${root}/become-a-notary/`, label: "Application and appointment" },
       { href: `${root}/resources/`, label: "Sources and articles" },
-    ],
+    ].filter(link => link.href !== path),
   };
 }
 
