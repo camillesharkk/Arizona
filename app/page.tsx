@@ -10,7 +10,7 @@ import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/Home
 import { JsonLd, faqJson } from "@/components/JsonLd";
 import { canonicalUrl } from "@/lib/site";
 import { paths } from "@/lib/paths";
-import { availableStates, stateByCode } from "@/lib/states";
+import { stateByCode } from "@/lib/states";
 import { communityInsights, communityInsightsUpdatedAt, homepageCommunityInsights } from "@/data/community-insights";
 import { publishedNyQuestions } from "@/data/ny-content";
 import { guarantee } from "@/lib/pricing/membership-benefits";
@@ -90,14 +90,6 @@ export default async function Page() {
         </div>
         <HomeSample question={question} />
       </section>
-      <nav className="editorial-wrap editorial-state-directory" aria-labelledby="state-directory-heading">
-        <h2 id="state-directory-heading">Browse study tools by state</h2>
-        <ul>
-          {availableStates().map(({ code, homePath, name }) => (
-            <li key={code}><a href={homePath!}>{name}</a></li>
-          ))}
-        </ul>
-      </nav>
       <EditorialHomeTrust />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />
