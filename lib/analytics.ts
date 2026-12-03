@@ -2,6 +2,7 @@ import { paths } from "./paths.ts";
 import { parseStateCookie, pathState, resolveState, STATE_COOKIE } from "./site-state.ts";
 import { stateByCode } from "./states.ts";
 import { LIFETIME_PRO_PRODUCT_CODE } from "./pro-products.ts";
+import { readPerformancePreference } from "./performance-preference.ts";
 
 export const GA_MEASUREMENT_ID_ENV = "NEXT_PUBLIC_GA_MEASUREMENT_ID";
 export const GA_SCRIPT_ORIGIN = "https://www.googletagmanager.com/gtag/js";
@@ -261,6 +262,22 @@ export function applyOpsAcceptance(params: Record<string, string | number | bool
   return { ...params, ops_acceptance: "1" };
 }
 
+function browserTrafficFlags() {
+  let probe = false;
+  let acceptance = false;
+  if (typeof window !== "undefined") {
+    try {
+      acceptance = rememberOpsAcceptance(window.location.search, window.sessionStorage);
+      probe = rememberOpsProbe(window.location.search, window.sessionStorage) && !acceptance;
+    } catch {
+      probe = false;
+      acceptance = false;
+    }
+  }
+  const debug = browserDebugMode();
+  return { debug, probe, acceptance, internal: debug || probe || acceptance || process.env.NEXT_PUBLIC_PADDLE_ENV === "sandbox" };
+}
+
 export function applyCommonParams(params?: Record<string, string | number | boolean>) {
   let state = ANALYTICS_STATE;
   if (typeof window !== "undefined") {
@@ -281,20 +298,9 @@ export function applyCommonParams(params?: Record<string, string | number | bool
     out.page_path = window.location.pathname;
   }
   Object.assign(out, readAttribution(), readUpgradeSource(), readArticleEntry(params?.state || state), params || {});
-  let probe = false;
-  let acceptance = false;
-  if (typeof window !== "undefined") {
-    try {
-      acceptance = rememberOpsAcceptance(window.location.search, window.sessionStorage);
-      probe = rememberOpsProbe(window.location.search, window.sessionStorage) && !acceptance;
-    } catch {
-      probe = false;
-      acceptance = false;
-    }
-  }
-  const debug = browserDebugMode();
+  const { debug, probe, acceptance, internal } = browserTrafficFlags();
   if (debug) out.debug_mode = true;
-  if (debug || probe || acceptance || process.env.NEXT_PUBLIC_PADDLE_ENV === "sandbox") out.traffic_type = "internal";
+  if (internal) out.traffic_type = "internal";
   return applyOpsAcceptance(applyOpsProbe(out, probe), acceptance);
 }
 
@@ -729,6 +735,52 @@ function sendGa(name: string, params?: Record<string, unknown>) {
   return true;
 }
 
+const performanceTraffic = { debug: false, internal: false };
+
+export function performanceAnalyticsConfigured() {
+  if (typeof window === "undefined" || readPerformancePreference() !== "allow") return false;
+  const hostname = window.location.hostname;
+  const flags = browserTrafficFlags();
+  // Do not turn an open test document into natural traffic by changing a query flag.
+  performanceTraffic.debug ||= flags.debug;
+  performanceTraffic.internal ||= flags.internal;
+  const debug = performanceTraffic.debug;
+  return (hostname === "arizonanotaryprep.com" || debug) && shouldLoadGa({ hostname, debug });
+}
+
+export type WebVitalsEvent = {
+  metric_name: "LCP" | "INP" | "CLS";
+  metric_id: string;
+  metric_value: number;
+  metric_unit: "ms" | "score";
+  metric_navigation: string;
+  metric_revision: number;
+  page_type: string;
+  route_context: "document" | "after_client_navigation";
+  rum_version: string;
+};
+
+export function queueWebVitalsEvent(params: WebVitalsEvent) {
+  try {
+    if (!performanceAnalyticsConfigured()) return false;
+    const { debug, internal } = performanceTraffic;
+    const siteRoot = `${window.location.origin}/`;
+    // Do not inherit the product event's current route, campaign or referrer.
+    return sendGa("web_vital", {
+      ...sanitizeEventParams(params),
+      page_location: siteRoot,
+      page_referrer: siteRoot,
+      page_title: "Performance metrics",
+      ignore_referrer: true,
+      rum_debug: internal ? "1" : "0",
+      ...(debug ? { debug_mode: true } : {}),
+      ...(internal ? { traffic_type: "internal" } : {}),
+    });
+  } catch {
+    return false;
+  }
+}
+
 type PendingCheckout = { transactionId: string; at: number; analyticsConfirmed?: boolean; upgrade_source?: string; upgrade_page?: string };
 
 export function pendingAnalyticsCheckout(productCode: CheckoutProductCode = PRO_ITEM_ID): PendingCheckout | null {
@@ -826,6 +878,7 @@ function loadPosthog(): Promise<PosthogLike | null> {
             autocapture: false,
             capture_pageview: false,
             capture_pageleave: false,
+            capture_performance: { web_vitals: false },
             disable_session_recording: true,
             person_profiles: "identified_only",
             advanced_disable_feature_flags: true,

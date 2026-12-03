@@ -15,6 +15,7 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsPageViews } from "@/components/AnalyticsPageViews";
 import { AnalyticsIdentity } from "@/components/AnalyticsIdentity";
 import { AnalyticsFunnel } from "@/components/AnalyticsFunnel";
+import { PerformanceAnalytics } from "@/components/PerformanceAnalytics";
 import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { PaddleCheckoutResume } from "@/components/PaddleCheckoutResume";
 import { MemberCopyProvider } from "@/components/MemberCopy";
@@ -74,6 +75,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <AnalyticsFunnel />
         <Suspense fallback={null}>
           <AnalyticsPageViews />
+          <PerformanceAnalytics />
         </Suspense>
         <JsonLd data={defaultGraph()} />
         <SavedStateProvider value={saved}>

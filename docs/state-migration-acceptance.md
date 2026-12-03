@@ -43,7 +43,13 @@ Use the shared `syncGuestProgress` / `syncCaAttempts` path and authenticated `/a
 - Add reviewed, permitted public samples to the server-rendered question page. Each sample includes a readable answer, explanation and relevant official source. Verify the initial HTML and expand explanations with JavaScript disabled. Reopen in a mobile guest browser and verify the interactive question request. Keep other question delivery behind the existing session-specific API.
 - Use one self-referencing canonical for each independently useful page. Add only final HTTPS 200 indexable paths to the production sitemap. Keep search parameters, transient views, Daily Study and private account routes out. Canonicalize Quick 10 links to the unparameterized practice page. Change lastmod when its referenced page content changes substantially.
 - Check the first readable server content of reviews and community pages as well as the complete streamed response and hydrated DOM. The server reads existing visibility-filtered records. Viewer-specific reactions, private drafts and moderation data stay scoped to the request. Account changes and moderation still use the existing revalidation paths, and subsequent requests read the updated visibility from storage.
+- For reviews and community, repeat the check with JavaScript disabled and with stylesheets deliberately blocked. Confirm that the workspace glyphs stay within their 20 × 20 intrinsic size and the heading and public content remain readable. In a styled mobile browser, check that keyboard opening and closing the workspace navigation moves focus into the dialog and returns it to the trigger.
+- Compare Google URL Inspection screenshots and failed resource URLs against the deployed HTML and current resource paths. Record the test time, media type, response and cache metadata. A readable screenshot with some failed resources is partial evidence. Normal browser responses, rendered screenshots and crawler request logs are separate observations.
 - Check standard guest completion and login continuation after new state navigation and coverage changes. Run the state-specific question, progress and official-source checks, then capture production HTTP and browser evidence separately from preview.
+
+## Real-user performance
+
+See [performance analytics](performance-analytics.md) for opt-in behavior, metric units, test traffic and the release evidence checklist. Verify a trusted interaction and document exit after consent, then look for the same `web_vital` event in the production analytics property. Keep the browser emission, analytics ingestion and Core Web Vitals field-data eligibility as separate results.
 
 ## Regression commands
 

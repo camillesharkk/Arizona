@@ -262,6 +262,7 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
           )}
           <Link href={paths.community}>Community Insights</Link>
           <Link href={paths.privacy}>Privacy</Link>
+          <Link href={`${paths.cookies}#performance-analytics`} prefetch={false}>Cookie settings</Link>
           <Link href={paths.terms}>Terms</Link>
           <Link href={paths.refund}>Refund Policy</Link>
           <Link href={paths.affiliate}>Affiliate Disclosure</Link>
