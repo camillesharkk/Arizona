@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AnswerExplain } from '@/components/AnswerExplain';
 import { freeStateQuestions } from '@/data/free-state-questions';
 import { freeStateContent } from '@/data/free-state-content';
+import { fullStateCards } from '@/data/full-state-cards';
 import { freeStateFeatures, freeStatePaths, type FreeStateCode } from '@/lib/free-state-catalog';
 
 export function FreeStateSources({ code }: { code: FreeStateCode }) {
@@ -45,7 +46,27 @@ export function FreeStateHome({ code }: { code: FreeStateCode }) {
   </main>;
 }
 
-export function FreeStateGuide({ code }: { code: FreeStateCode }) {
+export function FreeStateApplication({ code }: { code: FreeStateCode }) {
+  const content = freeStateContent[code]!;
+  const site = freeStatePaths(content.slug);
+  return <main className="wrap hero">
+    <h1>How to Become a Notary in {content.name}</h1>
+    <p className="lede">{content.summary}</p>
+    <div className="tool-row"><a className="btn btn-primary" href={content.officialNext.url}>{content.officialNext.label}</a>
+      <Link className="btn btn-ghost" href={`${site.practice}?mode=quick&start=1`}><MemberCopy member={<>Start Member Quick 10</>}>Start Free Quick 10</MemberCopy></Link></div>
+    <section><h2>Training before you apply</h2><p>{content.training}</p>
+      <p><Link href={site.examGuide}>Check the official assessment requirements</Link></p>
+    </section>
+    <section><h2>Application order</h2><ol>{content.steps.map(step => <li key={step}>{step}</li>)}</ol></section>
+    {content.exceptions.length ? <section><h2>Applicant exceptions</h2><ul>{content.exceptions.map(item => <li key={item}>{item}</li>)}</ul></section> : null}
+    <section><h2>Renewing a commission</h2><p>{content.renewal}</p></section>
+    <section><h2>Remote online notarization</h2><p>{content.ron}</p></section>
+    {content.difference ? <section><h2>Process clarification</h2><p>{content.difference}</p></section> : null}
+    <FreeStateSources code={code} />
+  </main>;
+}
+
+export function FreeStateAssessment({ code }: { code: FreeStateCode }) {
   const content = freeStateContent[code]!;
   const site = freeStatePaths(content.slug);
   const guideQuestions = freeStateQuestions(code);
@@ -55,18 +76,12 @@ export function FreeStateGuide({ code }: { code: FreeStateCode }) {
     content.specs.passing, content.specs.credential,
   ].filter(Boolean);
   return <main className="wrap hero">
-    <h1>{content.name} Notary Application and Study Guide</h1>
-    <p className="lede">{content.summary}</p>
-    <div className="tool-row"><a className="btn btn-primary" href={content.officialNext.url}>{content.officialNext.label}</a>
-      <Link className="btn btn-ghost" href={`${site.practice}?mode=quick&start=1`}><MemberCopy member={<>Start Member Quick 10</>}>Start Free Quick 10</MemberCopy></Link></div>
-    <section><h2>Training and assessment for first-time applicants</h2><p>{content.training}</p><p>{content.assessment}</p>
+    <h1>{content.name} Notary {content.processKind}</h1>
+    <section id="assessment"><h2>Official assessment requirements</h2><p>{content.assessment}</p><p>{content.training}</p>
       {specs.length ? <ul>{specs.map(spec => <li key={spec}>{spec}</li>)}</ul> : null}
+      <p><a href={content.officialNext.url}>{content.officialNext.label}</a></p>
+      <p><Link href={site.become}>See when to take this step in the application process</Link></p>
     </section>
-    <section><h2>Application order</h2><ol>{content.steps.map(step => <li key={step}>{step}</li>)}</ol></section>
-    {content.exceptions.length ? <section><h2>Applicant exceptions</h2><ul>{content.exceptions.map(item => <li key={item}>{item}</li>)}</ul></section> : null}
-    <section><h2>Renewing a commission</h2><p>{content.renewal}</p></section>
-    <section><h2>Remote online notarization</h2><p>{content.ron}</p></section>
-    {content.difference ? <section><h2>Process clarification</h2><p>{content.difference}</p></section> : null}
     <nav aria-label="Study topics"><h2>Study topics</h2><ul>{content.topics.map(topic => <li key={topic.id}><a href={`#${topic.id}`}>{topic.label}</a></li>)}</ul></nav>
     {content.topics.map(topic => <section id={topic.id} key={topic.id} className="guide-chapter">
       <h2>{topic.label}</h2>
@@ -79,6 +94,28 @@ export function FreeStateGuide({ code }: { code: FreeStateCode }) {
         </div>;
       })}
     </section>)}
+    <FreeStateSources code={code} />
+  </main>;
+}
+
+export function FreeStateLaws({ code }: { code: FreeStateCode }) {
+  const content = freeStateContent[code]!;
+  const site = freeStatePaths(content.slug);
+  const cards = fullStateCards[code] || [];
+  const topics = content.topics.slice(1).flatMap(topic => {
+    const card = cards.find(item => item.study === topic.id);
+    return card ? [{ topic, card }] : [];
+  });
+  return <main className="wrap hero">
+    <h1>{content.name} Notary Laws and Duties</h1>
+    <p>Use these rules and official references when reviewing {content.name} notarial acts.</p>
+    {topics.map(({ topic, card }) => <section className="card" key={topic.id}>
+      <h2>{topic.label}</h2>
+      <p>{card.rule}</p><p>{card.boundary}</p>
+      <p><a href={card.sourceUrl}>{card.source}</a></p>
+    </section>)}
+    <section><h2>Remote authority</h2><p>{content.ron}</p></section>
+    <p><Link href={site.study}>Read the full study chapters</Link> · <Link href={site.resources}>Browse official manuals and online services</Link></p>
     <FreeStateSources code={code} />
   </main>;
 }

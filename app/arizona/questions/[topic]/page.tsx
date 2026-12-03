@@ -32,6 +32,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
   if (!t) notFound();
   const topicId = t.id as TopicId;
   const note = arizonaTopicNotes[topicId];
+  const copyCertification = topicId === 'copy-certification';
   const freeCount = eligibleExamPool({ topic: topicId, freeOnly: true }).length;
   const allCount = eligibleExamPool({ topic: topicId }).length;
   return (
@@ -49,7 +50,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         <h2 id="topic-rule">Arizona rule to know</h2>
         {note.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         <ul>{note.sources.map(source => <li key={source.href}><a href={source.href}>{source.label}</a></li>)}</ul>
-        <p>Official sources checked <time dateTime="2026-12-01">December 1, 2026</time>.</p>
+        <p>Official sources checked <time dateTime={copyCertification ? "2026-12-03" : "2026-12-01"}>{copyCertification ? "December 3, 2026" : "December 1, 2026"}</time>.</p>
       </section>
       <PracticeAfterword readOnly samples={publicArizonaTopicSamples(topicId)} links={[]} />
       <p className="tool-row">

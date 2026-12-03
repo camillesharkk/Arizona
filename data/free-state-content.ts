@@ -6261,7 +6261,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "ron": "Hold current Texas traditional authority, complete the online SOS education requirement, obtain a compliant X.509/PKI digital certificate and electronic seal, and apply for online authority. Meet identity, secure audio-video, certificate and record requirements. Online authority expires with the traditional commission. The published online application fee is $50 plus current portal payment charges.",
     "officialNext": {
       "label": "Open Texas SOS education and application instructions",
-      "url": "https://www.sos.state.tx.us/statdoc/notary-public.shtml"
+      "url": "https://www.sos.texas.gov/notary-and-apostille/become-a-notary-or-renew-a-commission"
     },
     "sources": [
       {
@@ -6281,63 +6281,63 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
       {
         "id": "tx-2026",
         "title": "Texas SOS adopted education rules effective January 1, 2026",
-        "url": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+        "url": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
         "reference": "1 TAC §§87.5,87.8,87.9,87.13,87.14,87.20; December 26, 2025 Texas Register",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-traditional",
         "title": "SOS traditional application and education portal guide",
-        "url": "https://www.sos.state.tx.us/statdoc/guides/TraditionalNotaryApplication.pdf",
+        "url": "https://www.sos.texas.gov/sites/default/files/2026-08/TraditionalNotaryApplication.pdf",
         "reference": "Complete the Traditional Notary Education Course; revised December 16, 2025",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-online-guide",
         "title": "SOS online application and education portal guide",
-        "url": "https://www.sos.state.tx.us/statdoc/guides/OnlineNotaryApplication.pdf",
+        "url": "https://www.sos.texas.gov/sites/default/files/2026-08/OnlineNotaryApplication.pdf",
         "reference": "Complete the Online Notary Education Course; revised December 16, 2025",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-entry",
         "title": "Texas SOS notary application entry",
-        "url": "https://www.sos.state.tx.us/statdoc/notary-public.shtml",
+        "url": "https://www.sos.texas.gov/notary-and-apostille",
         "reference": "Traditional, online and state employee application instructions",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-start",
-        "title": "Texas SOS Getting Started as an Online Notary",
-        "url": "https://www.sos.state.tx.us/statdoc/gettingstarted.shtml",
+        "title": "Texas SOS online notary commission instructions",
+        "url": "https://www.sos.texas.gov/notary-and-apostille/become-a-notary-or-renew-a-commission",
         "reference": "Current commission, digital certificate, electronic seal and renewal order",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-education",
         "title": "Texas SOS public notary educational information",
-        "url": "https://www.sos.state.tx.us/statdoc/edinfo.shtml",
+        "url": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
         "reference": "Definitions, prohibited acts and sample certificates",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-online-education",
-        "title": "Texas SOS online notary educational information",
-        "url": "https://www.sos.texas.gov/statdoc/online-np-educational.shtml",
+        "title": "Texas SOS education materials and online training transcripts",
+        "url": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
         "reference": "Online identity, records and certificate samples",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-rules",
-        "title": "Texas SOS published Chapter 87 rules",
-        "url": "https://www.sos.texas.gov/statdoc/1-87.pdf",
+        "title": "Texas Administrative Code lookup (Title 1, Part 4, Chapter 87)",
+        "url": "https://www.sos.texas.gov/rules-and-meetings/learn-about-the-texas-administrative-code",
         "reference": "§87.50 personal information in notary record books; use 2026 adopted rules for education",
         "checkedAt": "2026-11-14"
       },
       {
         "id": "tx-faq",
         "title": "Texas SOS notary FAQ",
-        "url": "https://www.sos.texas.gov/statdoc/faqs2300.shtml",
+        "url": "https://www.sos.texas.gov/resource-hub/faq-library",
         "reference": "Traditional and online notary questions",
         "checkedAt": "2026-11-14"
       }

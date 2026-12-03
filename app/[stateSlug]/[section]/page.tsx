@@ -6,14 +6,14 @@ import { QuestionsClient } from '@/components/QuestionsClient';
 import { prepPacks } from '@/lib/prep-pack';
 import { fullStateArticles } from '@/lib/seo-article-catalog';
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { StatePracticeLaunch } from '@/components/StatePracticeLaunch';
 import { PracticeAfterword } from '@/components/PracticeAfterword';
 import { PublicStateQuestionBank } from '@/components/PublicStateQuestionBank';
 import { PublicStudyCardExamples } from '@/components/PublicStudyCardExamples';
 import { CloudMistakes } from '@/components/CloudMistakes';
 import { DailyStudyClient } from '@/components/DailyStudyClient';
-import { FreeStateGuide, FreeStateSources } from '@/components/FreeStatePages';
+import { FreeStateApplication, FreeStateAssessment, FreeStateLaws, FreeStateSources } from '@/components/FreeStatePages';
 import { MontanaNotaryGuides, montanaGuideMetadata } from '@/components/MontanaNotaryGuides';
 import { freeStateContent } from '@/data/free-state-content';
 import { freeStateCatalog, freeStateFeatures, freeStateForSlug, freeStatePaths, releasedFreeStates } from '@/lib/free-state-catalog';
@@ -54,8 +54,25 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     path: '/ohio/questions/',
     index: releasedFreeStates.includes('OH') && process.env.VERCEL_ENV !== 'preview',
   });
-  const label = section === 'practice' ? 'Notary Practice Questions' : section === 'wrong-answers' ? 'Wrong Answers' : section === 'resources' || section === 'laws' ? 'Official Notary Resources' : section === 'daily-study' ? 'Daily Study' : section === 'study-cards' ? 'Notary Study Cards' : section === 'pricing' ? '60-Day Pro Access' : section === 'questions' ? 'Notary Question Bank' : 'Notary Application and Study Guide';
-  return pageMeta({ title: `${state[1]} ${label}`, description: `Prepare for ${state[1]} notary duties with free original practice, explanations and dated official application sources.`,
+  const content = freeStateContent[state[0]];
+  if (!content) return {};
+  const name = state[1];
+  const topics = content.topics.slice(1, 4).map(topic => topic.label.toLowerCase()).join(', ');
+  const metadata: Record<string, [string, string]> = {
+    practice: [`${name} Notary Practice Test`, `Try ${name} Quick 10 and review explanations for original practice questions on ${topics}.`],
+    'become-a-notary': [`How to Become a Notary in ${name}`, `Follow ${name}’s first-commission application steps, from eligibility and training through filing, approval and renewal.`],
+    'exam-guide': [`${name} Notary ${content.processKind} Guide`, content.assessment],
+    'study-guide': [`${name} Notary Study Guide`, `Read the ${name} study chapters on ${topics}, with worked examples and official references.`],
+    laws: [`${name} Notary Laws and Duties`, `Review ${name} notarial duties and restrictions covering ${topics}, with official references for each rule.`],
+    resources: [`${name} Official Notary Resources`, `Find ${name} commissioning services, dated official references and study articles in one directory.`],
+    'study-cards': [`${name} Notary Study Cards`, `Review ${name} rules on ${topics} with individual cards and official citations.`],
+    pricing: [`${name} Notary Pro Access`, `See access options for the ${name} question bank and full practice sets.`],
+    questions: [`${name} Notary Question Bank`, `Practice original ${name} questions by topic and review the explanations as you answer.`],
+    'wrong-answers': [`${name} Wrong Answers`, `Revisit missed questions from your ${name} practice sessions.`],
+    'daily-study': [`${name} Daily Study`, `Review your scheduled study tasks for ${name}.`],
+  };
+  const [title, description] = metadata[section] || metadata['exam-guide'];
+  return pageMeta({ title, description,
     path: `/${stateSlug}/${section}/`, index: releasedFreeStates.includes(state[0]) && !['wrong-answers', 'daily-study'].includes(section) && process.env.VERCEL_ENV !== 'preview' });
 }
 
@@ -67,6 +84,7 @@ export default async function Page({ params, searchParams }: {
   const state = freeStateForSlug(stateSlug);
   if (!state || !sections.includes(section) || productionStateBlocked(state[0]) || !freeStateContent[state[0]]) notFound();
   const code = state[0];
+  if (section === 'passing-score') permanentRedirect(`/${stateSlug}/exam-guide/`);
   if (code === 'MT' && (section === 'become-a-notary' || section === 'exam-guide')) {
     return <MontanaNotaryGuides guide={section} />;
   }
@@ -78,6 +96,9 @@ export default async function Page({ params, searchParams }: {
   if (['questions', 'study-cards', 'pricing'].includes(section) && !full) notFound();
   if (section === 'pricing' && pack.purchaseEnabled === false) notFound();
   if (section === 'study-guide' && full) return <PrepStudyGuide code={code} />;
+  if (section === 'laws') return <FreeStateLaws code={code} />;
+  if (section === 'become-a-notary') return <FreeStateApplication code={code} />;
+  if (section === 'exam-guide' || section === 'study-guide') return <FreeStateAssessment code={code} />;
   if (section === 'pricing') return <main className="wrap hero"><h1>{state[1]} Notary Pro</h1>
     <div className="card"><p>{counts.free} of {counts.published}<MemberCopy member={<> questions are available to all learners. Pro opens the complete bank, repeated Comprehensive Practice and the shared Pro Tutor allowance for 60 days across every available state.</>}> questions are free. Pro opens the complete bank, repeated Comprehensive Practice and the shared Pro Tutor allowance for 60 days across every available state.</MemberCopy></p>
     <p><MemberCopy member={<>Study Cards, the Study Guide and Quick 10 remain available. Comprehensive Practice has 40 questions and no time limit. One full practice is included.</>}>Study Cards, the Study Guide and Quick 10 remain available free. Comprehensive Practice has 40 questions and no time limit. One full practice is included free.</MemberCopy></p>
@@ -132,10 +153,10 @@ export default async function Page({ params, searchParams }: {
     return <CloudMistakes key={code} stateCode={code} initialTopic={query.topic} attemptId={query.attempt} />;
   }
   if (section === 'daily-study') return <main className="wrap hero"><h1>{state[1]} Daily Study</h1><DailyStudyClient key={code} stateCode={code} /></main>;
-  if (section === 'resources' || section === 'laws') return <main className="wrap hero"><h1>{state[1]} Official Notary Resources</h1>
+  if (section === 'resources') return <main className="wrap hero"><h1>{state[1]} Official Notary Resources</h1>
     <a className="btn btn-primary" href={content.officialNext.url}>{content.officialNext.label}</a>
-    <p><Link href={site.become}>Application guide</Link> · <Link href={site.practice}><MemberCopy member={<>Quick 10</>}>Free Quick 10</MemberCopy></Link></p>
+    <p><Link href={site.become}>Application guide</Link> · <Link href={site.laws}>Laws and duties</Link> · <Link href={site.practice}><MemberCopy member={<>Quick 10</>}>Free Quick 10</MemberCopy></Link></p>
     {full ? <section><h2>Learning guides</h2><ul>{fullStateArticles[code]?.map(article => <li key={article.id}><Link href={article.path}>{article.title}</Link><p>{article.description}</p></li>)}</ul></section> : null}
     <FreeStateSources code={code} /></main>;
-  return <FreeStateGuide code={code} />;
+  notFound();
 }

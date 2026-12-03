@@ -138,25 +138,34 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
   if (!unavailable) {
     try {
       const store = communityStore();
-      if (session) member = await store.member(session.id);
+      const viewer = session?.id ?? null;
+      const account = viewer ? store.member(viewer) : null;
+      const insightActivity = insights.length ? store.insightActivity(insights.map((item) => item.id), viewer).catch(() => {
+        unavailable = true;
+        return null;
+      }) : null;
       if (threadId) {
-        const thread = await store.thread(insightId, threadId, session?.id ?? null);
+        const [thread, profile, counts] = await Promise.all([store.thread(insightId, threadId, viewer), account, insightActivity]);
+        member = profile;
+        activity = counts;
         if (thread) {
           posts = [thread.post];
           allReplies = thread.replies;
         }
       } else {
-        ({ posts, more } = await store.list(insightId, session?.id ?? null, page));
-      }
-      if (overview) {
-        const [highlights, team] = await Promise.all([
-          page === 0 ? { posts } : store.list(null, session?.id ?? null, 0),
-          store.list(null, session?.id ?? null, 0, true),
+        const [feed, highlights, team, profile, counts] = await Promise.all([
+          store.list(insightId, viewer, page),
+          overview && page > 0 ? store.list(null, viewer, 0) : null,
+          overview ? store.list(null, viewer, 0, true) : null,
+          account,
+          insightActivity,
         ]);
-        memberHighlights = highlights.posts;
-        announcements = team.posts;
+        ({ posts, more } = feed);
+        member = profile;
+        activity = counts;
+        if (overview) memberHighlights = highlights?.posts ?? posts;
+        announcements = team?.posts ?? [];
       }
-      if (insights.length) activity = await store.insightActivity(insights.map((item) => item.id), session?.id ?? null);
     } catch {
       // Leave the editorial feed available during a database interruption.
       unavailable = true;

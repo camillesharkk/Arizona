@@ -14,7 +14,7 @@ export function PublicStateQuestionBank({
 }) {
   return (
     <main className="wrap hero public-question-page">
-      <h1>{name} Notary Practice Questions</h1>
+      <h1>{code === 'NC' ? `${name} Notary Questions and Answers` : `${name} Notary Practice Questions`}</h1>
       <p>Review {publicQuestionPageTopics[code]}. These original practice questions are separate from the state’s official assessment.</p>
       {intro}
       <PracticeAfterword readOnly samples={publicQuestionPageSamples(code)} links={[]} />

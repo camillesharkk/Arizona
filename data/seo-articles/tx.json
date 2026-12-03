@@ -1,5 +1,5 @@
 {
-  "sources": [{ "label": "Texas SOS traditional-notary education and application guide", "url": "https://www.sos.state.tx.us/statdoc/guides/TraditionalNotaryApplication.pdf", "checked": "2026-11-14" }, { "label": "Texas SOS 2026 education rules", "url": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html", "checked": "2026-11-14" }],
+  "sources": [{ "label": "Texas SOS traditional-notary education and application guide", "url": "https://www.sos.texas.gov/sites/default/files/2026-08/TraditionalNotaryApplication.pdf", "checked": "2026-11-14" }, { "label": "Texas SOS 2026 education rules", "url": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html", "checked": "2026-11-14" }],
   "articles": [
     {
       "slug": "free-course-review-practice-questions",

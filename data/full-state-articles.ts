@@ -16240,7 +16240,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS adopted education rules effective January 1, 2026",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+            "href": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -16250,7 +16250,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "SOS traditional application and education portal guide",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/guides/TraditionalNotaryApplication.pdf",
+            "href": "https://www.sos.texas.gov/sites/default/files/2026-08/TraditionalNotaryApplication.pdf",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -16345,7 +16345,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS notary application entry",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/notary-public.shtml",
+            "href": "https://www.sos.texas.gov/notary-and-apostille",
             "label": "Open Texas SOS application instructions",
             "placement": "section",
             "targetMode": "official"
@@ -16355,7 +16355,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "SOS traditional application and education portal guide",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/guides/TraditionalNotaryApplication.pdf",
+            "href": "https://www.sos.texas.gov/sites/default/files/2026-08/TraditionalNotaryApplication.pdf",
             "label": "Open the official traditional-notary portal guide",
             "placement": "section",
             "targetMode": "official"
@@ -16440,17 +16440,17 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS adopted education rules effective January 1, 2026",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+            "href": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
           }
         },
         {
-          "heading": "Texas SOS Getting Started as an Online Notary",
+          "heading": "Texas SOS online notary commission instructions",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/gettingstarted.shtml",
+            "href": "https://www.sos.texas.gov/notary-and-apostille/become-a-notary-or-renew-a-commission",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -16630,7 +16630,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS public notary educational information",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/edinfo.shtml",
+            "href": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -16797,10 +16797,10 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           }
         },
         {
-          "heading": "Texas SOS published Chapter 87 rules",
+          "heading": "Texas Administrative Code lookup (Title 1, Part 4, Chapter 87)",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/statdoc/1-87.pdf",
+            "href": "https://www.sos.texas.gov/rules-and-meetings/learn-about-the-texas-administrative-code",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -16810,7 +16810,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS Notary Public Educational Information",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/statdoc/edinfo.shtml",
+            "href": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -16820,7 +16820,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS Notary Public FAQ",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/statdoc/faqs2300.shtml",
+            "href": "https://www.sos.texas.gov/resource-hub/faq-library",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -17000,17 +17000,17 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS adopted education rules effective January 1, 2026",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+            "href": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
           }
         },
         {
-          "heading": "Texas SOS online notary educational information",
+          "heading": "Texas SOS education materials and online training transcripts",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/statdoc/online-np-educational.shtml",
+            "href": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -17092,10 +17092,10 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           }
         },
         {
-          "heading": "Texas SOS Getting Started as an Online Notary",
+          "heading": "Texas SOS online notary commission instructions",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/gettingstarted.shtml",
+            "href": "https://www.sos.texas.gov/notary-and-apostille/become-a-notary-or-renew-a-commission",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -17105,7 +17105,7 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "Texas SOS adopted education rules effective January 1, 2026",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+            "href": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
@@ -17115,17 +17115,17 @@ export const fullStateArticles: Partial<Record<FreeStateCode, StateArticle[]>> =
           "heading": "SOS online application and education portal guide",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.state.tx.us/statdoc/guides/OnlineNotaryApplication.pdf",
+            "href": "https://www.sos.texas.gov/sites/default/files/2026-08/OnlineNotaryApplication.pdf",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"
           }
         },
         {
-          "heading": "Texas SOS published Chapter 87 rules",
+          "heading": "Texas Administrative Code lookup (Title 1, Part 4, Chapter 87)",
           "body": "Official source checked November 14, 2026.",
           "link": {
-            "href": "https://www.sos.texas.gov/statdoc/1-87.pdf",
+            "href": "https://www.sos.texas.gov/rules-and-meetings/learn-about-the-texas-administrative-code",
             "label": "Open official source",
             "placement": "section",
             "targetMode": "official"

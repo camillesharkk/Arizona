@@ -48,6 +48,8 @@ export const arizonaTopicNotes: Record<TopicId, { paragraphs: string[]; sources:
       "Copy certification concerns whether a copy faithfully reproduces the record or item. The officer must determine that the copy is complete and accurate.",
       "Arizona generally bars a notarial officer from certifying a copy of an Arizona public record. Obtain certified copies of those records from the issuing office. Section 41-319 separately requires a notary public to furnish a certified copy of a public journal record on a qualifying request.",
       "The short-form copy certificate identifies the document and certifies that the copy is true and correct. Use the copy certificate for that act.",
+      "For example, a requester brings a complete private record and a photocopy missing the final page. The officer cannot certify that copy as complete. Compare a complete replacement with the record before signing a certificate. For an Arizona public record, refer the requester to its issuing office even if the photocopy is accurate.",
+      "A request for a public entry in your notary journal is handled separately. Ask for a written request identifying the month and year of the act, the name of the person whose signature was notarized and the type of record or transaction. Follow the journal statute’s confidentiality rules.",
     ],
     sources: [
       { label: "A.R.S. § 41-253(D), copy certification and public records", href: "https://www.azleg.gov/ars/41/00253.htm" },

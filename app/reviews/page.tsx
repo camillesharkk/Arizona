@@ -73,10 +73,10 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const filters = reviewFilters(query);
   const [session, data] = await Promise.all([getSession(), getPublicWebsiteReviews(filters)]);
   const { reviews, more, stats, available } = data;
-  const own = session && available ? await websiteReviewStore().own(session.id).catch(() => null) : null;
-  const draftOwner = session ? createHash("sha256").update(`website-review-draft-v1:${session.id}`).digest("hex") : null;
-  const transfer = typeof query.resume === "string" && reviewRequestId.test(query.resume) ? query.resume : null;
   const showComposer = query.write === "1";
+  const own = session && available ? await websiteReviewStore().own(session.id).catch(() => null) : null;
+  const draftOwner = session && showComposer ? createHash("sha256").update(`website-review-draft-v1:${session.id}`).digest("hex") : null;
+  const transfer = typeof query.resume === "string" && reviewRequestId.test(query.resume) ? query.resume : null;
   const returnTo = listHref(filters, { write: true });
   return (
     <main className={`clarity-mask ${styles.canvas}`}>

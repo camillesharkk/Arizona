@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Louisiana Notary Exam Guide",
-  description: "Understand the published examination facts and this site’s practice settings.",
+  description: "Compare Louisiana’s official computer exam with the scenario-based practice set, and find guidance on results, retakes and commissioning.",
   path: "/louisiana/exam-guide/",
   index: true,
 });

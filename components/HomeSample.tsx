@@ -1,8 +1,13 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { TutorPanel } from "@/components/TutorPanel";
+import dynamic from "next/dynamic";
 import type { StateCode } from "@/lib/types";
+
+const TutorPanel = dynamic(() => import("@/components/TutorPanel").then(module => module.TutorPanel), {
+  ssr: false,
+  loading: () => <p role="status">Loading AI Tutor…</p>,
+});
 
 export type SampleQuestion = {
   text: string;

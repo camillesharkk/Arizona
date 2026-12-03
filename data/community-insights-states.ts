@@ -252,7 +252,7 @@ export const statesCommunityInsights = [
     updatedAt: "2026-11-19",
     studyHref: "/texas/exam-guide/",
     studyLabel: "Read the Texas education and quiz guide",
-    officialUrl: "https://www.sos.state.tx.us/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+    officialUrl: "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
     keywords: ["Education", "Application"],
   },
   {
@@ -268,7 +268,7 @@ export const statesCommunityInsights = [
     updatedAt: "2026-11-19",
     studyHref: "/texas/practice/",
     studyLabel: "Try Texas practice questions",
-    officialUrl: "https://www.sos.state.tx.us/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+    officialUrl: "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
     keywords: ["Renewal", "Practice questions"],
   },
   {
@@ -284,7 +284,7 @@ export const statesCommunityInsights = [
     updatedAt: "2026-11-19",
     studyHref: "/texas/practice/",
     studyLabel: "Practice Texas quiz topics",
-    officialUrl: "https://www.sos.state.tx.us/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+    officialUrl: "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
     keywords: ["Assessment", "Pacing"],
   },
 ] as const;

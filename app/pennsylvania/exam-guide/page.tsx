@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Pennsylvania Notary Exam Guide",
-  description: "Understand the published examination facts and this site’s practice settings.",
+  description: "Prepare for Pennsylvania’s official notary exam and see how the provider’s scoring differs from the raw practice score on this site.",
   path: "/pennsylvania/exam-guide/",
   index: true,
 });

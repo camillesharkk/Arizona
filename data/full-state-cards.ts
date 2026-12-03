@@ -9960,7 +9960,7 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "boundary": "These periods measure different parts of the process. Completion proof also must be within the one year preceding application submission under §§87.13 and 87.14.",
       "mixup": "Do not use the ninety-day window as an assessment timer.",
       "source": "Texas SOS adopted education rules effective January 1, 2026 — §87.8(c),(d); SOS traditional guide assessment step 7",
-      "sourceUrl": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
     },
     {
       "id": "tx-card-003",
@@ -9971,7 +9971,7 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "boundary": "The official item count was not verified from the accessed public sources.",
       "mixup": "The proposed eighty-percent figure is superseded by the final adopted seventy-percent minimum.",
       "source": "Texas SOS adopted education rules effective January 1, 2026 — §87.8(c);§87.9(c)",
-      "sourceUrl": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
     },
     {
       "id": "tx-card-004",
@@ -9982,7 +9982,7 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "boundary": "A fee outside its ninety-day course window is forfeited under the rules.",
       "mixup": "A single payment is not an unlimited retry pass.",
       "source": "Texas SOS adopted education rules effective January 1, 2026 — §87.5;§87.8(d),(e);§87.9(d),(e)",
-      "sourceUrl": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
     },
     {
       "id": "tx-card-005",
@@ -9993,7 +9993,7 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "boundary": "Follow the SOSPortal profile and application instructions for the actual pathway.",
       "mixup": "A traditional course alone does not establish every online qualification.",
       "source": "Texas SOS adopted education rules effective January 1, 2026 — §87.8(c)(1),(2);§87.9(c)(1),(2)",
-      "sourceUrl": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html"
     },
     {
       "id": "tx-card-006",
@@ -10169,7 +10169,7 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "boundary": "The SOS supplies definitions and sample jurat and verification materials.",
       "mixup": "Silently watching a signature does not administer a solemn promise.",
       "source": "Texas SOS public notary educational information — Definitions and sample forms",
-      "sourceUrl": "https://www.sos.state.tx.us/statdoc/edinfo.shtml"
+      "sourceUrl": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials"
     },
     {
       "id": "tx-card-022",
@@ -10256,8 +10256,8 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "rule": "The published rule prohibits governmental ID numbers, other identifying numbers and biometric identifiers in the record book, while preserving mailing-address numbers.",
       "boundary": "The rule excepts the required online audio-visual recording, and the statute allows credential expiration dates.",
       "mixup": "An expiration date permission does not authorize a full driver's license number.",
-      "source": "Texas SOS published Chapter 87 rules — §87.50; Government Code §406.014(f)",
-      "sourceUrl": "https://www.sos.texas.gov/statdoc/1-87.pdf"
+      "source": "Texas Administrative Code lookup (Title 1, Part 4, Chapter 87) — §87.50; Government Code §406.014(f)",
+      "sourceUrl": "https://www.sos.texas.gov/rules-and-meetings/learn-about-the-texas-administrative-code"
     },
     {
       "id": "tx-card-030",
@@ -10333,8 +10333,8 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "rule": "For signatures covered by one acknowledgment certificate, the stated fee is ten dollars for the first signature plus one dollar for each additional signature.",
       "boundary": "The amount includes certificate and seal. The SOS separately illustrates a fee for each separate certificate, so establish the certificate arrangement before quoting.",
       "mixup": "Do not apply the one-certificate total to separate certificates or add another seal fee to its included components.",
-      "source": "Government Code 406.024(a)(5); SOS Online Notary Educational Information, FAQ 9",
-      "sourceUrl": "https://www.sos.texas.gov/statdoc/online-np-educational.shtml"
+      "source": "Texas Government Code §406.024(a)(5), acknowledgment fees",
+      "sourceUrl": "https://tcss.legis.texas.gov/resources/GV/htm/GV.406.htm#406.024"
     },
     {
       "id": "tx-card-037",
@@ -10444,7 +10444,7 @@ export const fullStateCards: Partial<Record<FreeStateCode, FullStateLearning['ca
       "boundary": "When using the direct-credential branch in section 406.110(b)(2), combine both processes with remote presentation. Rule 87.41(d)(2) separately recognizes a qualifying credible witness who personally knows the principal and is known to the notary or identified under paragraph (3).",
       "mixup": "A clear photograph alone does not complete the full statutory alternative.",
       "source": "Government Code 406.101(1),(7),(12), 406.110(b)(2); 1 TAC 87.41(d)(2)-(3)",
-      "sourceUrl": "https://www.sos.texas.gov/statdoc/1-87.pdf"
+      "sourceUrl": "https://www.sos.texas.gov/rules-and-meetings/learn-about-the-texas-administrative-code"
     },
     {
       "id": "tx-card-047",

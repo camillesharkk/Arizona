@@ -15,6 +15,7 @@ import { caPaths } from "@/lib/ca-site";
 import { hiPaths } from "@/lib/hi-site";
 import { canonicalUrl } from "@/lib/site";
 import { communityInsightsUpdatedAt } from "@/data/community-insights";
+import { topics as arizonaTopics } from "@/data/exam-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const urls = [
@@ -26,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.home,
     paths.practice,
     paths.questions,
+    ...arizonaTopics.map(topic => paths.topic(topic.id)),
     paths.study,
     paths.studyCards,
     paths.examPrep,
@@ -49,6 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.disclaimer,
     "/lifetime/",
     paths.community,
+    "/reviews/",
     caPaths.home,
     caPaths.practice,
     caPaths.questions,
@@ -115,6 +118,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...seoGuides.flatMap((guide) => guide.index !== false && guide.modified ? [[guide.path, guide.modified] as const] : []),
     [paths.flashcards, "2026-11-07"],
     [paths.law("sb1479-journal-thumbprint"), "2026-11-27"],
+    ...arizonaTopics.map(topic => [paths.topic(topic.id), topic.id === 'copy-certification' ? "2026-12-03" : "2026-12-01"] as const),
     ...(communityInsightsUpdatedAt ? [[paths.community, communityInsightsUpdatedAt] as const] : []),
   ]);
   return indexed.map((path) => ({

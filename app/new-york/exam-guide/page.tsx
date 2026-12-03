@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "New York Notary Exam Guide",
-  description: "Understand the published examination facts and this site’s practice settings.",
+  description: "Review New York’s one-hour multiple-choice notary exam, pass-or-fail results and how its official format differs from the practice set.",
   path: "/new-york/exam-guide/",
   index: true,
 });

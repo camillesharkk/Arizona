@@ -2401,7 +2401,7 @@ export const fullStateSources: Record<string, Source> = {
     "source_type": "SOS",
     "title": "Texas SOS adopted education rules effective January 1, 2026",
     "reference": "1 TAC §§87.5,87.8,87.9,87.13,87.14,87.20; December 26, 2025 Texas Register",
-    "url": "https://www.sos.texas.gov/texreg/archive/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
+    "url": "https://www.sos.texas.gov/sites/default/files/register/issue-6bcbabae-2025-12-26/html/December262025/Adopted%20Rules/1.ADMINISTRATION.html",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
@@ -2410,7 +2410,7 @@ export const fullStateSources: Record<string, Source> = {
     "source_type": "SOS",
     "title": "SOS traditional application and education portal guide",
     "reference": "Complete the Traditional Notary Education Course; revised December 16, 2025",
-    "url": "https://www.sos.state.tx.us/statdoc/guides/TraditionalNotaryApplication.pdf",
+    "url": "https://www.sos.texas.gov/sites/default/files/2026-08/TraditionalNotaryApplication.pdf",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
@@ -2419,7 +2419,7 @@ export const fullStateSources: Record<string, Source> = {
     "source_type": "SOS",
     "title": "SOS online application and education portal guide",
     "reference": "Complete the Online Notary Education Course; revised December 16, 2025",
-    "url": "https://www.sos.state.tx.us/statdoc/guides/OnlineNotaryApplication.pdf",
+    "url": "https://www.sos.texas.gov/sites/default/files/2026-08/OnlineNotaryApplication.pdf",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
@@ -2428,16 +2428,16 @@ export const fullStateSources: Record<string, Source> = {
     "source_type": "SOS",
     "title": "Texas SOS notary application entry",
     "reference": "Traditional, online and state employee application instructions",
-    "url": "https://www.sos.state.tx.us/statdoc/notary-public.shtml",
+    "url": "https://www.sos.texas.gov/notary-and-apostille",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
   "tx-start": {
     "source_id": "tx-start",
     "source_type": "SOS",
-    "title": "Texas SOS Getting Started as an Online Notary",
+    "title": "Texas SOS online notary commission instructions",
     "reference": "Current commission, digital certificate, electronic seal and renewal order",
-    "url": "https://www.sos.state.tx.us/statdoc/gettingstarted.shtml",
+    "url": "https://www.sos.texas.gov/notary-and-apostille/become-a-notary-or-renew-a-commission",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
@@ -2446,25 +2446,25 @@ export const fullStateSources: Record<string, Source> = {
     "source_type": "SOS",
     "title": "Texas SOS public notary educational information",
     "reference": "Definitions, prohibited acts and sample certificates",
-    "url": "https://www.sos.state.tx.us/statdoc/edinfo.shtml",
+    "url": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
   "tx-online-education": {
     "source_id": "tx-online-education",
     "source_type": "SOS",
-    "title": "Texas SOS online notary educational information",
+    "title": "Texas SOS education materials and online training transcripts",
     "reference": "Online identity, records and certificate samples",
-    "url": "https://www.sos.texas.gov/statdoc/online-np-educational.shtml",
+    "url": "https://www.sos.texas.gov/notary-and-apostille/notary-education-materials",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
   "tx-rules": {
     "source_id": "tx-rules",
     "source_type": "SOS",
-    "title": "Texas SOS published Chapter 87 rules",
+    "title": "Texas Administrative Code lookup (Title 1, Part 4, Chapter 87)",
     "reference": "1 TAC 87.41(b),(d), online location and identity alternatives; 87.50, record-book personal information; use 2026 adopted rules for education",
-    "url": "https://www.sos.texas.gov/statdoc/1-87.pdf",
+    "url": "https://www.sos.texas.gov/rules-and-meetings/learn-about-the-texas-administrative-code",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   },
@@ -2473,7 +2473,7 @@ export const fullStateSources: Record<string, Source> = {
     "source_type": "SOS",
     "title": "Texas SOS notary FAQ",
     "reference": "Traditional and online notary questions",
-    "url": "https://www.sos.texas.gov/statdoc/faqs2300.shtml",
+    "url": "https://www.sos.texas.gov/resource-hub/faq-library",
     "last_verified_at": "2026-11-14",
     "last_checked_at": "2026-11-14"
   }

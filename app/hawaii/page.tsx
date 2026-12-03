@@ -21,7 +21,7 @@ const previewCards: StudyPreviewCard[] = hiCards.map((card) => ({
 }));
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Practice Test" },
+  title: { absolute: "Hawaii Notary Exam Prep | Study Guide and Practice" },
   description: `Hawaii notary practice test with ${counts.published} published questions and ${hiCards.length} study cards. Quick 10 is free. Comprehensive Practice is this site's 50-question set.`,
   alternates: { canonical: canonicalUrl("/hawaii/") },
 };
