@@ -16,6 +16,7 @@ import { DailyStudyClient } from '@/components/DailyStudyClient';
 import { FreeStateApplication, FreeStateAssessment, FreeStateLaws, FreeStateSources } from '@/components/FreeStatePages';
 import { MontanaNotaryGuides, montanaGuideMetadata } from '@/components/MontanaNotaryGuides';
 import { freeStateContent } from '@/data/free-state-content';
+import { assessmentGuideTitle, commissionGuides, notarialDutyTopics } from '@/data/state-commission-guides';
 import { freeStateCatalog, freeStateFeatures, freeStateForSlug, freeStatePaths, releasedFreeStates } from '@/lib/free-state-catalog';
 import { productionStateBlocked } from '@/lib/state-release';
 import { pageMeta } from '@/lib/seo';
@@ -57,13 +58,18 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   const content = freeStateContent[state[0]];
   if (!content) return {};
   const name = state[1];
+  const guide = commissionGuides[state[0]];
+  const dutyIds = notarialDutyTopics[state[0]];
+  const duties = dutyIds ? content.topics.filter(topic => dutyIds.includes(topic.id)).slice(0, 3) : [];
   const topics = content.topics.slice(1, 4).map(topic => topic.label.toLowerCase()).join(', ');
   const metadata: Record<string, [string, string]> = {
     practice: [`${name} Notary Practice Test`, `Try ${name} Quick 10 and review explanations for original practice questions on ${topics}.`],
-    'become-a-notary': [`How to Become a Notary in ${name}`, `Follow ${name}’s first-commission application steps, from eligibility and training through filing, approval and renewal.`],
-    'exam-guide': [`${name} Notary ${content.processKind} Guide`, content.assessment],
+    'become-a-notary': [`How to Become a Notary in ${name}`, guide
+      ? `Check your eligibility and follow ${name}’s first-commission filing steps. ${guide.materials.split('. ')[0].replace(/\.$/, '')}.`
+      : `Follow ${name}’s first-commission application steps, from eligibility and training through filing, approval and renewal.`],
+    'exam-guide': [guide ? assessmentGuideTitle(state[0], name) : `${name} Notary ${content.processKind} Guide`, content.assessment],
     'study-guide': [`${name} Notary Study Guide`, `Read the ${name} study chapters on ${topics}, with worked examples and official references.`],
-    laws: [`${name} Notary Laws and Duties`, `Review ${name} notarial duties and restrictions covering ${topics}, with official references for each rule.`],
+    laws: [`${name} Notary Laws and Duties`, `Review ${name} notarial duties and restrictions covering ${duties.length ? duties.map(topic => topic.label.toLowerCase()).join(', ') : topics}, with official references for each rule.`],
     resources: [`${name} Official Notary Resources`, `Find ${name} commissioning services, dated official references and study articles in one directory.`],
     'study-cards': [`${name} Notary Study Cards`, `Review ${name} rules on ${topics} with individual cards and official citations.`],
     pricing: [`${name} Notary Pro Access`, `See access options for the ${name} question bank and full practice sets.`],
@@ -98,7 +104,7 @@ export default async function Page({ params, searchParams }: {
   if (section === 'study-guide' && full) return <PrepStudyGuide code={code} />;
   if (section === 'laws') return <FreeStateLaws code={code} />;
   if (section === 'become-a-notary') return <FreeStateApplication code={code} />;
-  if (section === 'exam-guide' || section === 'study-guide') return <FreeStateAssessment code={code} />;
+  if (section === 'exam-guide' || section === 'study-guide') return <FreeStateAssessment code={code} examGuide={section === 'exam-guide'} />;
   if (section === 'pricing') return <main className="wrap hero"><h1>{state[1]} Notary Pro</h1>
     <div className="card"><p>{counts.free} of {counts.published}<MemberCopy member={<> questions are available to all learners. Pro opens the complete bank, repeated Comprehensive Practice and the shared Pro Tutor allowance for 60 days across every available state.</>}> questions are free. Pro opens the complete bank, repeated Comprehensive Practice and the shared Pro Tutor allowance for 60 days across every available state.</MemberCopy></p>
     <p><MemberCopy member={<>Study Cards, the Study Guide and Quick 10 remain available. Comprehensive Practice has 40 questions and no time limit. One full practice is included.</>}>Study Cards, the Study Guide and Quick 10 remain available free. Comprehensive Practice has 40 questions and no time limit. One full practice is included free.</MemberCopy></p>
@@ -153,10 +159,28 @@ export default async function Page({ params, searchParams }: {
     return <CloudMistakes key={code} stateCode={code} initialTopic={query.topic} attemptId={query.attempt} />;
   }
   if (section === 'daily-study') return <main className="wrap hero"><h1>{state[1]} Daily Study</h1><DailyStudyClient key={code} stateCode={code} /></main>;
-  if (section === 'resources') return <main className="wrap hero"><h1>{state[1]} Official Notary Resources</h1>
-    <a className="btn btn-primary" href={content.officialNext.url}>{content.officialNext.label}</a>
-    <p><Link href={site.become}>Application guide</Link> · <Link href={site.laws}>Laws and duties</Link> · <Link href={site.practice}><MemberCopy member={<>Quick 10</>}>Free Quick 10</MemberCopy></Link></p>
-    {full ? <section><h2>Learning guides</h2><ul>{fullStateArticles[code]?.map(article => <li key={article.id}><Link href={article.path}>{article.title}</Link><p>{article.description}</p></li>)}</ul></section> : null}
-    <FreeStateSources code={code} /></main>;
+  if (section === 'resources') {
+    const guide = commissionGuides[code];
+    const filingSource = content.sources.find(source => source.id === guide?.filingSources[0]);
+    return <main className="wrap hero">
+      <h1>{state[1]} Official Notary Resources</h1>
+      {guide || notarialDutyTopics[code] ? <section>
+        <h2>Official portals, forms, and manuals</h2>
+        <p>Find the commissioning office, filing instructions and official reference documents for {state[1]}.</p>
+        <p><a className="btn btn-primary" href={guide?.filingUrl ?? filingSource?.url ?? content.officialNext.url}>Open {state[1]}’s official notary instructions</a></p>
+        <ul>
+          <li><Link href={site.become}>{state[1]} first-time notary application and filing steps</Link></li>
+          <li><Link href={site.examGuide}>{guide ? assessmentGuideTitle(code, state[1]) : `${state[1]} notary exam and training guide`}</Link></li>
+          <li><Link href={site.laws}>{state[1]} rules for performing notarial acts</Link></li>
+          <li><Link href={site.practice}><MemberCopy member={<>Quick 10</>}>Free Quick 10</MemberCopy></Link></li>
+        </ul>
+      </section> : <>
+        <a className="btn btn-primary" href={content.officialNext.url}>{content.officialNext.label}</a>
+        <p><Link href={site.become}>Application guide</Link> · <Link href={site.laws}>Laws and duties</Link> · <Link href={site.practice}><MemberCopy member={<>Quick 10</>}>Free Quick 10</MemberCopy></Link></p>
+      </>}
+      {full ? <section><h2>Learning guides</h2><ul>{fullStateArticles[code]?.map(article => <li key={article.id}><Link href={article.path}>{article.title}</Link><p>{article.description}</p></li>)}</ul></section> : null}
+      <FreeStateSources code={code} />
+    </main>;
+  }
   notFound();
 }

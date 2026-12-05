@@ -1,4 +1,5 @@
 import { fullStateSummary } from '@/data/full-state-summary';
+import { commissionGuides, notarialDutyTopics } from '@/data/state-commission-guides';
 import { laReferenceArticles } from '@/data/la-articles';
 import { stateSeoArticles } from '@/lib/seo-article-catalog';
 import { stateByCode } from '@/lib/states';
@@ -132,10 +133,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     [inPaths.laws, "2026-12-03"],
     [ncPaths.examGuide, "2026-12-03"],
     [ncPaths.passingScore, "2026-12-03"],
-    ...freeStateCatalog.filter(([code]) => releasedFreeStates.includes(code)).flatMap(([, , slug]) => {
+    ...freeStateCatalog.filter(([code]) => releasedFreeStates.includes(code)).flatMap(([code, , slug]) => {
       const state = freeStatePaths(slug);
-      return [state.become, state.examGuide, state.laws, state.resources]
-        .map(path => [path, "2026-12-03"] as const);
+      const commission = commissionGuides[code];
+      const duties = notarialDutyTopics[code];
+      return [
+        [state.become, commission ? "2026-12-06" : "2026-12-03"],
+        [state.examGuide, commission ? "2026-12-06" : "2026-12-03"],
+        [state.laws, duties ? "2026-12-06" : "2026-12-03"],
+        [state.resources, commission || duties ? "2026-12-06" : "2026-12-03"],
+      ] as const;
     }),
     ...["/colorado/", "/new-jersey/", "/montana/", "/oregon/"].map(path => [path, "2026-12-03"] as const),
     [paths.law("sb1479-journal-thumbprint"), "2026-11-27"],
