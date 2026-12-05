@@ -146,6 +146,11 @@ export function DashboardClient() {
         const response = await fetch("/api/progress/");
         const progress = await response.json().catch(() => null);
         if (cancelled) return;
+        if (response.status === 401) {
+          setData(null);
+          setFailed(false);
+          return;
+        }
         if (!response.ok || !progress || typeof progress !== "object") throw new Error("progress");
         if (progress.user) {
           setData((prev) => ({
@@ -267,8 +272,8 @@ export function DashboardClient() {
   if (!activating && !data?.user) {
     return (
       <div className="card">
-        <p>Sign in to sync scores, mistakes, and streak across devices.</p>
-        <Link className="btn btn-primary" href={paths.login}>
+        <p>Sign in to view your study progress, scores, and saved mistakes.</p>
+        <Link className="btn btn-primary" href={`${paths.login}?next=${encodeURIComponent(signInReturn)}`} prefetch={false}>
           Sign in
         </Link>
       </div>
