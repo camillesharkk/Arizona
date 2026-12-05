@@ -918,6 +918,7 @@ export function ExamRunner({
       : onHi && mode === "full" ? HI_EXAM.practiceNote
       : "";
     const continueHref = `${site.practice}?mode=quick&start=1`;
+    const quickResultAction = mode === "quick" ? "btn btn-ghost" : undefined;
     return (
       <div className="grid">
         <div className="card result-summary">
@@ -926,21 +927,21 @@ export function ExamRunner({
           {resultReady && scoredNote && <p className="lede">{scoredNote}</p>}
           <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing}
             offer={resultReady && !review ? resultOffer : null} analytics={analytics}>
-            {diagnosis.firstMissedId && (scopedAttempt || !quickOrFull) && <Link href={`${site.mistakes}${scopedAttempt}`}>Wrong Answers notebook</Link>}
-            {(!pack?.freeLaunch) && <Link href={dailyHref} prefetch={signedIn ? undefined : false}>Daily Study</Link>}
+            {diagnosis.firstMissedId && (scopedAttempt || !quickOrFull) && <Link className={quickResultAction} href={`${site.mistakes}${scopedAttempt}`}>Wrong Answers notebook</Link>}
+            {(!pack?.freeLaunch) && <Link className={quickResultAction} href={dailyHref} prefetch={signedIn ? undefined : false}>Daily Study</Link>}
             {mode === "quick" && !fullLocked && pack?.fullReady !== false &&
-              <Link href={fullHref}>{fullResume ? "Resume" : "Start"} {fullName}</Link>}
+              <Link className={quickResultAction} href={fullHref}>{fullResume ? "Resume" : "Start"} {fullName}</Link>}
             {mode === "quick" && !preset && layout === "page"
-              ? <button className="btn btn-ghost" type="button" disabled={restarting} onClick={() => void startNew()}>
+              ? <button className={quickResultAction} type="button" disabled={restarting} onClick={() => void startNew()}>
                 {restarting ? "Starting…" : "Try another Quick 10"}
               </button>
-              : <a href={continueHref}>Try another Quick 10</a>}
-            {stateCode === "IN" && <Link href={`${site.become}#course-exam`}>Official course and exam</Link>}
-            {stateCode === "CT" && <Link href={site.become}>First application checklist</Link>}
-            {stateCode === "NC" && <Link href={`${site.home}#courses`}>Find an approved course</Link>}
-            {pack?.officialNext && <a href={pack.officialNext.url}>{pack.officialNext.label}</a>}
-            {topicPractice && site.studyCards !== site.study && <Link href={site.studyCards}>Study cards</Link>}
-            {mode === "quick" && <Link href={paths.community}>Community Insights</Link>}
+              : <a className={quickResultAction} href={continueHref}>Try another Quick 10</a>}
+            {stateCode === "IN" && <Link className={quickResultAction} href={`${site.become}#course-exam`}>Official course and exam</Link>}
+            {stateCode === "CT" && <Link className={quickResultAction} href={site.become}>First application checklist</Link>}
+            {stateCode === "NC" && <Link className={quickResultAction} href={`${site.home}#courses`}>Find an approved course</Link>}
+            {pack?.officialNext && <a className={quickResultAction} href={pack.officialNext.url}>{pack.officialNext.label}</a>}
+            {topicPractice && site.studyCards !== site.study && <Link className={quickResultAction} href={site.studyCards}>Study cards</Link>}
+            {mode === "quick" && <Link className={quickResultAction} href={paths.community}>Community Insights</Link>}
           </PracticeResultNext>
           {submitError && <p className="form-error" role="alert">{submitError}</p>}
           <AccountInvite returnTo={scopedAttempt ? `${site.practice}?mode=${mode}&attempt=${encodeURIComponent(resultId!)}` : undefined} />

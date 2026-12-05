@@ -23,6 +23,7 @@
 .topics dt { font-weight: 600; }
 .topics dd { margin: 0; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.links :global(.btn-ghost) { min-block-size: 44px; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .panel a { transition: none; }
