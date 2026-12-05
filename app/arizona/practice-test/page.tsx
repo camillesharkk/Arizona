@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { examConfig, officialExam } from "@/data/exam-config";
 import { AnswerExplain } from "@/components/AnswerExplain";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
+import { PracticeOverview } from "@/components/PracticeAfterword";
 import { paths } from "@/lib/paths";
 import { pageMeta } from "@/lib/seo";
 import { eligibleExamPool } from "@/lib/quiz";
@@ -32,17 +33,14 @@ export default function PracticeTestPage() {
           Quick 10 and topic practice draw from {freeQuestions.length} free questions. One introductory Full {examConfig.questionCount} can include Pro questions. Pro adds the other {practicePool.length - freeQuestions.length} questions and additional full attempts.
         </MemberCopy>
       </p>
-      <Suspense fallback={<p className="notice">Loading exam…</p>}>
-        <StatePracticeLaunch />
-      </Suspense>
-      <section className="card" style={{ margin: "20px 0" }}>
-        <h2>What happens during and after the test?</h2>
-        <p>
+      <PracticeOverview>
           Full {examConfig.questionCount} gives you {examConfig.timeLimitMinutes} minutes. Our practice target is {examConfig.passingScorePercent}%.
           Each practice set uses independently written questions. After submitting, review the explanations for the questions you missed.{" "}
           <a href={officialExam.noticeUrl}>Arizona Secretary of State exam notice</a>, checked November 27, 2026.
-        </p>
-      </section>
+      </PracticeOverview>
+      <Suspense fallback={<p className="notice">Loading exam…</p>}>
+        <StatePracticeLaunch />
+      </Suspense>
       <section aria-labelledby="sample-questions">
         <h2 id="sample-questions">Sample Arizona notary questions with answers and explanations</h2>
         <p><MemberCopy member={<>These items are from the starter set.</>}>These items are from the free set.</MemberCopy></p>

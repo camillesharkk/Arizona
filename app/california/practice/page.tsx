@@ -1,7 +1,7 @@
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PracticeAfterword } from "@/components/PracticeAfterword";
+import { PracticeAfterword, PracticeOverview } from "@/components/PracticeAfterword";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { activeCaQuestions, caQuestionCounts } from "@/data/ca-questions";
 import { CA_EXAM, caPaths } from "@/lib/ca-site";
@@ -48,6 +48,7 @@ export default function Page() {
       </>}>
         Quick 10 is free and shows each explanation immediately. The official exam is a separate closed-book CPS HR test. These questions are practice, not released exam items.
       </MemberCopy></p>
+      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Full 45 gives you {CA_EXAM.timeLimitMinutes} minutes and hides explanations until you submit. Forty items are scored and five are unscored. The site study route uses {CA_EXAM.studyCutoff} of 10 on Quick 10. That cutoff is not the official scaled score.</PracticeOverview>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
         <StatePracticeLaunch stateCode="CA" />
       </Suspense>
@@ -55,7 +56,6 @@ export default function Page() {
         Every California question is available for free. A free account keeps wrong answers, favorites and Daily Study synced across devices. Pro adds repeat Full 45 practice after the included sitting and a higher AI Tutor allowance. <Link href={caPaths.mistakes}>Review wrong answers</Link>
       </p>}
       <PracticeAfterword
-        during={`Quick 10 shows whether the answer is correct after each question. Full 45 gives you ${CA_EXAM.timeLimitMinutes} minutes and hides explanations until you submit. Forty items are scored and five are unscored. The site study route uses ${CA_EXAM.studyCutoff} of 10 on Quick 10. That cutoff is not the official scaled score.`}
         samples={samples}
         links={[
           { href: caPaths.study, label: "Study Guide" },

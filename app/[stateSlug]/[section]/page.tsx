@@ -134,13 +134,13 @@ export default async function Page({ params, searchParams }: {
   if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero">
     <h1>Ohio Notary Practice Test</h1>
     <p>Start with a free Quick 10, practice one topic, or choose Comprehensive Practice.</p>
-    <Suspense fallback={<p role="status">Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
     <section className="card">
       <h2>What to expect</h2>
       <p>Quick 10 and topic practice draw from {counts.free} free questions out of {counts.published} published questions and give feedback as you answer. Comprehensive Practice uses {pack.fullCount} questions, with explanations after you submit and {pack.fullMinutes ? `a ${pack.fullMinutes}-minute limit` : 'no time limit'}.</p>
       <p>Ohio’s initial non-attorney commission requires education and a test through an approved provider. For training, testing and separate renewal or remote-online requirements, see the <a href={ohioEducation}>Ohio Secretary of State’s education and testing page</a>, checked November 27, 2026.</p>
       <p><Link href={`${site.questions}#sample-questions`}>Read Ohio sample questions and explanations</Link>{' · '}<Link href={site.become}>Ohio application steps</Link></p>
     </section>
+    <Suspense fallback={<p role="status">Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
   </main>;
   if (section === 'practice') return <main className="wrap hero"><h1>{state[1]} Notary Practice</h1>
     <p><MemberCopy member={<>Quick 10 gives ten original questions with explanations and official sources.</>}>Quick 10 gives ten free original questions with explanations and official sources.</MemberCopy></p>

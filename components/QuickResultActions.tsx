@@ -96,7 +96,6 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
           <a className={primary} href={next === "missed" ? `#review-${diagnosis.firstMissedId}` : guide}
             onClick={trackRecommendation}>{next === "missed" ? "Review missed explanations" : "Open the free study guide"}</a>}
       </div>
-      <img className={styles.art} src="/images/editorial/quick-result-glass-cards.webp" alt="" width={128} height={128} loading="lazy" decoding="async" />
     </div>
     <ul className={styles.cards} role="list">
       {cards && <ActionCard question="Want to understand a topic better?" solution="Use study cards to review key rules by topic.">

@@ -962,6 +962,7 @@ export function ExamRunner({
           {!showQuickActions && submitError && <p className="form-error" role="alert">{submitError}</p>}
           <AccountInvite returnTo={scopedAttempt ? `${site.practice}?mode=${mode}&attempt=${encodeURIComponent(resultId!)}` : undefined} />
         </div>
+        {showQuickActions && renderQuickActions(diagnosis, analytics)}
         {results.map((r, i) => (
           <QuestionBlock
             key={r.question.question_id}
@@ -984,7 +985,6 @@ export function ExamRunner({
             }
           />
         ))}
-        {showQuickActions && renderQuickActions(diagnosis, analytics)}
       </div>
     );
   }

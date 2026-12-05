@@ -37,13 +37,6 @@
 .site-header .logo { color: var(--ink); }
 .footer { background: var(--bg); }
 
-body:has([data-quick-result]),
-.home-canvas:has([data-quick-result]) { background: #fff; }
-
-@media (forced-colors: active) {
-  body:has([data-quick-result]),
-  .home-canvas:has([data-quick-result]) { background: Canvas; }
-}
 @media (max-width: 600px) {
   body { font-size: 16px; }
 }

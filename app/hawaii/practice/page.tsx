@@ -1,7 +1,7 @@
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PracticeAfterword } from "@/components/PracticeAfterword";
+import { PracticeAfterword, PracticeOverview } from "@/components/PracticeAfterword";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { publishedHiQuestions, hiQuestionCounts } from "@/data/hi-questions";
 import { HI_EXAM, hiPaths } from "@/lib/hi-site";
@@ -47,11 +47,11 @@ export default function Page() {
       </>}>
         Quick 10 is free and shows each explanation immediately. The official exam is a separate closed-book test. Its question count is not the 50 used here.
       </MemberCopy></p>
+      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Comprehensive Practice has no time limit and hides explanations until you submit. The site practice target is 80%. Hawaii has not published an official question count or time limit, so this score is not an official pass.</PracticeOverview>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
         <StatePracticeLaunch stateCode="HI" />
       </Suspense>
       <PracticeAfterword
-        during="Quick 10 shows whether the answer is correct after each question. Comprehensive Practice has no time limit and hides explanations until you submit. The site practice target is 80%. Hawaii has not published an official question count or time limit, so this score is not an official pass."
         samples={samples}
         links={[
           { href: hiPaths.study, label: "Study Guide" },

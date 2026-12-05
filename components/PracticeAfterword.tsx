@@ -3,14 +3,19 @@ import Link from "next/link";
 import { AnswerExplain } from "@/components/AnswerExplain";
 import type { StateCode } from "@/lib/types";
 
+export function PracticeOverview({ children }: { children: React.ReactNode }) {
+  return <section className="card" style={{ margin: "20px 0" }}>
+    <h2>What happens during and after the test?</h2>
+    <p>{children}</p>
+  </section>;
+}
+
 export function PracticeAfterword({
-  during,
   samples,
   links,
   publicLanding = false,
   readOnly = false,
 }: {
-  during?: React.ReactNode;
   samples: {
     source_id: string;
     source_reference: string;
@@ -42,10 +47,6 @@ export function PracticeAfterword({
         `}</style>
         <p>Enable JavaScript to start interactive practice. The sample questions are available on this page.</p>
       </noscript>}
-      {during && <section className="card" style={{ margin: "20px 0" }}>
-        <h2>What happens during and after the test?</h2>
-        <p>{during}</p>
-      </section>}
       {samples.length > 0 && <section aria-labelledby="sample-questions">
         <h2 id="sample-questions">Sample questions with answers and explanations</h2>
         {!readOnly && <p><MemberCopy member={<>These items are from the published starter set.</>}>These items are from the published free set.</MemberCopy></p>}
