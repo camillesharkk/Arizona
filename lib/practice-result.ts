@@ -43,6 +43,12 @@ export function diagnosePractice(rows: Answer[]) {
 export type PracticeDiagnosis = ReturnType<typeof diagnosePractice>;
 export type PracticeResultOffer = { extraQuestions: number };
 
+export function quickResultRecommendation(diagnosis: PracticeDiagnosis, questionCount: number, ready: boolean) {
+  if (!ready || questionCount !== 10 || diagnosis.skipped > 0) return "guide";
+  if (diagnosis.firstMissedId) return "missed";
+  return diagnosis.status === "all-correct" && diagnosis.unscored === 0 ? "retry" : "guide";
+}
+
 export function resultOffer({ purchaseEnabled, isPro, counts }: {
   purchaseEnabled: boolean;
   isPro: boolean | undefined;

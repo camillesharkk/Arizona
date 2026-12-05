@@ -27,7 +27,7 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, questions
   const hardAvailable = isPro ? summary.hard.total : summary.hard.free;
   return (
     <section className={styles.section} id={sectionId} aria-labelledby={`${sectionId}-heading`}>
-      <h2 id={`${sectionId}-heading`}>Topic Practice</h2>
+      <h2 id={`${sectionId}-heading`} tabIndex={-1}>Topic Practice</h2>
       <p>Practice up to 10 questions per set. {summary.total > summary.free
         ? "The free counts show what anyone can practice. Pro and Lifetime open the other questions."
         : "Every question in this state bank is free to practice."}</p>

@@ -7,12 +7,13 @@ import { PRO_DURATION_DAYS } from "@/lib/pricing/catalog";
 import type { PracticeDiagnosis, PracticeResultOffer } from "@/lib/practice-result";
 import styles from "./PracticeResultNext.module.css";
 
-export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics, children }: {
+export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics, showReviewAction = true, children }: {
   diagnosis: PracticeDiagnosis;
   guide: string;
   pricing: string;
   offer: PracticeResultOffer | null;
   analytics: Record<string, string | number | boolean>;
+  showReviewAction?: boolean;
   children?: ReactNode;
 }) {
   const heading = useId();
@@ -37,13 +38,13 @@ export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics
       {diagnosis.unmapped > 0 && <p>{diagnosis.unmapped} answered {diagnosis.unmapped === 1 ? "question has" : "questions have"} no topic assigned.</p>}
       {!pending && diagnosis.skipped > 0 && <p>Unanswered: {diagnosis.skipped}</p>}
       {diagnosis.unscored > 0 && <p>Topic totals include answered unscored items for study feedback.</p>}
-      <div className="result-next">
+      {showReviewAction && <div className="result-next">
         <a className="btn btn-primary" href={target} onClick={() => trackAnalyticsEvent("result_next_click", {
           ...analytics,
           next_step: diagnosis.firstMissedId ? "missed_explanations" : "guide",
           ...(highlight && { topic: highlight.id }),
         })}>{diagnosis.firstMissedId ? "Review missed explanations" : "Open the free study guide"}</a>
-      </div>
+      </div>}
       {children && <div className={styles.links}>{children}</div>}
     </section>
     {offer && <section className={styles.panel} aria-labelledby={membership}>

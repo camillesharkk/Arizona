@@ -20,6 +20,7 @@ import { recordAnswer, saveProgress, loadProgress } from "@/lib/storage";
 import { currentQuestionVersion } from '@/lib/question-revisions';
 import { AccountInvite } from "@/components/AccountInvite";
 import { PracticeResultNext } from "@/components/PracticeResultNext";
+import { QuickResultActions, quickResultActionsId } from "@/components/QuickResultActions";
 import { AnswerResult } from "@/components/AnswerResult";
 import { TutorPanel } from "@/components/TutorPanel";
 import { MessageDialog } from "@/components/MessageDialog";
@@ -34,7 +35,7 @@ import { ctSources } from "@/lib/ct-site";
 import { clearIndianaStart } from "@/lib/in-client";
 import { FREE_FULL_EXAMS } from "@/lib/product";
 import { scrollUnderHeaderAfterLayout } from "@/lib/scroll-under-header";
-import { claimResultView, diagnosePractice, RESULT_EVENT_VERSION, type PracticeResultOffer } from "@/lib/practice-result";
+import { claimResultView, diagnosePractice, RESULT_EVENT_VERSION, type PracticeDiagnosis, type PracticeResultOffer } from "@/lib/practice-result";
 
 type Mode = "quick" | "full" | "weak" | "practice";
 
@@ -564,17 +565,49 @@ export function ExamRunner({
     scrollUnderHeaderAfterLayout(idxChanged && !open ? headingRef.current : explain || headingRef.current);
   }, [idx, booted, done, q, explainOpen]);
 
+  const dailyHref = signedIn ? site.daily : `${site.login}?next=${encodeURIComponent(site.daily)}`;
+  const continueHref = `${site.practice}?mode=quick&start=1`;
+  const showQuickActions = mode === "quick";
+
+  function renderQuickActions(diagnosis: PracticeDiagnosis, analytics: Record<string, string | number | boolean>) {
+    let fullUsed = false;
+    try { fullUsed = localStorage.getItem(anonFullKey) === "1"; } catch { /* Storage is optional. */ }
+    const practiceFull = Boolean(owner && openSitting(sessionStorage, owner, "full", stateCode));
+    const homeFull = Boolean(stateCode === "AZ" && owner && openSitting(sessionStorage, owner, "home-full", stateCode));
+    const fullResume = practiceFull || homeFull;
+    const fullLocked = !fullResume && !isPro && (signedIn ? fullExamCount >= FREE_FULL_EXAMS : fullUsed);
+    const fullHref = homeFull && !practiceFull ? `${site.home}?exam=full`
+      : `${site.practice}?mode=full${practiceFull ? "" : "&start=1"}`;
+
+    return <QuickResultActions diagnosis={diagnosis} analytics={analytics}
+      ready={resultReady} questionCount={new Set(questions.map(item => item.question_id)).size}
+      stateName={pack?.name ?? (onCa ? "California" : onHi ? "Hawaii" : "Arizona")}
+      guide={site.study} cards={!pack?.freeLaunch && site.studyCards !== site.study ? site.studyCards : null}
+      notebook={diagnosis.firstMissedId && resultId ? `${site.mistakes}?attempt=${encodeURIComponent(resultId)}` : site.mistakes}
+      daily={pack?.freeLaunch ? null : dailyHref} signedIn={signedIn}
+      full={pack?.fullReady === false || pack?.freeLaunch ? null : { href: fullHref, locked: fullLocked, resume: fullResume }}
+      topicPractice={pack?.freeLaunch ? null : `${site.practice}#${stateCode === "CT" ? "ct-topics" : "practice-topics"}`}
+      application={site.become} community={`${paths.community}?state=${stateCode}`}
+      retryHref={continueHref} restarting={restarting} retryError={submitError}
+      onRetry={!restrictedResult && !viewOnly.current && !preset && layout === "page" ? () => void startNew() : undefined} />;
+  }
+
   if (done && restrictedResult) {
     const unscored = new Set(restrictedResult.unscoredIds || []);
     const savedCorrect = restrictedResult.correctIds?.filter(id => !unscored.has(id)).length;
     const savedTotal = restrictedResult.questionIds.length - unscored.size;
     const savedAnalytics = examStartParams({ mode, practice, questionCount: restrictedResult.questionIds.length,
       plan: batchPro ? "pro" : "free", state: stateCode, topic: Boolean(focusArea), entryPoint });
-    return <div className="grid"><div className="card result-summary">
-      <h2 ref={resultHeadingRef} tabIndex={-1}>Saved result</h2>
-      {savedCorrect != null && <p>{savedCorrect} of {savedTotal} {unscored.size ? "scored items correct" : "correct"}.</p>}
-      <PracticeResultNext diagnosis={diagnosePractice([])} guide={site.study} pricing={site.pricing} offer={null} analytics={savedAnalytics} />
-    </div></div>;
+    const diagnosis = diagnosePractice([]);
+    return <div className="grid" data-quick-result={showQuickActions ? "" : undefined}>
+      <div className="card result-summary">
+        <h2 ref={resultHeadingRef} tabIndex={-1}>Saved result</h2>
+        {savedCorrect != null && <p>{savedCorrect} of {savedTotal} {unscored.size ? "scored items correct" : "correct"}.</p>}
+        <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing} offer={null}
+          analytics={savedAnalytics} showReviewAction={!showQuickActions} />
+      </div>
+      {showQuickActions && renderQuickActions(diagnosis, savedAnalytics)}
+    </div>;
   }
 
 
@@ -894,17 +927,7 @@ export function ExamRunner({
     const quickOrFull = mode === "quick" || mode === "full";
     const analytics = examStartParams({ mode, practice, questionCount: questions.length,
       plan: batchPro ? "pro" : "free", state: stateCode, topic: Boolean(focusArea), entryPoint });
-    let fullUsed = false;
-    try { fullUsed = localStorage.getItem(anonFullKey) === "1"; } catch { /* Storage is optional. */ }
-    const practiceFull = Boolean(owner && openSitting(sessionStorage, owner, "full", stateCode));
-    const homeFull = Boolean(stateCode === "AZ" && owner && openSitting(sessionStorage, owner, "home-full", stateCode));
-    const fullResume = practiceFull || homeFull;
-    const fullLocked = !fullResume && !batchPro && (signedIn ? fullExamCount >= FREE_FULL_EXAMS : fullUsed);
-    const fullHref = homeFull && !practiceFull ? `${site.home}?exam=full`
-      : `${site.practice}?mode=full${practiceFull ? "" : "&start=1"}`;
-    const dailyHref = signedIn ? site.daily : `${site.login}?next=${encodeURIComponent(site.daily)}`;
     const scopedAttempt = quickOrFull && resultId ? `?attempt=${encodeURIComponent(resultId)}` : "";
-    const fullName = pack?.fullTitle ?? (onHi ? HI_EXAM.practiceName : `Full ${onCa ? CA_EXAM.questionCount : examConfig.questionCount}`);
     const scoredTotal = onCa ? CA_EXAM.scoredCount : questions.length - unscored.size;
     const scoreLabel = splitScore ? `${scoredCorrect} of ${scoredTotal} scored` : `${correct} of ${questions.length} correct`;
     const scoredNote = splitScore
@@ -917,33 +940,26 @@ export function ExamRunner({
       : stateCode === "NY" && mode === "full" ? pack?.fullDetail
       : onHi && mode === "full" ? HI_EXAM.practiceNote
       : "";
-    const continueHref = `${site.practice}?mode=quick&start=1`;
-    const quickResultAction = mode === "quick" ? "btn btn-ghost" : undefined;
     return (
-      <div className="grid">
+      <div className="grid" data-quick-result={showQuickActions ? "" : undefined}>
         <div className="card result-summary">
           <span className="kicker">Practice result</span>
           <h2 ref={resultHeadingRef} tabIndex={-1}>{resultReady ? scoreLabel : "Practice feedback unavailable"}</h2>
           {resultReady && scoredNote && <p className="lede">{scoredNote}</p>}
           <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing}
-            offer={resultReady && !review ? resultOffer : null} analytics={analytics}>
-            {diagnosis.firstMissedId && (scopedAttempt || !quickOrFull) && <Link className={quickResultAction} href={`${site.mistakes}${scopedAttempt}`}>Wrong Answers notebook</Link>}
-            {(!pack?.freeLaunch) && <Link className={quickResultAction} href={dailyHref} prefetch={signedIn ? undefined : false}>Daily Study</Link>}
-            {mode === "quick" && !fullLocked && pack?.fullReady !== false &&
-              <Link className={quickResultAction} href={fullHref}>{fullResume ? "Resume" : "Start"} {fullName}</Link>}
-            {mode === "quick" && !preset && layout === "page"
-              ? <button className={quickResultAction} type="button" disabled={restarting} onClick={() => void startNew()}>
-                {restarting ? "Starting…" : "Try another Quick 10"}
-              </button>
-              : <a className={quickResultAction} href={continueHref}>Try another Quick 10</a>}
-            {stateCode === "IN" && <Link className={quickResultAction} href={`${site.become}#course-exam`}>Official course and exam</Link>}
-            {stateCode === "CT" && <Link className={quickResultAction} href={site.become}>First application checklist</Link>}
-            {stateCode === "NC" && <Link className={quickResultAction} href={`${site.home}#courses`}>Find an approved course</Link>}
-            {pack?.officialNext && <a className={quickResultAction} href={pack.officialNext.url}>{pack.officialNext.label}</a>}
-            {topicPractice && site.studyCards !== site.study && <Link className={quickResultAction} href={site.studyCards}>Study cards</Link>}
-            {mode === "quick" && <Link className={quickResultAction} href={paths.community}>Community Insights</Link>}
+            offer={resultReady && !review ? resultOffer : null} analytics={analytics} showReviewAction={!showQuickActions}>
+            {showQuickActions ? <a href={`#${quickResultActionsId}`}>Choose your next step</a> : <>
+              {diagnosis.firstMissedId && (scopedAttempt || !quickOrFull) && <Link href={`${site.mistakes}${scopedAttempt}`}>Wrong Answers notebook</Link>}
+              {!pack?.freeLaunch && <Link href={dailyHref} prefetch={signedIn ? undefined : false}>Daily Study</Link>}
+              <a href={continueHref}>Try another Quick 10</a>
+              {stateCode === "IN" && <Link href={`${site.become}#course-exam`}>Official course and exam</Link>}
+              {stateCode === "CT" && <Link href={site.become}>First application checklist</Link>}
+              {stateCode === "NC" && <Link href={`${site.home}#courses`}>Find an approved course</Link>}
+              {pack?.officialNext && <a href={pack.officialNext.url}>{pack.officialNext.label}</a>}
+              {topicPractice && site.studyCards !== site.study && <Link href={site.studyCards}>Study cards</Link>}
+            </>}
           </PracticeResultNext>
-          {submitError && <p className="form-error" role="alert">{submitError}</p>}
+          {!showQuickActions && submitError && <p className="form-error" role="alert">{submitError}</p>}
           <AccountInvite returnTo={scopedAttempt ? `${site.practice}?mode=${mode}&attempt=${encodeURIComponent(resultId!)}` : undefined} />
         </div>
         {results.map((r, i) => (
@@ -968,6 +984,7 @@ export function ExamRunner({
             }
           />
         ))}
+        {showQuickActions && renderQuickActions(diagnosis, analytics)}
       </div>
     );
   }

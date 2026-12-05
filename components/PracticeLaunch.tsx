@@ -17,6 +17,7 @@ import { packFor } from "@/lib/client-pack";
 import { FREE_FULL_EXAMS } from "@/lib/product";
 import { clearSitting, openSitting, readSitting, type SittingState } from "@/lib/sitting";
 import { readCaAttempt } from "@/lib/ca-attempts";
+import { scrollUnderHeaderAfterLayout } from "@/lib/scroll-under-header";
 import { TopicPracticeCards } from "@/components/TopicPracticeCards";
 import type { topicPracticeSummary } from "@/lib/practice-draw";
 
@@ -29,6 +30,7 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
   const pack = packFor(stateCode);
   const anonFullKey = pack ? pack.anonKey : onHi ? "hi-anon-full-started" : onCa ? "ca-anon-full-started" : "az-anon-full-started";
   const site = pack ? pack.paths : onHi ? hiPaths : onCa ? caPaths : paths;
+  const topicSectionId = stateCode === "CT" ? "ct-topics" : "practice-topics";
 
   const fullMinutes = pack ? pack.fullMinutes : onHi ? HI_EXAM.officialTimeLimitMinutes : onCa ? CA_EXAM.timeLimitMinutes : examConfig.timeLimitMinutes;
   const searchParams = useSearchParams();
@@ -117,6 +119,13 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
     };
   }, [anonFullKey, authTry, onCa, onHi, stateCode]);
 
+  useEffect(() => {
+    if (!authReady || mode !== "pick" || window.location.hash !== `#${topicSectionId}`) return;
+    const section = document.getElementById(topicSectionId);
+    document.getElementById(`${topicSectionId}-heading`)?.focus({ preventScroll: true });
+    scrollUnderHeaderAfterLayout(section);
+  }, [authReady, mode, topicSectionId]);
+
   const inThisAnonFull = anonFullThisVisit.current && mode === "full";
   const anonBlocked = !isPro && !signedIn && anonFullUsed && !inThisAnonFull;
   const fullResume = mode === "full" && typeof window !== "undefined" && Boolean(
@@ -181,7 +190,7 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
   }
 
   function requestStart(next: "quick" | "full" | "weak") {
-    if (stateCode === "CT" && next === "weak") { document.getElementById("ct-topics")?.scrollIntoView(); return; }
+    if (stateCode === "CT" && next === "weak") { document.getElementById(topicSectionId)?.scrollIntoView(); return; }
     if (pendingStart) return;
     if (!authReady) {
       setPendingStart(next);
@@ -264,7 +273,7 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
         })}
       </div>
       <TopicPracticeCards
-        sectionId={stateCode === "CT" ? "ct-topics" : "practice-topics"}
+        sectionId={topicSectionId}
         summary={topicSummary}
         practiceHref={site.practice}
         questionsHref={site.questions}

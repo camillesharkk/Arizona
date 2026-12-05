@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { claimResultView, diagnosePractice, resultOffer } from "../lib/practice-result.ts";
+import { claimResultView, diagnosePractice, quickResultRecommendation, resultOffer } from "../lib/practice-result.ts";
 
 const acts = { id: "acts", label: "Notarial acts" };
 const rows = [
@@ -37,4 +37,15 @@ assert.equal(claimResultView(browser(), "AZ", "sitting-1"), false);
 assert.equal(claimResultView(browser(), "IN", "sitting-1"), true);
 assert.equal(claimResultView(browser(), "AZ", "sitting-2"), true);
 assert.equal(claimResultView(browser(), "AZ", ""), false);
+const tenCorrect = Array.from({ length: 10 }, (_, index) => ({ ...rows[0], id: String(index) }));
+const recommendation = (answers: Parameters<typeof diagnosePractice>[0], ready = true) =>
+  quickResultRecommendation(diagnosePractice(answers), new Set(answers.map(row => row.id)).size, ready);
+assert.equal(recommendation(tenCorrect), "retry");
+assert.equal(recommendation([...tenCorrect.slice(0, 9), rows[1]]), "missed");
+assert.equal(recommendation([...tenCorrect.slice(0, 9), rows[2]]), "guide");
+assert.equal(recommendation([...tenCorrect.slice(0, 9), { id: "pending", selected: "A" }]), "guide");
+assert.equal(recommendation([...tenCorrect.slice(1), tenCorrect[1]]), "guide");
+assert.equal(recommendation([...tenCorrect.slice(0, 9), { ...rows[0], id: "unscored", unscored: true }]), "guide");
+assert.equal(recommendation(tenCorrect, false), "guide");
+assert.equal(recommendation([rows[1]]), "guide");
 console.log("Practice result regression checks passed.");
