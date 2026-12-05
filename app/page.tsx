@@ -88,6 +88,7 @@ export default async function Page() {
           </div>
           <a href="#community" className="editorial-hero-link">Explore Community Insights ↗</a>
         </div>
+        <HomeSample question={question} />
       </section>
       <EditorialHomeTrust />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
@@ -127,7 +128,6 @@ export default async function Page() {
           <a className="btn editorial-yellow-button" href="#state-selection" aria-label="Choose your state">Choose your state <span aria-hidden="true">→</span></a>
         </div>
       </section>
-      <HomeSample question={question} />
     </main>
   );
 }

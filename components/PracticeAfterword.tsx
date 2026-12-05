@@ -47,14 +47,6 @@ export function PracticeAfterword({
         `}</style>
         <p>Enable JavaScript to start interactive practice. The sample questions are available on this page.</p>
       </noscript>}
-      {links.length > 0 && <p style={{ marginTop: 24 }}>
-        {links.map((link, i) => (
-          <span key={link.href}>
-            {i > 0 ? " · " : null}
-            <Link href={link.href}>{link.label}</Link>
-          </span>
-        ))}
-      </p>}
       {samples.length > 0 && <section aria-labelledby="sample-questions">
         <h2 id="sample-questions">Sample questions with answers and explanations</h2>
         {!readOnly && <p><MemberCopy member={<>These items are from the published starter set.</>}>These items are from the published free set.</MemberCopy></p>}
@@ -78,6 +70,14 @@ export function PracticeAfterword({
           </article>
         ))}
       </section>}
+      {links.length > 0 && <p style={{ marginTop: 24 }}>
+        {links.map((link, i) => (
+          <span key={link.href}>
+            {i > 0 ? " · " : null}
+            <Link href={link.href}>{link.label}</Link>
+          </span>
+        ))}
+      </p>}
     </>
   );
 }

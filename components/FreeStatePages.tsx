@@ -118,8 +118,6 @@ export function FreeStateAssessment({ code, examGuide }: { code: FreeStateCode; 
         <p><Link href={site.become}>{content.name} first-time notary application and filing steps</Link></p>
       </section>
     </> : null}
-    <FreeStateSources code={code} ids={guide ? [guide.examSource, ...(guide.examSources ?? [])] : undefined} />
-    {guide ? <p><Link href={site.resources}>{content.name} notary forms and agency resources</Link></p> : null}
     <nav aria-label="Study topics"><h2>Study topics</h2><ul>{content.topics.map(topic => <li key={topic.id}><a href={`#${topic.id}`}>{topic.label}</a></li>)}</ul></nav>
     {content.topics.map(topic => <section id={topic.id} key={topic.id} className="guide-chapter">
       <h2>{topic.label}</h2>
@@ -132,6 +130,8 @@ export function FreeStateAssessment({ code, examGuide }: { code: FreeStateCode; 
         </div>;
       })}
     </section>)}
+    <FreeStateSources code={code} ids={guide ? [guide.examSource, ...(guide.examSources ?? [])] : undefined} />
+    {guide ? <p><Link href={site.resources}>{content.name} notary forms and agency resources</Link></p> : null}
   </main>;
 }
 

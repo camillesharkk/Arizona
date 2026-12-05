@@ -35,7 +35,7 @@ export function HomeSample({ question }: { question: SampleQuestion }) {
   const [answer, setAnswer] = useState<number | null>(null);
   const first = useRef<HTMLButtonElement>(null);
   return (
-    <section className="editorial-wrap sample-frame" aria-labelledby="sample-heading">
+    <section className="sample-frame" aria-labelledby="sample-heading">
       <p className="editorial-kicker">Try a sample question</p>
       <div className="editorial-card sample-card">
         <span className="editorial-tag">New York · Notarial fees</span>
@@ -130,7 +130,7 @@ export function HomeLearning({ question }: { question: SampleQuestion }) {
               {index === 0 && <>
                 <h3>Start with the question.</h3>
                 <p>{question.text}</p>
-                <a href="#sample-heading">Try the question ↓</a>
+                <a href="#sample-heading">Try the question ↑</a>
               </>}
               {index === 1 && <>
                 <h3>Read the reason behind the answer.</h3>

@@ -41,15 +41,6 @@ export default function PracticeTestPage() {
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
         <StatePracticeLaunch />
       </Suspense>
-      <p style={{ marginTop: 24 }}>
-        <Link href={paths.study}>Study Guide</Link>
-        {" · "}
-        <Link href={paths.examPrep}>Exam preparation plan</Link>
-        {" · "}
-        <Link href={paths.guidesIndex}>Exam guides</Link>
-        {" · "}
-        <MemberCopy member={<Link href={paths.daily}>Continue in Daily Study</Link>}><Link href={paths.pricing}>What Pro adds</Link></MemberCopy>
-      </p>
       <section aria-labelledby="sample-questions">
         <h2 id="sample-questions">Sample Arizona notary questions with answers and explanations</h2>
         <p><MemberCopy member={<>These items are from the starter set.</>}>These items are from the free set.</MemberCopy></p>
@@ -66,6 +57,15 @@ export default function PracticeTestPage() {
           );
         })}
       </section>
+      <p style={{ marginTop: 24 }}>
+        <Link href={paths.study}>Study Guide</Link>
+        {" · "}
+        <Link href={paths.examPrep}>Exam preparation plan</Link>
+        {" · "}
+        <Link href={paths.guidesIndex}>Exam guides</Link>
+        {" · "}
+        <MemberCopy member={<Link href={paths.daily}>Continue in Daily Study</Link>}><Link href={paths.pricing}>What Pro adds</Link></MemberCopy>
+      </p>
     </main>
   );
 }
