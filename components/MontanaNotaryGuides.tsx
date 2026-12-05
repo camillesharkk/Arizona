@@ -41,6 +41,7 @@ export function MontanaNotaryGuides({ guide }: { guide: MontanaGuide }) {
     <h1>{heading}</h1>
     {guide === "become-a-notary" ? <ApplicationGuide /> : <ExamGuide />}
     <p className="notice">Official sources checked <time dateTime={verifiedOn}>December 2, 2026</time>.</p>
+    {guide === "exam-guide" && <WorkedExamples />}
   </main>;
 }
 
@@ -113,24 +114,27 @@ function ExamGuide() {
           <li>Take a <Link href={`${paths.practice}?mode=quick`}>free Quick 10</Link> and revisit the cited rule for each miss. Use <Link href={paths.studyCards}>Montana Study Cards</Link> to review concepts before trying another set.</li>
         </ol>
       </section>
-      <section className="card">
-        <h2>Common mistakes and worked examples</h2>
-        <h3>A friend delivers a signed acknowledgment</h3>
-        <p>The friend brings the document and a copy of the signer’s ID. Can you take the absent signer’s acknowledgment?</p>
-        <details className="explain">
-          <summary>Show answer and explanation</summary>
-          <p><strong>Answer:</strong> No. The signer must appear and make the acknowledgment. A friend delivering a document cannot make the acknowledgment for that signer.</p>
-          <p><a href={section("0030")}>MCA § 1-5-603(1) and (9)(a)</a></p>
-        </details>
-        <h3>A driver’s license expired two years ago</h3>
-        <p>For an in-person act, the signer shows a driver’s license that expired two years ago. Does the expiration alone rule it out?</p>
-        <details className="explain">
-          <summary>Show answer and explanation</summary>
-          <p><strong>Answer:</strong> No. Montana allows a driver’s license that expired no more than three years before the act as evidence of identity. The notary still has to determine the signer’s identity and can ask for additional evidence if needed.</p>
-          <p><a href={section("0030")}>MCA § 1-5-603(12)(b)(i)(A) and (14)</a></p>
-        </details>
-      </section>
     </div>
     <p>When you pass, save the certificate for filing. The <Link href={paths.become}>Montana commission application guide</Link> covers eligibility, documents and the official filing portal.</p>
   </>;
+}
+
+function WorkedExamples() {
+  return <section className="card">
+    <h2>Common mistakes and worked examples</h2>
+    <h3>A friend delivers a signed acknowledgment</h3>
+    <p>The friend brings the document and a copy of the signer’s ID. Can you take the absent signer’s acknowledgment?</p>
+    <details className="explain">
+      <summary>Show answer and explanation</summary>
+      <p><strong>Answer:</strong> No. The signer must appear and make the acknowledgment. A friend delivering a document cannot make the acknowledgment for that signer.</p>
+      <p><a href={section("0030")}>MCA § 1-5-603(1) and (9)(a)</a></p>
+    </details>
+    <h3>A driver’s license expired two years ago</h3>
+    <p>For an in-person act, the signer shows a driver’s license that expired two years ago. Does the expiration alone rule it out?</p>
+    <details className="explain">
+      <summary>Show answer and explanation</summary>
+      <p><strong>Answer:</strong> No. Montana allows a driver’s license that expired no more than three years before the act as evidence of identity. The notary still has to determine the signer’s identity and can ask for additional evidence if needed.</p>
+      <p><a href={section("0030")}>MCA § 1-5-603(12)(b)(i)(A) and (14)</a></p>
+    </details>
+  </section>;
 }

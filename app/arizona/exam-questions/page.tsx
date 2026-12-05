@@ -44,6 +44,11 @@ export default function ExamQuestionsPage() {
       <div id="start">
         <QuestionsClient />
       </div>
+      <p className="notice" style={{ marginTop: 24 }}><MemberCopy member={<>
+        Progress is saved on this device. Create an account to keep the cloud notebook.
+      </>}>
+        Progress is saved on this device. Create a free account to keep the cloud notebook.
+      </MemberCopy></p>
       <section aria-labelledby="sample-qa" style={{ marginTop: 28 }}>
         <h2 id="sample-qa">Sample questions with answers (no account required)</h2>
         <p><MemberCopy member={<>These are live starter bank items.</>}>These are live free-bank items.</MemberCopy></p>
@@ -60,11 +65,6 @@ export default function ExamQuestionsPage() {
           );
         })}
       </section>
-      <p className="notice" style={{ marginTop: 24 }}><MemberCopy member={<>
-        Progress is saved on this device. Create an account to keep the cloud notebook.
-      </>}>
-        Progress is saved on this device. Create a free account to keep the cloud notebook.
-      </MemberCopy></p>
     </main>
   );
 }

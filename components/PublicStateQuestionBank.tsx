@@ -17,7 +17,6 @@ export function PublicStateQuestionBank({
       <h1>{code === 'NC' ? `${name} Notary Questions and Answers` : `${name} Notary Practice Questions`}</h1>
       <p>Review {publicQuestionPageTopics[code]}. These original practice questions are separate from the state’s official assessment.</p>
       {intro}
-      <PracticeAfterword readOnly samples={publicQuestionPageSamples(code)} links={[]} />
       <p className="tool-row">
         <Link className="btn btn-primary" href={`${paths.practice}?mode=quick`}>Start Free {name} Quick 10</Link>
         <Link href={paths.study}>{name} study guide</Link>
@@ -27,6 +26,7 @@ export function PublicStateQuestionBank({
         <h2 id="interactive-questions">Interactive question bank</h2>
         {children}
       </section>
+      <PracticeAfterword readOnly samples={publicQuestionPageSamples(code)} links={[]} />
     </main>
   );
 }

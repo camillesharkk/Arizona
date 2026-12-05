@@ -52,7 +52,6 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         <ul>{note.sources.map(source => <li key={source.href}><a href={source.href}>{source.label}</a></li>)}</ul>
         <p>Official sources checked <time dateTime={copyCertification ? "2026-12-03" : "2026-12-01"}>{copyCertification ? "December 3, 2026" : "December 1, 2026"}</time>.</p>
       </section>
-      <PracticeAfterword readOnly samples={publicArizonaTopicSamples(topicId)} links={[]} />
       <p className="tool-row">
         <Link className="btn btn-primary" href={`${paths.practice}?mode=quick`}>Start Free Arizona Quick 10</Link>
         <Link href={`${paths.study}#${topicId}`}>Read the study guide</Link>
@@ -62,6 +61,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         <h2 id="interactive-questions">Interactive topic practice</h2>
         <QuestionsClient topic={topicId} focusOnLoad={false} />
       </section>
+      <PracticeAfterword readOnly samples={publicArizonaTopicSamples(topicId)} links={[]} />
     </main>
   );
 }
