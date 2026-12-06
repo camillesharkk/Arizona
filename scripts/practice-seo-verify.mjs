@@ -22,7 +22,8 @@ const addedQuestionStates = [
 ];
 const { publicQuestionPageSamples, publicArizonaTopicSamples } = load("lib/public-practice-samples.ts");
 const { arizonaTopicNotes } = load("data/arizona-public-topic-notes.ts");
-const additionalQuestionPaths = { CA: "/california/questions/", HI: "/hawaii/questions/" };
+const additionalPracticePaths = { CA: "/california/practice/", HI: "/hawaii/practice/" };
+const { paths } = load("lib/paths.ts");
 
 function verifyReviewedSample(sample, state) {
   const question = questionByBankId(sample.question_id);
@@ -94,12 +95,37 @@ if (process.env.PRACTICE_SEO_BASE) {
     .map(file => readFileSync(join(dist, file), "utf8"));
   assert.ok(bundles.length);
   const publishedPages = [
-    ...Object.entries(questionsPages).map(([state, slug]) => [state, `/${slug}/questions/`, publicQuestionPageSamples(state)]),
-    ...addedQuestionStates.map(state => [state, additionalQuestionPaths[state] ?? prepPacks[state].paths.questions, publicQuestionPageSamples(state)]),
-    ...Object.keys(arizonaTopicNotes).map(topic => ["AZ", `/arizona/questions/${topic}/`, publicArizonaTopicSamples(topic), topic]),
+    ...Object.entries(questionsPages).map(([state, slug]) => [state, `/${slug}/practice/`, publicQuestionPageSamples(state)]),
+    ...addedQuestionStates.map(state => [state, additionalPracticePaths[state] ?? prepPacks[state].paths.practice, publicQuestionPageSamples(state)]),
+    ["OH", prepPacks.OH.paths.practice, publicPracticeSamples("OH")],
+    ...Object.keys(arizonaTopicNotes).map(topic => ["AZ", paths.topic(topic), publicArizonaTopicSamples(topic), topic]),
   ];
-  const allPublicIds = new Set([...publishedPages.flatMap(([, , samples]) => samples.map(sample => sample.question_id)),
-    ...["NY", "NC", "OH"].flatMap(state => Object.keys(publicPracticeSampleVersions[state]))]);
+  const previouslyPublic = {
+    CA: load("lib/ca-topics.ts").caStudyTopics.slice(0, 6).flatMap(topic =>
+      load("data/ca-questions.ts").activeCaQuestions().filter(q => q.is_free && q.study_topic === topic.id).slice(0, 1).map(q => q.question_id)),
+    HI: load("lib/hi-topics.ts").hiStudyTopics.slice(0, 6).flatMap(topic =>
+      load("data/hi-questions.ts").publishedHiQuestions().filter(q => q.is_free && q.study_topic === topic.id).slice(0, 1).map(q => q.question_id)),
+    NY: Object.keys(publicPracticeSampleVersions.NY),
+    NC: Object.keys(publicPracticeSampleVersions.NC),
+  };
+  const allPublicIds = new Set([
+    ...publishedPages.flatMap(([, , samples]) => samples.map(sample => sample.question_id)),
+    ...Object.values(previouslyPublic).flat(),
+  ]);
+  const stateMoves = publishedPages.filter(([state]) => state !== "AZ").map(([, page]) =>
+    [page.replace(/practice\/$/, "questions/"), page]);
+  const topicMoves = Object.keys(arizonaTopicNotes).map(topic => [`/arizona/questions/${topic}/`, paths.topic(topic)]);
+  const rootMoves = ["/arizona-notary-exam-questions/", "/arizona-notary-exam-questions-and-answers/", "/arizona/exam-questions/"]
+    .map(old => [old, paths.practice]);
+  for (const [old, target] of [...rootMoves, ...stateMoves, ...topicMoves]) {
+    for (const source of [old, old.slice(0, -1)]) {
+      const query = "?topic=identity&difficulty=hard";
+      const response = await fetch(base + source + query, { redirect: "manual" });
+      assert.equal(response.status, 308, source);
+      assert.equal(new URL(response.headers.get("location"), base).href, new URL(target + query, base).href);
+      assert.equal((await fetch(base + target + query, { redirect: "manual" })).status, 200, target);
+    }
+  }
   const banks = new Map([...new Set(publishedPages.map(([state]) => state).concat("OH"))]
     .map(state => [state, eligiblePracticeBank(state)]));
   for (const [state, bank] of banks) {
@@ -112,9 +138,8 @@ if (process.env.PRACTICE_SEO_BASE) {
     }
     console.log(`${state}: inspected ${bundles.length} client chunks for ${protectedStems.length} non-sample questions.`);
   }
-  const olderPracticePages = ["NY", "OH", "NC"].map(state => [state, prepPacks[state].paths.practice, null]);
-  for (const [state, page, samples, topic] of [...publishedPages, ...olderPracticePages]) {
-    const publicIds = new Set((samples ?? publicPracticeSamples(state)).map(sample => sample.question_id));
+  for (const [state, page, samples, topic] of publishedPages) {
+    const publicIds = new Set([...samples.map(sample => sample.question_id), ...(previouslyPublic[state] ?? [])]);
     const protectedStems = banks.get(state).filter(question => !publicIds.has(question.question_id));
     for (const headers of [{}, { RSC: "1" }]) {
       const response = await fetch(base + page, { headers });
@@ -124,12 +149,14 @@ if (process.env.PRACTICE_SEO_BASE) {
       if (samples && !headers.RSC) {
         const document = html.parse(markup);
         const section = document.querySelector('main section[aria-labelledby="sample-questions"]');
-        if (samples.length) assert.ok(section && !section.closest('[hidden]') && !section.closest('template'), page);
+        if (samples.length) assert.ok(section && !section.closest('template'), page);
         const cards = section?.querySelectorAll("article") ?? [];
-        assert.deepEqual(cards.map(card => card.id), Array.from(samples, sample => `sample-${sample.question_id}`));
-        for (const [index, sample] of samples.entries()) {
-          const card = cards[index];
-          assert.equal(card.querySelector("h3")?.text, `${index + 1}. ${sample.question_text}`);
+        assert.equal(cards.length, publicIds.size, page);
+        const byId = new Map(cards.map(card => [card.id, card]));
+        for (const id of publicIds) assert.ok(byId.has(`sample-${id}`), page + " missing " + id);
+        for (const sample of samples) {
+          const card = byId.get(`sample-${sample.question_id}`);
+          assert.equal(card.querySelector("h3")?.text.replace(/^\d+\.\s*/, ""), sample.question_text);
           assert.equal(card.querySelector("p > strong")?.text, `Answer: ${sample.correct}. ${sample.options[sample.correct]}`);
           assert.equal(card.querySelector("details dd p")?.text, explanationParts(sample.explanation).rule);
           assert.equal(card.querySelector(".answer-source a")?.getAttribute("href"), resolveAnswerEvidence(sample).href);

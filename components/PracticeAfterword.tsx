@@ -3,20 +3,7 @@ import Link from "next/link";
 import { AnswerExplain } from "@/components/AnswerExplain";
 import type { StateCode } from "@/lib/types";
 
-export function PracticeOverview({ children }: { children: React.ReactNode }) {
-  return <section className="card" style={{ margin: "20px 0" }}>
-    <h2>What happens during and after the test?</h2>
-    <p>{children}</p>
-  </section>;
-}
-
-export function PracticeAfterword({
-  samples,
-  links,
-  publicLanding = false,
-  readOnly = false,
-}: {
-  samples: {
+export type PracticeSample = {
     source_id: string;
     source_reference: string;
     last_verified_at: string;
@@ -31,7 +18,23 @@ export function PracticeAfterword({
     cardsHref?: string;
     guideHref?: string;
     optionFeedback?: Partial<Record<string, string>>;
-  }[];
+    readOnly?: boolean;
+};
+
+export function PracticeOverview({ children }: { children: React.ReactNode }) {
+  return <section className="card" style={{ margin: "20px 0" }}>
+    <h2>What happens during and after the test?</h2>
+    <p>{children}</p>
+  </section>;
+}
+
+export function PracticeAfterword({
+  samples,
+  links,
+  publicLanding = false,
+  readOnly = false,
+}: {
+  samples: PracticeSample[];
   links: { href: string; label: string }[];
   publicLanding?: boolean;
   readOnly?: boolean;
@@ -55,7 +58,7 @@ export function PracticeAfterword({
             <h3>{i + 1}. {q.question_text}</h3>
             <ol type="A">{Object.entries(q.options).map(([letter, text]) => <li key={letter}>{text}</li>)}</ol>
             <p><strong>Answer: {q.correct}. {q.options[q.correct]}</strong></p>
-            <AnswerExplain question={readOnly ? {
+            <AnswerExplain question={readOnly || q.readOnly ? {
               source_id: q.source_id,
               source_reference: q.source_reference,
               last_verified_at: q.last_verified_at,

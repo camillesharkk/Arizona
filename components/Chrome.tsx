@@ -49,7 +49,6 @@ function navFor(state: LiveCode | null) {
     ...paths,
     home: source.home,
     practice: source.practice,
-    questions: source.questions,
     study: source.study,
     studyCards: source.studyCards,
     mistakes: source.mistakes,
@@ -251,7 +250,6 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
           {state ? (
             <>
               <Link href={nav.practice}>Practice Test</Link>
-              <Link href={nav.questions}>Questions</Link>
               <Link href={nav.study}>Study Guide</Link>
               <Link href={nav.guidesIndex}>Exam guides</Link>
               <Link href={nav.passingScore}>Passing score</Link>

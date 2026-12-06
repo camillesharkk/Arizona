@@ -25,7 +25,7 @@ export const ctExam = {
 };
 
 export const ctPaths = {
-  home: '/connecticut/', practice: '/connecticut/practice/', questions: '/connecticut/questions/',
+  home: '/connecticut/', practice: '/connecticut/practice/', questions: '/connecticut/practice/',
   study: '/connecticut/study-guide/', studyCards: '/connecticut/study-cards/', mistakes: '/connecticut/wrong-answers/',
   daily: '/connecticut/daily-study/', resources: '/connecticut/resources/', examGuide: '/connecticut/exam-guide/',
   passingScore: '/connecticut/passing-score/', laws: '/connecticut/laws/', become: '/connecticut/become-a-notary/',

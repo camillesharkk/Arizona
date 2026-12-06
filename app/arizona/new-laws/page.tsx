@@ -24,7 +24,7 @@ export default function NewLawsPage() {
       <p>Effective-date confirmation: <a href="https://azsos.gov/business/notary">Arizona Secretary of State SB 1479 notice</a>. Signed April 9, 2026.</p>
       <p className="notice">Status as of {lawIndexAsOf}.</p>
       <div className="row">
-        <Link className="btn btn-primary" href="/arizona/questions/new-laws/">
+        <Link className="btn btn-primary" href="/arizona-notary-practice-test/topic/new-laws/">
           Practice SB 1479 Questions
         </Link>
         <Link className="btn btn-ghost" href={paths.study}>

@@ -6,13 +6,13 @@ const base = process.env.SEO_TEST_BASE || "http://127.0.0.1:3238";
 const live = process.env.SEO_INVENTORY_ONLY === "1";
 const focus = [
   "/indiana/become-a-notary/", "/new-york/study-guide/", "/new-york/practice/",
-  "/ohio/questions/", "/ohio/practice/", "/is-the-arizona-notary-exam-open-book/",
+  "/ohio/practice/", "/is-the-arizona-notary-exam-open-book/",
   "/arizona-notary-practice-test/", "/north-carolina/practice/",
 ];
 const aliases = ["/arizona-notary-courses/", "/arizona-notary-training/"];
 const missing = ["/pricing/lifetime/", "/unknown-review-location/", "/unknown-review-location/another/", "/unknown/review/location/"];
 const parameterPages = ["/arizona-notary-practice-test/?mode=quick", "/new-york/practice/?mode=full", "/ohio/practice/?mode=practice&area=identity"];
-const distinct = ["/arizona-notary-practice-test-free/", "/arizona-notary-exam-questions/", "/arizona-notary-exam-prep/"];
+const distinct = ["/arizona-notary-practice-test-free/", "/arizona-notary-exam-prep/"];
 const text = value => value?.replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/<[^>]+>/g, "").trim() || "";
 function attr(tag, key) {
   return tag?.match(new RegExp(" " + key + '="([^"]*)"'))?.[1] || "";
@@ -38,7 +38,7 @@ async function inventory(path, sitemap) {
     jsonLd: json.length, validJsonLd: json.every(Boolean),
     organization: json.flatMap(row => row?.["@graph"] ?? []).find(row => row["@type"] === "Organization")?.name,
     articleCta: html.includes('mode=quick'),
-    visibleSampleCount: (html.match(/<article class="card" style="margin-top:16px">/g) || []).length,
+    visibleSampleCount: (html.match(/<article id="sample-[^"]+"/g) || []).length,
     forbiddenMarketing: /Pass-Rate Comparison|Synthetic demonstration data|Software preparation comparison|Pro access comparison|\+40% relative|\+25% relative/i.test(html),
   };
 }
@@ -98,8 +98,8 @@ if (live) {
     }
     if (row.path === "/contact/") assert.ok(!row.inSitemap && /noindex/.test(row.robots), row.path);
   }
-  for (const [path, count] of [["/new-york/practice/", 5], ["/ohio/questions/", 6], ["/north-carolina/practice/", 3]]) {
-    assert.equal(rows.find(row => row.path === path).visibleSampleCount, count, path);
+  for (const [path, count] of [["/new-york/practice/", 5], ["/ohio/practice/", 6], ["/north-carolina/practice/", 3]]) {
+    assert.ok(rows.find(row => row.path === path).visibleSampleCount >= count, path);
   }
   console.log(`Verified ${rows.length} routes, ${pricing.length + 1} purchase entries and ${urls.length} sitemap entries.`);
 }

@@ -44,7 +44,7 @@ try {
     } });
   });
   const firstBatch = page.waitForRequest(request => request.url().endsWith('/api/practice/batch/'));
-  await page.goto(origin + '/arizona-notary-exam-questions/', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/arizona-notary-practice-test/#question-bank', { waitUntil: 'domcontentloaded' });
   assert.equal((await firstBatch).postDataJSON().offset, 180, 'Resume requests the saved page directly');
   await page.locator('.quiz-stem').filter({ hasText: 'Practice prompt 181' }).waitFor();
   assert.deepEqual(offsets, [180]);

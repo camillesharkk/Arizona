@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { PracticeAfterword, PracticeOverview } from "@/components/PracticeAfterword";
+import { PracticeOverview } from "@/components/PracticeAfterword";
+import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { prepPacks } from "@/lib/prep-pack";
 import { publicPracticeSamples } from "@/lib/public-practice-samples";
@@ -23,8 +24,7 @@ export default function Page() {
     <p>These original questions help you study for the NYS notary exam. <Link href={study}>Read the New York study guide</Link> or <a href="#sample-questions">see the free samples</a>.</p>
     <PracticeOverview>Full practice shows explanations after you submit. The state’s written exam is multiple choice and allows one hour after instructions. The <a href="https://dos.ny.gov/july-december-2026-notary-written-exam-info-and-schedule">New York Department of State bulletin</a>, updated November 24, 2026 and checked November 27, reports pass or fail and gives no question count or numeric passing score.</PracticeOverview>
     <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch stateCode="NY" /></Suspense>
-    <PracticeAfterword
-      publicLanding
+    <PracticeQuestionContent code="NY"
       samples={publicPracticeSamples("NY")}
       links={[{ href: study, label: "New York study guide" }, { href: studyCards, label: "New York study cards" }, { href: mistakes, label: "Review wrong answers" }]}
     />

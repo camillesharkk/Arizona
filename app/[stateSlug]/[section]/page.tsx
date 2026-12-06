@@ -2,14 +2,12 @@ import { MemberCopy } from "@/components/MemberCopy";
 import { PrepStudyGuide } from '@/components/PrepStudyGuide';
 import { StudyCardsClient } from '@/components/StudyCardsClient';
 import { StateCheckout } from '@/components/StateCheckout';
-import { QuestionsClient } from '@/components/QuestionsClient';
 import { prepPacks } from '@/lib/prep-pack';
 import { fullStateArticles } from '@/lib/seo-article-catalog';
 import { Suspense } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { PracticeQuestionContent } from '@/components/PracticeQuestionContent';
 import { StatePracticeLaunch } from '@/components/StatePracticeLaunch';
-import { PracticeAfterword } from '@/components/PracticeAfterword';
-import { PublicStateQuestionBank } from '@/components/PublicStateQuestionBank';
 import { PublicStudyCardExamples } from '@/components/PublicStudyCardExamples';
 import { CloudMistakes } from '@/components/CloudMistakes';
 import { DailyStudyClient } from '@/components/DailyStudyClient';
@@ -20,10 +18,9 @@ import { assessmentGuideTitle, commissionGuides, notarialDutyTopics } from '@/da
 import { freeStateCatalog, freeStateFeatures, freeStateForSlug, freeStatePaths, releasedFreeStates } from '@/lib/free-state-catalog';
 import { productionStateBlocked } from '@/lib/state-release';
 import { pageMeta } from '@/lib/seo';
-import { hasPublicQuestionPage, publicPracticeSamples } from '@/lib/public-practice-samples';
 import Link from 'next/link';
 
-const sections = ['practice', 'study-guide', 'become-a-notary', 'exam-guide', 'resources', 'laws', 'wrong-answers', 'daily-study', 'questions', 'study-cards', 'pricing', 'passing-score'];
+const sections = ['practice', 'study-guide', 'become-a-notary', 'exam-guide', 'resources', 'laws', 'wrong-answers', 'daily-study', 'study-cards', 'pricing', 'passing-score'];
 const ohioEducation = 'https://www.ohiosos.gov/notary/become-a-notary-in-ohio/education-and-testing';
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -37,22 +34,10 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   if (state[0] === 'MT' && (section === 'become-a-notary' || section === 'exam-guide')) {
     return montanaGuideMetadata(section, releasedFreeStates.includes('MT') && process.env.VERCEL_ENV !== 'preview');
   }
-  if (section === 'questions' && hasPublicQuestionPage(state[0])) return pageMeta({
-    title: `${state[1]} Notary Practice Questions | Answers & Explanations`,
-    description: `Practice ${state[1]} notary questions by topic and read free worked answers with official references.`,
-    path: `/${stateSlug}/questions/`,
-    index: releasedFreeStates.includes(state[0]) && process.env.VERCEL_ENV !== 'preview',
-  });
   if (state[0] === 'OH' && section === 'practice') return pageMeta({
-    title: 'Ohio Notary Practice Test | Free Questions & Explanations',
+    title: 'Ohio Notary Practice Test | Questions & Answers',
     description: 'Try free Ohio notary practice questions, review explanations with official sources, and prepare for your approved course and assessment.',
     path: '/ohio/practice/',
-    index: releasedFreeStates.includes('OH') && process.env.VERCEL_ENV !== 'preview',
-  });
-  if (state[0] === 'OH' && section === 'questions') return pageMeta({
-    title: 'Ohio Notary Questions & Answers | Original Examples',
-    description: 'Read original Ohio notary scenarios with answers, explanations and official Ohio Revised Code references. Review acknowledgments, jurats and prohibited acts.',
-    path: '/ohio/questions/',
     index: releasedFreeStates.includes('OH') && process.env.VERCEL_ENV !== 'preview',
   });
   const content = freeStateContent[state[0]];
@@ -63,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   const duties = dutyIds ? content.topics.filter(topic => dutyIds.includes(topic.id)).slice(0, 3) : [];
   const topics = content.topics.slice(1, 4).map(topic => topic.label.toLowerCase()).join(', ');
   const metadata: Record<string, [string, string]> = {
-    practice: [`${name} Notary Practice Test`, `Try ${name} Quick 10 and review explanations for original practice questions on ${topics}.`],
+    practice: [`${name} Notary Practice Test | Questions & Answers`, `Try ${name} Quick 10 or review questions by topic, with explanations on ${topics} and official references.`],
     'become-a-notary': [`How to Become a Notary in ${name}`, guide
       ? `Check your eligibility and follow ${name}’s first-commission filing steps. ${guide.materials.split('. ')[0].replace(/\.$/, '')}.`
       : `Follow ${name}’s first-commission application steps, from eligibility and training through filing, approval and renewal.`],
@@ -73,7 +58,6 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     resources: [`${name} Official Notary Resources`, `Find ${name} commissioning services, dated official references and study articles in one directory.`],
     'study-cards': [`${name} Notary Study Cards`, `Review ${name} rules on ${topics} with individual cards and official citations.`],
     pricing: [`${name} Notary Pro Access`, `See access options for the ${name} question bank and full practice sets.`],
-    questions: [`${name} Notary Question Bank`, `Practice original ${name} questions by topic and review the explanations as you answer.`],
     'wrong-answers': [`${name} Wrong Answers`, `Revisit missed questions from your ${name} practice sessions.`],
     'daily-study': [`${name} Daily Study`, `Review your scheduled study tasks for ${name}.`],
   };
@@ -99,7 +83,7 @@ export default async function Page({ params, searchParams }: {
   const pack = prepPacks[code];
   const counts = pack.counts();
   const full = !pack.freeLaunch;
-  if (['questions', 'study-cards', 'pricing'].includes(section) && !full) notFound();
+  if (['study-cards', 'pricing'].includes(section) && !full) notFound();
   if (section === 'pricing' && pack.purchaseEnabled === false) notFound();
   if (section === 'study-guide' && full) return <PrepStudyGuide code={code} />;
   if (section === 'laws') return <FreeStateLaws code={code} />;
@@ -118,41 +102,24 @@ export default async function Page({ params, searchParams }: {
       <PublicStudyCardExamples state={code} cards={cards} />
     </main>;
   }
-  if (section === 'questions') {
-    const query = await searchParams;
-    if (hasPublicQuestionPage(code)) return <PublicStateQuestionBank code={code} name={state[1]} paths={site}>
-      <QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} focusOnLoad={false} />
-    </PublicStateQuestionBank>;
-    if (code === 'OH') return <main className="wrap hero" data-public-practice>
-      <h1>Ohio Notary Questions and Answers</h1>
-      <p>Review original Ohio scenarios with answers, explanations and official references. Use the question bank to answer on your own, or <a href="#sample-questions">read the worked examples</a>.</p>
-      <p><Link className="btn btn-primary" href={`${site.practice}?mode=quick`}>Start Free Ohio Quick 10</Link></p>
-      <nav aria-label="Ohio question topics"><ul>{pack.topics.map(topic => <li key={topic.id}><Link href={`${site.questions}?topic=${encodeURIComponent(topic.id)}#question-bank`}>{topic.label}</Link></li>)}</ul></nav>
-      <div id="question-bank"><QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} /></div>
-      <PracticeAfterword
-        publicLanding
-        samples={publicPracticeSamples('OH')}
-        links={[{ href: site.study, label: 'Ohio study guide' }, { href: site.practice, label: 'Ohio practice' }]}
-      />
-    </main>;
-    return <main className="wrap hero"><h1>{state[1]} Practice Questions</h1><div id="question-bank"><QuestionsClient key={`${code}:${query.topic || "all"}`} stateCode={code} topic={query.topic} /></div></main>;
-  }
-  if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero">
+  if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero" data-public-practice>
     <h1>Ohio Notary Practice Test</h1>
     <p>Start with a free Quick 10, practice one topic, or choose Comprehensive Practice.</p>
     <section className="card">
       <h2>What to expect</h2>
       <p>Quick 10 and topic practice draw from {counts.free} free questions out of {counts.published} published questions and give feedback as you answer. Comprehensive Practice uses {pack.fullCount} questions, with explanations after you submit and {pack.fullMinutes ? `a ${pack.fullMinutes}-minute limit` : 'no time limit'}.</p>
       <p>Ohio’s initial non-attorney commission requires education and a test through an approved provider. For training, testing and separate renewal or remote-online requirements, see the <a href={ohioEducation}>Ohio Secretary of State’s education and testing page</a>, checked November 27, 2026.</p>
-      <p><Link href={`${site.questions}#sample-questions`}>Read Ohio sample questions and explanations</Link>{' · '}<Link href={site.become}>Ohio application steps</Link></p>
+      <p><Link href="#sample-questions">Read Ohio sample questions and explanations</Link>{' · '}<Link href={site.become}>Ohio application steps</Link></p>
     </section>
-    <Suspense fallback={<p role="status">Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
+    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
+    <PracticeQuestionContent code={code} />
   </main>;
-  if (section === 'practice') return <main className="wrap hero"><h1>{state[1]} Notary Practice</h1>
+  if (section === 'practice') return <main className="wrap hero" data-public-practice><h1>{state[1]} Notary Practice Test</h1>
     <p><MemberCopy member={<>Quick 10 gives ten original questions with explanations and official sources.</>}>Quick 10 gives ten free original questions with explanations and official sources.</MemberCopy></p>
     {full ? <><p>{counts.published} published questions · {counts.free}<MemberCopy member={<> starter · </>}> free · </MemberCopy>{counts.pro} Pro</p><p>{pack.fullDetail}</p>
       <div className="tool-row"><Link className="chip" href={site.study}>Study Guide</Link><Link className="chip" href={site.studyCards}>Study Cards</Link>{pack.purchaseEnabled !== false ? <Link className="chip" href={site.pricing}>60-Day Pro</Link> : null}</div></> : null}
-    <Suspense fallback={<p role="status">Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
+    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
+    <PracticeQuestionContent code={code} />
   </main>;
   if (section === 'wrong-answers') {
     const query = await searchParams;

@@ -18,7 +18,7 @@ export default function Page() {
       <p><a href={`${faq}#page=6`}>Secretary of State instructions for Learner Hub and testing</a></p>
     </section>
     <section className="card"><h2>Prepare for the exam</h2>
-      <p>Review identification and appearance, the differences between acknowledgments and jurats, and the rules for completing certificates. Use the <Link href={inPaths.study}>Indiana study chapters</Link> and <Link href={inPaths.questions}>worked examples</Link> to check your reasoning.</p>
+      <p>Review identification and appearance, the differences between acknowledgments and jurats, and the rules for completing certificates. Use the <Link href={inPaths.study}>Indiana study chapters</Link> and <Link href={`${inPaths.practice}#sample-questions`}>worked examples</Link> to check your reasoning.</p>
       <p><Link href={inPaths.passingScore}>See Indiana’s passing score and retake rules</Link></p>
     </section>
     <section className="card"><h2>Check the commission after the exam</h2>

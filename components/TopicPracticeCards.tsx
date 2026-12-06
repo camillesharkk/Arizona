@@ -15,15 +15,13 @@ function questions(count: number) {
   return `${count} ${count === 1 ? "question" : "questions"}`;
 }
 
-export function TopicPracticeCards({ sectionId, summary, practiceHref, questionsHref, isPro }: {
+export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro }: {
   sectionId: string;
   summary: ReturnType<typeof topicPracticeSummary>;
   practiceHref: string;
-  questionsHref: string;
   isPro: boolean;
 }) {
   if (!summary.topics.length) return null;
-  const hasBank = questionsHref !== practiceHref;
   const hardAvailable = isPro ? summary.hard.total : summary.hard.free;
   return (
     <section className={styles.section} id={sectionId} aria-labelledby={`${sectionId}-heading`}>
@@ -55,14 +53,14 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, questions
           </li>;
         })}
       </ul>
-      {hasBank && <div className={styles.bank}>
-        <Link prefetch={false} href={questionsHref} className="btn btn-ghost">
-          Full question bank · {questions(summary.total)} · {summary.free} free
-        </Link>
-        {hardAvailable > 0 && <Link prefetch={false} href={`${questionsHref}?difficulty=hard`} className="btn btn-ghost">
+      <div className={styles.bank}>
+        <a href="#question-bank" className="btn btn-ghost">
+          Browse practice questions · {questions(summary.total)} · {summary.free} free
+        </a>
+        {hardAvailable > 0 && <Link prefetch={false} href={`${practiceHref}?difficulty=hard#question-bank`} className="btn btn-ghost">
           Hard questions · {hardAvailable}{!isPro && " free"}
         </Link>}
-      </div>}
+      </div>
     </section>
   );
 }

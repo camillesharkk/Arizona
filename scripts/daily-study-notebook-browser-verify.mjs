@@ -34,7 +34,7 @@ try {
   for (const context of [desktop, mobile]) await context.route("https://**/*", route => route.abort());
   await login(desktop);
   const page = await desktop.newPage();
-  const azQuestions = `${base}/arizona-notary-exam-questions/`;
+  const azQuestions = `${base}/arizona-notary-practice-test/#question-bank`;
   await page.goto(azQuestions);
   const add = page.getByRole("button", { name: "Add to Daily Study", exact: true }).first();
   const dialog = page.getByRole("dialog", { name: "Also add to Wrong Answers?" });

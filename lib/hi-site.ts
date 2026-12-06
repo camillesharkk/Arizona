@@ -32,7 +32,7 @@ export const HI_EXAM = {
 export const hiPaths = {
   home: "/hawaii/",
   practice: "/hawaii/practice/",
-  questions: "/hawaii/questions/",
+  questions: "/hawaii/practice/",
   study: "/hawaii/study-guide/",
   studyCards: "/hawaii/study-cards/",
   mistakes: "/hawaii/wrong-answers/",

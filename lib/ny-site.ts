@@ -3,7 +3,7 @@ import { paths } from "./paths.ts";
 export const nyPaths = {
   home: "/new-york/",
   practice: "/new-york/practice/",
-  questions: "/new-york/questions/",
+  questions: "/new-york/practice/",
   study: "/new-york/study-guide/",
   studyCards: "/new-york/study-cards/",
   mistakes: "/new-york/wrong-answers/",

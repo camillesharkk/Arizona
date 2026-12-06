@@ -36,9 +36,9 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
   const freeCount = eligibleExamPool({ topic: topicId, freeOnly: true }).length;
   const allCount = eligibleExamPool({ topic: topicId }).length;
   return (
-    <main className="wrap hero public-question-page">
+    <main className="wrap hero public-question-page" data-public-practice>
       <p className="kicker">Topic Practice</p>
-      <h1>{t.label}</h1>
+      <h1>Arizona Notary Practice: {t.label}</h1>
       <p className="lede">
         <MemberCopy member={freeCount > 0
           ? `${freeCount} of ${allCount} questions in this topic are available to all learners. Explanations show as soon as you answer. The rest are Pro.`
@@ -46,22 +46,22 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
           ? `${freeCount} of ${allCount} questions in this topic are free. Explanations show as soon as you answer. The rest are Pro.`
           : `All ${allCount} questions in this topic are Pro-only. Free Quick 10 and topics that have free questions stay available.`}</MemberCopy>
       </p>
+      <p className="tool-row">
+        <Link className="btn btn-primary" href={`${paths.practice}?mode=quick`}>Start Free Arizona Quick 10</Link>
+        <Link href={`${paths.study}#${topicId}`}>Read the study guide</Link>
+        <Link href={paths.resources}>Official Arizona resources</Link>
+      </p>
       <section className="card" aria-labelledby="topic-rule">
         <h2 id="topic-rule">Arizona rule to know</h2>
         {note.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         <ul>{note.sources.map(source => <li key={source.href}><a href={source.href}>{source.label}</a></li>)}</ul>
         <p>Official sources checked <time dateTime={copyCertification ? "2026-12-03" : "2026-12-01"}>{copyCertification ? "December 3, 2026" : "December 1, 2026"}</time>.</p>
       </section>
-      <p className="tool-row">
-        <Link className="btn btn-primary" href={`${paths.practice}?mode=quick`}>Start Free Arizona Quick 10</Link>
-        <Link href={`${paths.study}#${topicId}`}>Read the study guide</Link>
-        <Link href={paths.resources}>Official Arizona resources</Link>
-      </p>
       <section id="question-bank" aria-labelledby="interactive-questions">
         <h2 id="interactive-questions">Interactive topic practice</h2>
         <QuestionsClient topic={topicId} focusOnLoad={false} />
       </section>
-      <PracticeAfterword readOnly samples={publicArizonaTopicSamples(topicId)} links={[]} />
+      <PracticeAfterword publicLanding readOnly samples={publicArizonaTopicSamples(topicId)} links={[]} />
     </main>
   );
 }

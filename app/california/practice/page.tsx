@@ -1,10 +1,11 @@
+import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PracticeAfterword, PracticeOverview } from "@/components/PracticeAfterword";
+import { PracticeOverview } from "@/components/PracticeAfterword";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { activeCaQuestions, caQuestionCounts } from "@/data/ca-questions";
-import { CA_EXAM, caPaths } from "@/lib/ca-site";
+import { CA_EXAM, areaLabel, caPaths } from "@/lib/ca-site";
 import { caStudyTopics } from "@/lib/ca-topics";
 import { canonicalUrl } from "@/lib/site";
 import Link from "next/link";
@@ -12,8 +13,8 @@ import Link from "next/link";
 const counts = caQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Practice Test" },
-  description: "Check 10 California notary questions or take a 45-question, 60-minute practice exam. Forty items are scored.",
+  title: { absolute: "California Notary Practice Test | Sample Questions & Answers" },
+  description: "Check 10 California notary questions or take a 45-question, 60-minute practice exam. Forty items are scored. Read free sample answers and official sources.",
   alternates: { canonical: canonicalUrl("/california/practice/") },
 };
 
@@ -33,11 +34,11 @@ export default function Page() {
       options: { A: q.option_a, B: q.option_b, C: q.option_c, D: q.option_d },
       correct: q.correct_option,
       explanation: q.explanation,
-      moreHref: `${caPaths.questions}?topic=${topic.id}`,
+      moreHref: `${caPaths.practice}?mode=practice&area=${encodeURIComponent(topic.id)}`,
     }];
   });
   return (
-    <main className="wrap hero">
+    <main className="wrap hero" data-public-practice>
       <p className="kicker">Practice Test</p>
       <h1><MemberCopy member={<>California Notary Practice Test — Quick 10 & Full 45</>}>California Notary Practice Test — Free Quick 10 & Full 45</MemberCopy></h1>
       <p>
@@ -48,21 +49,26 @@ export default function Page() {
       </>}>
         Quick 10 is free and shows each explanation immediately. CPS HR administers the closed-book exam.
       </MemberCopy></p>
-      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Full 45 gives you {CA_EXAM.timeLimitMinutes} minutes and hides explanations until you submit. Forty items are scored and five are unscored. Quick 10 uses {CA_EXAM.studyCutoff} of 10 to recommend the next study step.</PracticeOverview>
-      <Suspense fallback={<p className="notice">Loading exam…</p>}>
+      <PracticeOverview>Quick 10 uses {CA_EXAM.studyCutoff} of 10 to recommend the next study step. Full 45 shows explanations after you submit.</PracticeOverview>
+      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
         <StatePracticeLaunch stateCode="CA" />
       </Suspense>
       {counts.free === counts.published && <p>
         Every California question is available for free. A free account keeps wrong answers, favorites and Daily Study synced across devices. Pro adds repeat Full 45 practice after the included sitting and a higher AI Tutor allowance. <Link href={caPaths.mistakes}>Review wrong answers</Link>
       </p>}
-      <PracticeAfterword
+      <PracticeQuestionContent code="CA"
         samples={samples}
         links={[
           { href: caPaths.study, label: "Study Guide" },
-          { href: caPaths.questions, label: "Question bank" },
           { href: caPaths.pricing, label: "Pro" },
         ]}
-      />
+      >
+        <details className="card">
+          <summary>California scored questions by exam area</summary>
+          <p>CPS HR requires a scaled score of 70 on the closed-book exam.</p>
+          <ul>{CA_EXAM.quotas.map(quota => <li key={quota.area}>{areaLabel(quota.area)}: {counts.areas[quota.area]} published, {quota.count} scored on a full exam</li>)}</ul>
+        </details>
+      </PracticeQuestionContent>
     </main>
   );
 }

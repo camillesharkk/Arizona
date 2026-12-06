@@ -39,7 +39,7 @@ export const nyArticles: StateArticle[] = [
     kicker: "Appointment",
     lede: "A person who is currently a member of the New York State Bar may be appointed without the exam. So may a Unified Court System court clerk who was appointed after a civil-service promotional exam in the court-clerk series. Neither exemption removes the application fee.",
     checked: "Department of State FAQ and Executive Law §130, September 2026 License Law booklet, checked November 8, 2026.",
-    ledeCta: { href: "/new-york/questions/", label: "Review the appointment questions", placement: "lede", targetMode: "topic" },
+    ledeCta: { href: "/new-york/practice/#question-bank", label: "Review the appointment questions", placement: "lede", targetMode: "topic" },
     sections: [
       { heading: "Who does not get the exemption", body: "A lawyer admitted only in another state is not a current member of the New York bar. Keeping an office in New York does not change that. The adjoining-state rule lets a New York lawyer live next door and keep a New York law office. It does not let a New Jersey-only lawyer skip the exam." },
       { heading: "The fee that stays", body: "Executive Law §131 sets a nonrefundable $60 application fee for appointment and for reappointment. No further fee is charged to issue the commission. The $15 exam fee is a separate charge for people who sit for the exam." },
@@ -111,7 +111,7 @@ export const nyArticles: StateArticle[] = [
     kicker: "Advertising",
     lede: "Executive Law §135-b does not apply to New York attorneys. Any other notary who advertises notary services in a language other than English must post, in that language, a notice that the notary is not an attorney and may not give legal advice or accept fees for legal advice.",
     checked: "Executive Law §135-b, September 2026 booklet, checked November 8, 2026.",
-    ledeCta: { href: "/new-york/questions/", label: "See the advertising questions", placement: "lede", targetMode: "topic" },
+    ledeCta: { href: "/new-york/practice/#question-bank", label: "See the advertising questions", placement: "lede", targetMode: "topic" },
     sections: [
       { heading: "What counts as an advertisement", body: "The statute includes business cards, brochures, and notices, in print or electronic form, when they promote notary services for profit. Words in another language that mean the notary is an attorney are prohibited." },
       { heading: "What a violation can cost", body: "The civil penalty can reach $1,000. The Secretary may suspend on a second violation and remove on a third, after the notary is served with the charges and given a chance to be heard." },
@@ -147,7 +147,7 @@ export const nyArticles: StateArticle[] = [
     kicker: "Term",
     lede: "Executive Law §130 sets the appointment at four years. A New York resident who moves out of the state but keeps an office or place of business in New York does not vacate the office of notary. A resident who moves and keeps no New York office does vacate it. A nonresident who loses the New York office also vacates it.",
     checked: "Executive Law §130, September 2026 booklet, checked November 8, 2026.",
-    ledeCta: { href: "/new-york/questions/", label: "Practice the residence questions", placement: "lede", targetMode: "topic" },
+    ledeCta: { href: "/new-york/practice/#question-bank", label: "Practice the residence questions", placement: "lede", targetMode: "topic" },
     sections: [
       { heading: "Reappointment", body: "Reappointment requires another $60 application and another oath. The Department's rule provides a 90-day window after expiration to apply for reappointment if you still qualify. Executive Law §130(1) separately permits the Secretary to waive qualifying requirements when an applicant files before expiration or within six months afterward. The statute also provides a separate waiver window for certain military-service delays.", link: { href: "https://dos.ny.gov/system/files/documents/2026/09/notary-public-license-law_09.2026.pdf#page=18", label: "Department of State reappointment rule (PDF)", placement: "section", targetMode: "official" } },
       { heading: "Where the signature lives", body: "The Secretary sends the commission, the oath, and the official signature to the county clerk by the 10th day of the following month, with $20 of the application fee. The public can compare a signature at that office." },

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prepPageEnabled } from "@/lib/state-release";
 import { notFound } from "next/navigation";
-import { PracticeAfterword, PracticeOverview } from "@/components/PracticeAfterword";
-import { publicPracticeSamples } from "@/lib/public-practice-samples";
+import { PracticeOverview } from "@/components/PracticeAfterword";
+import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { prepPacks, type PrepCode } from "@/lib/prep-pack";
 import { FREE_FULL_EXAMS } from "@/lib/product";
@@ -21,9 +21,9 @@ export default async function Page({ params }: { params: Promise<{ state: string
   const pack = prepPacks[code];
   const counts = pack.counts();
   return (
-    <main className="wrap hero">
+    <main className="wrap hero" data-public-practice>
       {!pack.available ? <p className="kicker">Practice preview</p> : null}
-      <h1>{code === "NC" ? "North Carolina Notary Practice Questions" : `${pack.name} practice`}</h1>
+      <h1>{`${pack.name} Notary Practice Test`}</h1>
       <p>
         <strong>{counts.published} published questions. {counts.free}<MemberCopy member={<> are in the starter set and </>}> are free and </MemberCopy>{counts.pro} are Pro.</strong> {code === "NC" ? "Use Quick 10 before class to check the basics. After class, review the rule behind each miss and practice that topic again." : pack.fullDetail}
       </p>
@@ -38,13 +38,13 @@ export default async function Page({ params }: { params: Promise<{ state: string
           <Link href={pack.paths.resources}>Official Pennsylvania sources</Link>
         </div>
       </section>}
-      <Suspense fallback={<p className="notice">Loading exam…</p>}>
+      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
         <StatePracticeLaunch stateCode={code} />
       </Suspense>
-      {code === "NC" && <PracticeAfterword
-        samples={publicPracticeSamples("NC")}
-        links={[{ href: pack.paths.study, label: "North Carolina study guide" }, { href: pack.paths.resources, label: "Official North Carolina sources" }]}
-      />}
+      <PracticeQuestionContent code={code} links={code === "NC" ? [
+        { href: pack.paths.study, label: "North Carolina study guide" },
+        { href: pack.paths.resources, label: "Official North Carolina sources" },
+      ] : []} />
     </main>
   );
 }

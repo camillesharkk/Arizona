@@ -3,7 +3,7 @@ import { paths } from "./paths.ts";
 export const laPaths = {
   home: "/louisiana/",
   practice: "/louisiana/practice/",
-  questions: "/louisiana/questions/",
+  questions: "/louisiana/practice/",
   study: "/louisiana/study-guide/",
   studyCards: "/louisiana/study-cards/",
   mistakes: "/louisiana/wrong-answers/",

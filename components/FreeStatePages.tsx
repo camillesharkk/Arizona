@@ -45,7 +45,7 @@ export function FreeStateHome({ code }: { code: FreeStateCode }) {
       <Link className="btn btn-ghost" href={site.study}>Study Guide</Link>
       <Link className="btn btn-ghost" href={site.mistakes}>Wrong Answers</Link>
       <Link className="btn btn-ghost" href={site.resources}>Official resources</Link>
-      {!pack.freeLaunch ? <><Link className="btn btn-ghost" href={site.studyCards}>Study Cards</Link><Link className="btn btn-ghost" href={site.daily}>Daily Study</Link><Link className="btn btn-ghost" href={site.questions}>Question Bank</Link></> : null}
+      {!pack.freeLaunch ? <><Link className="btn btn-ghost" href={site.studyCards}>Study Cards</Link><Link className="btn btn-ghost" href={site.daily}>Daily Study</Link></> : null}
     </div></section>
     {notarialDutyTopics[code] ? <p><Link href={site.laws}>{content.name} rules for performing notarial acts</Link></p> : null}
     <FreeStateSources code={code} />

@@ -181,7 +181,7 @@ const existingGuides: SeoGuide[] = [
     related: [
       { href: paths.mistakesGuide, label: "Mistakes to avoid" },
       { href: paths.laws, label: "Law updates" },
-      { href: paths.questions, label: "Exam questions" },
+      { href: `${paths.practice}#sample-questions`, label: "Exam questions" },
       { href: paths.practice, label: "Practice test" },
     ],
   },
@@ -252,7 +252,7 @@ const existingGuides: SeoGuide[] = [
     related: [
       { href: paths.study, label: "Full Study Guide" },
       { href: paths.examPrep, label: "7-step plan" },
-      { href: paths.questions, label: "Question bank" },
+      { href: `${paths.practice}#sample-questions`, label: "Practice questions and explanations" },
       { href: paths.flashcards, label: "Flashcards" },
     ],
   },
@@ -322,7 +322,7 @@ const existingGuides: SeoGuide[] = [
     ctas: [{ href: `${paths.practice}?mode=full`, label: "Take a full 45-question practice exam" }],
     related: [
       { href: paths.cram, label: "Cram sheet" },
-      { href: paths.questions, label: "Practice questions" },
+      { href: `${paths.practice}#sample-questions`, label: "Practice questions" },
       { href: paths.examPrep, label: "Seven-day study plan" },
       { href: paths.pricing, label: "Pro question bank" },
     ],
@@ -336,7 +336,7 @@ export const seoGuides: SeoGuide[] = [
 
 export const searchMatrix: { title: string; href: string; blurb: string }[] = [
   { title: "Arizona Notary Exam Practice Test", href: paths.practice, blurb: "Start Quick 10 or a timed Full 45." },
-  { title: "Arizona Notary Exam Questions and Answers", href: paths.questions, blurb: "Learn from topic questions, explanations and sources." },
+  { title: "Arizona Notary Exam Questions and Answers", href: `${paths.practice}#sample-questions`, blurb: "Learn from topic questions, explanations and sources." },
   { title: "Arizona Notary Exam Study Guide", href: paths.study, blurb: "Review rules and worked examples." },
   { title: "How to Become a Notary in Arizona", href: paths.become, blurb: "Follow the application and commission checklist." },
   ...seoGuides.filter((guide) => guide.index !== false).map((guide) => ({ title: guide.h1, href: guide.path, blurb: guide.description })),

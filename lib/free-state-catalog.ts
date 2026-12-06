@@ -36,7 +36,7 @@ export function freeStatePaths(slug: string): PrepPaths {
     home, practice: `${home}practice/`, mistakes: `${home}wrong-answers/`,
     study, become: `${home}become-a-notary/`, resources: `${home}resources/`,
     examGuide: `${home}exam-guide/`, laws: `${home}laws/`,
-    questions: ready ? `${home}questions/` : `${home}practice/`, studyCards: ready ? `${home}study-cards/` : study, daily: `${home}daily-study/`,
+    questions: `${home}practice/`, studyCards: ready ? `${home}study-cards/` : study, daily: `${home}daily-study/`,
     passingScore: `${home}exam-guide/`, pricing: ready && (!code || freeStateFeatures[code]?.purchase !== false) ? `${home}pricing/` : home, login: '/login/',
   };
 }

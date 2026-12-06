@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: { globalNotFound: true },
   trailingSlash: true,
+  // Apply the question redirects before the general slash normalization.
+  skipTrailingSlashRedirect: true,
   // Keep metadata in the managed head across client-side state navigation.
   htmlLimitedBots: /.*/,
   serverExternalPackages: ["postgres", "posthog-node"],
@@ -45,7 +47,29 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    const stateSlugs = [
+      "arkansas", "california", "colorado", "connecticut", "hawaii", "illinois", "indiana", "louisiana", "maine",
+      "maryland", "missouri", "montana", "nebraska", "nevada", "new-jersey", "new-mexico", "new-york", "north-carolina",
+      "ohio", "oregon", "pennsylvania", "rhode-island", "texas", "utah", "vermont", "wisconsin", "wyoming",
+    ].join("|");
+    const arizonaTopics = [
+      "commission", "identification", "acknowledgments", "jurats", "journals",
+      "seals-fees", "prohibited-acts", "new-laws", "copy-certification", "electronic-ron",
+    ].join("|");
+    // Slashless sources also match a final slash. Keep them ahead of host and slash redirects.
+    const questionMoves = [
+      { source: "/arizona-notary-exam-questions", destination: "/arizona-notary-practice-test/" },
+      { source: "/arizona-notary-exam-questions-and-answers", destination: "/arizona-notary-practice-test/" },
+      { source: "/arizona/exam-questions", destination: "/arizona-notary-practice-test/" },
+      { source: `/:state(${stateSlugs})/questions`, destination: "/:state/practice/" },
+      { source: `/arizona/questions/:topic(${arizonaTopics})`, destination: "/arizona-notary-practice-test/topic/:topic/" },
+      { source: "/preview/:state(new-york|pennsylvania|louisiana|indiana|connecticut|north-carolina)/questions", destination: "/:state/practice/" },
+    ];
     return [
+      ...questionMoves.flatMap(move => [
+        { ...move, has: [{ type: "host" as const, value: "www.arizonanotaryprep.com" }], destination: `https://arizonanotaryprep.com${move.destination}`, permanent: true },
+        { ...move, permanent: true },
+      ]),
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.arizonanotaryprep.com" }],
@@ -57,12 +81,8 @@ const nextConfig: NextConfig = {
       { source: "/arizona-notary-training/", destination: "/courses/", permanent: true },
       { source: "/arizona-notary-exam-practice-test", destination: "/arizona-notary-practice-test/", permanent: true },
       { source: "/arizona-notary-exam-practice-test/", destination: "/arizona-notary-practice-test/", permanent: true },
-      { source: "/arizona-notary-exam-questions-and-answers", destination: "/arizona-notary-exam-questions/", permanent: true },
-      { source: "/arizona-notary-exam-questions-and-answers/", destination: "/arizona-notary-exam-questions/", permanent: true },
       { source: "/arizona/practice-test", destination: "/arizona-notary-practice-test/", permanent: true },
       { source: "/arizona/practice-test/", destination: "/arizona-notary-practice-test/", permanent: true },
-      { source: "/arizona/exam-questions", destination: "/arizona-notary-exam-questions/", permanent: true },
-      { source: "/arizona/exam-questions/", destination: "/arizona-notary-exam-questions/", permanent: true },
       { source: "/arizona/study-guide", destination: "/arizona-notary-study-guide/", permanent: true },
       { source: "/arizona/study-guide/", destination: "/arizona-notary-study-guide/", permanent: true },
       { source: "/arizona/exam-guide", destination: "/arizona-notary-exam-prep/", permanent: true },
@@ -73,6 +93,8 @@ const nextConfig: NextConfig = {
       { source: "/arizona/account/", destination: "/account/", permanent: true },
       { source: "/legal/contact", destination: "/contact/", permanent: true },
       { source: "/legal/contact/", destination: "/contact/", permanent: true },
+      { source: "/:file((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+\\.\\w+)/", destination: "/:file", permanent: true, missing: [{ type: "header", key: "x-nextjs-data" }] },
+      { source: "/:notfile((?!.*[/]$)(?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/\\.]+)", destination: "/:notfile/", permanent: true },
     ];
   },
 };

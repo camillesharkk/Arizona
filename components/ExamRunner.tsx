@@ -636,10 +636,10 @@ export function ExamRunner({
             </p>
           </>
         ) : (
-          <p>Not enough questions in this set. Open Exam Questions.</p>
+          <p>Not enough questions in this set. Try a different practice set.</p>
         )}
-        <Link className="btn btn-primary" href={site.questions}>
-          Start Questions
+        <Link className="btn btn-primary" href={site.practice}>
+          Choose practice
         </Link>
       </div>
     );

@@ -1,7 +1,7 @@
 export const inPaths = {
   home: "/indiana/",
   practice: "/indiana/practice/",
-  questions: "/indiana/questions/",
+  questions: "/indiana/practice/",
   study: "/indiana/study-guide/",
   studyCards: "/indiana/study-cards/",
   mistakes: "/indiana/wrong-answers/",

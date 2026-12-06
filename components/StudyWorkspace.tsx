@@ -58,7 +58,6 @@ export function usesStudyWorkspace(path: string) {
 function matches(path: string, href: string) {
   const clean = href.split("?")[0].replace(/\/$/, "");
   if (href === paths.practice && ["/arizona/practice-test", paths.practiceFree.slice(0, -1)].includes(path.replace(/\/$/, ""))) return true;
-  if (href === paths.questions && /^\/arizona\/(?:questions\/|exam-questions\/?$)/.test(path)) return true;
   if (href === paths.study && path.replace(/\/$/, "") === "/arizona/study-guide") return true;
   if (href === paths.mistakes && path.replace(/\/$/, "") === "/arizona/wrong-answers") return true;
   if (href === paths.pricing && path.startsWith("/lifetime/")) return true;
@@ -94,7 +93,6 @@ export function StudyWorkspace(props: Props) {
   const learning: Item[] = state ? [
     { href: nav.practice, label: "Practice", icon: "practice" },
     { href: nav.study, label: "Study Guide", icon: "guide" },
-    ...(nav.questions !== nav.practice ? [{ href: nav.questions, label: "Question Bank", icon: "questions" as const }] : []),
     ...(nav.studyCards !== nav.study ? [{ href: nav.studyCards, label: "Study Cards", icon: "cards" as const }] : []),
     { href: nav.daily, label: "Daily Study", icon: "daily" },
   ] : [{ href: "/#state-selection", label: "Choose a state to practice", icon: "practice" }];

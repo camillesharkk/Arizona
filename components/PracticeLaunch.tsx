@@ -276,7 +276,6 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
         sectionId={topicSectionId}
         summary={topicSummary}
         practiceHref={site.practice}
-        questionsHref={site.questions}
         isPro={isPro}
       />
       {restartMode && (

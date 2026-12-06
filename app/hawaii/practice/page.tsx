@@ -1,18 +1,19 @@
+import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PracticeAfterword, PracticeOverview } from "@/components/PracticeAfterword";
+import { PracticeOverview } from "@/components/PracticeAfterword";
 import { StatePracticeLaunch } from "@/components/StatePracticeLaunch";
 import { publishedHiQuestions, hiQuestionCounts } from "@/data/hi-questions";
 import { HI_EXAM, hiPaths } from "@/lib/hi-site";
-import { hiStudyTopics } from "@/lib/hi-topics";
+import { hiStudyLabel, hiStudyTopics } from "@/lib/hi-topics";
 import { canonicalUrl } from "@/lib/site";
 
 const counts = hiQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Practice Test" },
-  description: `Free Hawaii notary Quick 10, plus a ${HI_EXAM.practiceQuestionCount}-question Comprehensive Practice with no time limit.`,
+  title: { absolute: "Hawaii Notary Practice Test | Sample Questions & Answers" },
+  description: `Free Hawaii notary Quick 10, plus a ${HI_EXAM.practiceQuestionCount}-question Comprehensive Practice with no time limit. Read free worked answers and official sources.`,
   alternates: { canonical: canonicalUrl("/hawaii/practice/") },
 };
 
@@ -32,11 +33,11 @@ export default function Page() {
       options: { A: q.option_a, B: q.option_b, C: q.option_c, D: q.option_d },
       correct: q.correct_option,
       explanation: q.explanation,
-      moreHref: `${hiPaths.questions}?topic=${topic.id}`,
+      moreHref: `${hiPaths.practice}?mode=practice&area=${encodeURIComponent(topic.id)}`,
     }];
   });
   return (
-    <main className="wrap hero">
+    <main className="wrap hero" data-public-practice>
       <p className="kicker">Practice Test</p>
       <h1><MemberCopy member={<>Hawaii Notary Practice Test — Quick 10 & Comprehensive Practice</>}>Hawaii Notary Practice Test — Free Quick 10 & Comprehensive Practice</MemberCopy></h1>
       <p>
@@ -47,18 +48,23 @@ export default function Page() {
       </>}>
         Quick 10 is free and shows each explanation immediately. The official exam is closed book, and Hawaii has not published its question count.
       </MemberCopy></p>
-      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Comprehensive Practice has no time limit and hides explanations until you submit. The site practice target is 80%. Hawaii has not published an official question count or time limit.</PracticeOverview>
-      <Suspense fallback={<p className="notice">Loading exam…</p>}>
+      <PracticeOverview>Comprehensive Practice uses an 80% review target and shows explanations after you submit. Hawaii has not published its official exam time limit.</PracticeOverview>
+      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
         <StatePracticeLaunch stateCode="HI" />
       </Suspense>
-      <PracticeAfterword
+      <PracticeQuestionContent code="HI"
         samples={samples}
         links={[
           { href: hiPaths.study, label: "Study Guide" },
-          { href: hiPaths.questions, label: "Question bank" },
           { href: hiPaths.pricing, label: "Pro" },
         ]}
-      />
+      >
+        <details className="card">
+          <summary>Hawaii published questions by topic</summary>
+          <p>The closed-book state exam requires 80%.</p>
+          <ul>{Object.entries(counts.topics).map(([id, count]) => <li key={id}>{hiStudyLabel(id)}: {count} published</li>)}</ul>
+        </details>
+      </PracticeQuestionContent>
     </main>
   );
 }

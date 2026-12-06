@@ -112,7 +112,7 @@ export function FlashcardsClient({ cards, totalCount }: { cards: Flashcard[]; to
           <Link className="btn btn-primary" href={paths.study}>
             Review the study guide
           </Link>
-          <Link className="btn btn-ghost" href={paths.questions}>
+          <Link className="btn btn-ghost" href={`${paths.practice}#question-bank`}>
             Practice questions
           </Link>
           <button

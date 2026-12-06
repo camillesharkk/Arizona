@@ -14,7 +14,7 @@ const options = { timeout: 30000 };
 try {
   for (const state of bankStates) {
     const page = await browser.newPage();
-    const bank = page.locator(state === 'AZ' ? '#start' : '#question-bank');
+    const bank = page.locator('#question-bank');
     const batch = '**/api/practice/batch/';
     let release;
     const hold = new Promise(resolve => { release = resolve; });
@@ -23,7 +23,7 @@ try {
       await hold;
       await route.continue();
     }, { times: 1 });
-    const bankPath = state === 'AZ' ? '/arizona-notary-exam-questions/' : packFor(state).paths.questions;
+    const bankPath = (state === 'AZ' ? '/arizona-notary-practice-test/' : packFor(state).paths.practice) + '#question-bank';
     await page.goto(origin + bankPath, { waitUntil: 'domcontentloaded' });
     await batchRequested;
     try {
@@ -110,18 +110,18 @@ try {
     assert.equal(await page.locator('.quiz-stem').first().innerText(), stem);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     assert.notEqual(await page.locator('.quiz-stem').first().innerText(), stem);
-    assert.equal(await page.locator('.answer-result').count(), 0, 'Next unanswered question stays unrevealed');
+    assert.equal(await page.locator('.card:has(> .quiz-stem) .answer-result').count(), 0, 'Next unanswered question stays unrevealed');
     const secondStem = await page.locator('.quiz-stem').first().innerText();
     const secondOption = page.locator('.q-option').first();
     const secondChoice = await secondOption.innerText();
     await secondOption.click();
     await page.locator('.q-option.correct').first().waitFor(options);
-    await page.locator('.answer-result').first().waitFor(options);
+    await page.locator('.card:has(> .quiz-stem) .answer-result').first().waitFor(options);
     const secondBatch = getBatch();
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.deepEqual((await (await secondBatch).json()).questionIds, first.questionIds);
     await page.locator('.q-option.correct').first().waitFor(options);
-    await page.locator('.answer-result').first().waitFor(options);
+    await page.locator('.card:has(> .quiz-stem) .answer-result').first().waitFor(options);
     assert.equal(await page.locator('.quiz-stem').first().innerText(), secondStem);
     assert.ok((await page.locator('.q-option[aria-pressed=true]').first().innerText()).startsWith(secondChoice));
     await page.getByRole('button', { name: 'Previous answer', exact: true }).click();

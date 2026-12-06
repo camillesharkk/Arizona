@@ -41,13 +41,13 @@ try {
   const { switchStateHref } = load("lib/ca-site.ts");
   assert.equal(switchStateHref("/california/practice/", "NY"), "/new-york/practice/");
   assert.equal(switchStateHref("/new-york/study-cards/", "HI"), "/hawaii/study-cards/");
-  assert.equal(switchStateHref("/new-york/questions/", "AZ"), "/arizona-notary-exam-questions/");
+  assert.equal(switchStateHref("/new-york/practice/", "AZ"), "/arizona-notary-practice-test/");
   const { pathState } = load("lib/site-state.ts");
   assert.equal(pathState("/new-york/"), "NY");
   const { nyArticles } = load("data/ny-articles.ts");
   const guides = load("data/ny-guides.ts");
   assert.doesNotMatch(JSON.stringify([nyArticles, guides]), /\/preview\/new-york/);
-  const pages = ["", "practice", "questions", "study-guide", "study-cards", "resources", "exam-guide", "passing-score", "laws", "become-a-notary", "pricing", "daily-study", "wrong-answers"];
+  const pages = ["", "practice", "study-guide", "study-cards", "resources", "exam-guide", "passing-score", "laws", "become-a-notary", "pricing", "daily-study", "wrong-answers"];
   for (const feature of pages) {
     const file = `app/new-york/${feature ? feature + "/" : ""}page.tsx`;
     assert.ok(fs.existsSync(file), file);

@@ -17,7 +17,7 @@ const cases = [
   ['state-home', '/new-jersey/'],
   ['study-cards', '/new-jersey/study-cards/', '.study-face'],
   ['practice', '/new-jersey/practice/'],
-  ['question-bank', '/new-york/questions/'],
+  ['practice-questions', '/new-york/practice/#question-bank'],
   ['study-guide', '/new-jersey/study-guide/'],
   ['article', '/utah/guides/test-background-bond-oath-checklist/'],
   ['wrong-answers', '/new-jersey/wrong-answers/'],

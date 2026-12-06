@@ -26,17 +26,16 @@ function verifyMetadata(html, path, title, robots = "index, follow") {
 const paths = {
   az: "/arizona-notary-practice-test/",
   in: "/indiana/become-a-notary/",
-  ohQuestions: "/ohio/questions/",
   ohPractice: "/ohio/practice/",
   nyPractice: "/new-york/practice/",
   nyPreview: "/preview/new-york/practice/",
   nyStudy: "/new-york/study-guide/",
 };
-const [az, indiana, ohioQuestions, ohioPractice, nyPractice, nyPreview, nyStudy, sitemap] = await Promise.all(
+const [az, indiana, ohioPractice, nyPractice, nyPreview, nyStudy, sitemap] = await Promise.all(
   [...Object.values(paths), "/sitemap.xml"].map(read)
 );
 
-verifyMetadata(az, paths.az, "Arizona Notary Practice Test | Free Quick 10 &amp; Full 45");
+verifyMetadata(az, paths.az, "Arizona Notary Practice Test | Exam Questions &amp; Answers");
 assert.match(az, /<h1>Arizona Notary Practice Test<\/h1>/);
 assert.match(az, /Arizona Secretary of State exam notice/);
 const legacy = await fetch(new URL("/arizona/practice-test/?mode=quick", base), { redirect: "manual" });
@@ -49,16 +48,15 @@ const examStep = indiana.match(/id="course-exam">[\s\S]+?<\/section>/)?.[0];
 assert.match(examStep, /href="\/indiana\/practice\/\?mode=quick"/);
 assert.match(indiana, /id="apply">[\s\S]+?href="https:\/\/apphub\.notary\.sos\.in\.gov\/"[\s\S]+?id="course-exam"[\s\S]+?id="appointment"/);
 
-verifyMetadata(ohioQuestions, paths.ohQuestions, "Ohio Notary Questions &amp; Answers | Original Examples", ohioRobots);
-assert.match(ohioQuestions, /<h1>Ohio Notary Questions and Answers<\/h1>/);
-assert.equal((ohioQuestions.match(/<strong>Answer:/g) || []).length, 6, "Ohio questions SSR samples");
-assert.match(ohioQuestions, /href="\/ohio\/practice\//);
-assert.match(ohioQuestions, /https:\/\/codes\.ohio\.gov\/ohio-revised-code\/section-147\.141/);
-
-verifyMetadata(ohioPractice, paths.ohPractice, "Ohio Notary Practice Test | Free Questions &amp; Explanations", ohioRobots);
+verifyMetadata(ohioPractice, paths.ohPractice, "Ohio Notary Practice Test | Questions &amp; Answers", ohioRobots);
 assert.match(ohioPractice, /<h1>Ohio Notary Practice Test<\/h1>/);
-assert.doesNotMatch(ohioPractice, /<strong>Answer:/);
-assert.match(ohioPractice, /href="\/ohio\/questions\/#sample-questions"/);
+assert.equal((ohioPractice.match(/<strong>Answer:/g) || []).length, 6, "Ohio practice SSR samples");
+assert.match(ohioPractice, /href="#sample-questions"/);
+assert.match(ohioPractice, /https:\/\/codes\.ohio\.gov\/ohio-revised-code\/section-147\.141/);
+const ohioOld = await fetch(new URL("/ohio/questions?utm_source=legacy", base), { redirect: "manual" });
+assert.equal(ohioOld.status, 308);
+assert.equal(new URL(ohioOld.headers.get("location"), base).pathname, paths.ohPractice);
+assert.equal(new URL(ohioOld.headers.get("location"), base).searchParams.get("utm_source"), "legacy");
 
 verifyMetadata(nyPractice, paths.nyPractice, "Free New York Notary Practice Test | Questions &amp; Explanations");
 assert.match(nyPractice, /<h1>New York Notary Practice Test<\/h1>/);
@@ -69,11 +67,12 @@ for (const id of ["exam-day", "appointment", "fees", "journal", "electronic"]) {
   assert.ok(nyStudy.includes(`id="${id}"`), id);
 }
 if (nyPreview) assert.deepEqual(Array.from(nyPreview.matchAll(/<meta name="robots" content="([^"]+)"/g), match => match[1]), ["noindex, nofollow"]);
-assert.doesNotMatch(nyPreview, /<strong>Answer:/);
+if (nyPreview) assert.match(nyPreview, /<strong>Answer:/);
 
-for (const path of [paths.az, paths.in, paths.ohQuestions, paths.ohPractice, paths.nyPractice]) {
+for (const path of [paths.az, paths.in, paths.ohPractice, paths.nyPractice]) {
   assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`), path);
 }
 assert.ok(!sitemap.includes(paths.nyPreview));
+assert.ok(!sitemap.includes("/ohio/questions/"));
 
-console.log("AZ, IN, Ohio Questions, Ohio Practice and NY public SSR, metadata, preview robots and sitemap passed.");
+console.log("AZ, IN, Ohio Practice and legacy redirect and NY public SSR, metadata, preview robots and sitemap passed.");

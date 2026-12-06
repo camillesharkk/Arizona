@@ -14,7 +14,7 @@ export type LiveState = (typeof LIVE_STATES)[number];
 export const caPaths = {
   home: "/california/",
   practice: "/california/practice/",
-  questions: "/california/questions/",
+  questions: "/california/practice/",
   study: "/california/study-guide/",
   studyCards: "/california/study-cards/",
   mistakes: "/california/wrong-answers/",
@@ -104,6 +104,7 @@ export function switchStateHref(pathname: string, target: LiveState) {
   if (current === target) return path.endsWith("/") ? path : `${path}/`;
   const here = switchBundle(current);
   const there = switchBundle(target);
+  if (current === "AZ" && path.startsWith(`${paths.practice}topic/`)) return there.practice;
   for (const feature of SWITCH_FEATURES) {
     const value = here[feature];
     if (path === value || path === value.slice(0, -1)) return there[feature];

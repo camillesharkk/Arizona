@@ -24,11 +24,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     ...freeStateCatalog.filter(([code]) => releasedFreeStates.includes(code)).flatMap(([code, , slug]) => {
       const site = freeStatePaths(slug);
-      return [site.home, site.practice, site.study, site.become, site.resources, site.examGuide, site.laws, ...(fullStateSummary[code]?.ready ? [site.questions, site.studyCards, ...(freeStateFeatures[code]?.purchase !== false ? [site.pricing] : [])] : [])];
+      return [site.home, site.practice, site.study, site.become, site.resources, site.examGuide, site.laws, ...(fullStateSummary[code]?.ready ? [site.studyCards, ...(freeStateFeatures[code]?.purchase !== false ? [site.pricing] : [])] : [])];
     }),
     paths.home,
     paths.practice,
-    paths.questions,
     ...arizonaTopics.map(topic => paths.topic(topic.id)),
     paths.study,
     paths.studyCards,
@@ -55,7 +54,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/reviews/",
     caPaths.home,
     caPaths.practice,
-    caPaths.questions,
     caPaths.study,
     caPaths.studyCards,
     caPaths.resources,
@@ -66,7 +64,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     caPaths.pricing,
     hiPaths.home,
     hiPaths.practice,
-    hiPaths.questions,
     hiPaths.study,
     hiPaths.studyCards,
     hiPaths.resources,
@@ -77,7 +74,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     hiPaths.pricing,
     nyPaths.home,
     nyPaths.practice,
-    nyPaths.questions,
     nyPaths.study,
     nyPaths.studyCards,
     nyPaths.resources,
@@ -88,7 +84,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     nyPaths.pricing,
     paPaths.home,
     paPaths.practice,
-    paPaths.questions,
     paPaths.study,
     paPaths.studyCards,
     paPaths.resources,
@@ -99,7 +94,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paPaths.pricing,
     laPaths.home,
     laPaths.practice,
-    laPaths.questions,
     laPaths.study,
     laPaths.studyCards,
     laPaths.resources,
@@ -108,7 +102,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     laPaths.laws,
     laPaths.become,
     laPaths.pricing,
-    ...[ctPaths, inPaths, ncPaths].flatMap(paths => [paths.home, paths.practice, paths.questions, paths.study, paths.studyCards, paths.resources, paths.examGuide, paths.passingScore, paths.laws, paths.become, paths.pricing]),
+    ...[ctPaths, inPaths, ncPaths].flatMap(paths => [paths.home, paths.practice, paths.study, paths.studyCards, paths.resources, paths.examGuide, paths.passingScore, paths.laws, paths.become, paths.pricing]),
   ];
   const articles = Object.entries(stateSeoArticles)
     .filter(([code]) => stateByCode(code)?.status === 'available')

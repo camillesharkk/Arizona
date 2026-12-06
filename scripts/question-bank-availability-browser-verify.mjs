@@ -9,7 +9,7 @@ const { chromium } = await import(pathToFileURL(resolve(modulePath)));
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
   const page = await browser.newPage();
-  const path = base + "/colorado/questions/";
+  const path = base + "/colorado/practice/#question-bank";
   const samples = page.locator("main #sample-questions");
   const endpoint = "**/api/practice/batch/";
   const retry = page.getByRole("button", { name: "Retry", exact: true });

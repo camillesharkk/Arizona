@@ -32,7 +32,7 @@ export default function ResourcesPage() {
       <ul className="home-links">
         <li><Link href={paths.study}>Study guide</Link></li>
         <li><Link href={paths.examPrep}>Exam format and registration</Link></li>
-        <li><Link href={paths.questions}>Questions and explanations</Link></li>
+        <li><Link href={`${paths.practice}#sample-questions`}>Questions and explanations</Link></li>
         <li><Link href={paths.become}>How to become a notary</Link></li>
         <li><Link href={paths.laws}>2026 law updates</Link></li>
         <li><Link href={paths.pricing}><MemberCopy member={<>Membership access</>}>Free and Pro access</MemberCopy></Link></li>

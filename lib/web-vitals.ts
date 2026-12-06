@@ -9,7 +9,6 @@ export function performancePageType(pathname: string) {
   if (path === "/" || path === paths.home) return "home";
   if (path === "/reviews/") return "reviews";
   if (path === paths.community) return "community";
-  if (path === paths.questions) return "questions";
   if (path === paths.practice || path === paths.practiceFree) return "practice";
   if (path === paths.study) return "study_guide";
   const [, slug, section, extra] = path.split("/");
