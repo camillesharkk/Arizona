@@ -9,7 +9,7 @@ const { chromium } = await import(pathToFileURL(resolve(playwright)).href);
 const output = process.env.THEME_OUTPUT;
 if (output) await mkdir(output, { recursive: true });
 
-const canvas = 'rgb(255, 255, 255)';
+const canvas = 'rgb(246, 245, 238)';
 const ivory = 'rgb(255, 254, 250)';
 const sage = 'rgb(232, 237, 225)';
 const cases = [
@@ -17,7 +17,8 @@ const cases = [
   ['state-home', '/new-jersey/'],
   ['study-cards', '/new-jersey/study-cards/', '.study-face'],
   ['practice', '/new-jersey/practice/'],
-  ['practice-questions', '/new-york/practice/#question-bank'],
+  ['practice-questions', '/new-york/practice/#question-bank', 'section[aria-labelledby="sample-questions"] > article.card'],
+  ['practice-question', '/new-jersey/practice/?mode=quick&start=1', '.card:has(> .quiz-stem)'],
   ['study-guide', '/new-jersey/study-guide/'],
   ['article', '/utah/guides/test-background-bond-oath-checklist/'],
   ['wrong-answers', '/new-jersey/wrong-answers/'],
@@ -40,7 +41,9 @@ try {
       const response = await page.goto(base + route, { waitUntil: 'load' });
       const expectedStatus = name === 'not-found' ? 404 : 200;
       assert.equal(response.status(), expectedStatus, route);
-      assert.equal(new URL(page.url()).pathname, route);
+      const actual = new URL(page.url());
+      const expected = new URL(route, base);
+      assert.equal(actual.pathname + actual.hash, expected.pathname + expected.hash);
       assert.equal(await page.locator('main h1').count(), 1, route);
       if (cardSelector) await page.locator(cardSelector).first().waitFor();
       const row = await page.evaluate(selector => {
@@ -60,7 +63,7 @@ try {
         };
       }, cardSelector);
       rows.push({ name, route, width, ...row });
-      if (output && ['home', 'study-cards', 'wrong-answers', 'community'].includes(name)) {
+      if (output && ['home', 'study-cards', 'practice-question', 'wrong-answers', 'community'].includes(name)) {
         await page.screenshot({ path: resolve(output, name + '-' + width + '.png'), animations: 'disabled' });
       }
       assert.equal(row.canvas, canvas, route + ' page canvas');
