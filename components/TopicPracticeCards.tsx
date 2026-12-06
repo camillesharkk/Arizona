@@ -2,12 +2,18 @@ import Link from "next/link";
 import type { topicPracticeSummary } from "@/lib/practice-draw";
 import styles from "./TopicPracticeCards.module.css";
 
-function illustrationFor(id: string) {
+function iconForTopic(id: string) {
+  if (/remote|electronic|(^|-)ron($|-)/.test(id)) return "remote";
+  if (/relative|conflict|impartial|disqualif/.test(id)) return "relatives";
   if (/ident|witness|appearance/.test(id)) return "identity";
   if (/journal|record|retention/.test(id)) return "journal";
-  if (/seal|stamp|fee/.test(id)) return "seal";
-  if (/remote|electronic|(^|-)ron($|-)/.test(id)) return "remote";
-  if (/commission|application|qualif|training|exam|term|renewal/.test(id)) return "commission";
+  if (/seal|stamp/.test(id)) return "seal";
+  if (/fee/.test(id)) return "fees";
+  if (/venue|jurisdiction|location/.test(id)) return "venue";
+  if (/renew|expir/.test(id)) return "renewal";
+  if (/exam|assessment|test|course|education|training/.test(id)) return "exam";
+  if (/eligib|qualif/.test(id)) return "eligibility";
+  if (/certificat|acknowledg|jurat|oath|affirmation|commission/.test(id)) return "certificate";
   return "document";
 }
 
@@ -32,11 +38,12 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro }: 
       <ul className={styles.grid} role="list">
         {summary.topics.map(topic => {
           const available = isPro ? topic.total : topic.free;
+          const icon = `/images/topic-practice/icons/${iconForTopic(topic.id)}`;
           const content = (
             <>
               <span className={styles.art} aria-hidden="true">
-                <img src={`/images/topic-practice/${illustrationFor(topic.id)}.webp`}
-                  alt="" width={60} height={60} loading="lazy" decoding="async"
+                <img src={`${icon}.webp`} srcSet={`${icon}@2x.webp 2x`}
+                  alt="" width={40} height={40} loading="lazy" decoding="async"
                   ref={image => {
                     if (image?.complete && !image.naturalWidth) image.hidden = true;
                   }}

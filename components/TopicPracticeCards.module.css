@@ -104,10 +104,9 @@ a.card:hover .action {
 
 .art img {
   position: relative;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  object-fit: contain;
 }
 
 @media (width < 38rem) {
