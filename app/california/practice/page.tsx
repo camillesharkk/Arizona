@@ -54,7 +54,7 @@ export default function Page() {
         <StatePracticeLaunch stateCode="CA" />
       </Suspense>
       {counts.free === counts.published && <p>
-        Every California question is available for free. A free account keeps wrong answers, favorites and Daily Study synced across devices. Pro adds repeat Full 45 practice after the included sitting and a higher AI Tutor allowance. <Link href={caPaths.mistakes}>Review wrong answers</Link>
+        Every California question is available for free. A free account keeps wrong answers and favorites synced across devices. Try a Daily Study sample or unlock a personalized plan with Pro. Pro adds repeat Full 45 practice after the included sitting and a higher AI Tutor allowance. <Link href={caPaths.mistakes}>Review wrong answers</Link>
       </p>}
       <PracticeQuestionContent code="CA"
         samples={samples}

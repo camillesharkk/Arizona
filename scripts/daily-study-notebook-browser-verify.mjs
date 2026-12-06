@@ -21,6 +21,9 @@ async function login(context) {
   const email = `notebook-${randomUUID()}@example.invalid`;
   const user = await store.createUser({ email, passwordHash: hashSync(TEST_PASSWORD, 4), name: "Notebook test" });
   await store.updateUser(user.id, { emailVerified: true, emailVerifiedAt: now });
+  await store.insertEntitlement({ userId: user.id, productCode: "az_exam_pro_60d", state: "ALL", status: "active",
+    startsAt: now, expiresAt: new Date(Date.parse(now) + 86_400_000).toISOString(), provider: "mock",
+    providerOrderId: user.id, providerCustomerId: null });
   const result = await context.request.post(`${base}/api/auth/login/`, { data: { email, password: TEST_PASSWORD } });
   assert.equal(result.status(), 200);
   // The unrelated site update modal is verified in its own browser test.

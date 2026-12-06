@@ -12,6 +12,7 @@ import { fetchAccount } from "@/lib/client-account";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { EnglishForm } from "@/components/EnglishForm";
+import { appendLearningReturn, learningReturn, rememberLearningReturn, type LearningReturn } from "@/lib/learning-upgrade";
 import { paths } from "@/lib/paths";
 import {
   CREDIT_RESTORE_NOTICE,
@@ -22,7 +23,7 @@ import { STANDARD_PRICE_CENTS } from "@/lib/pricing/catalog";
 import { EXAM_GUARANTEE_CENTS, LIFETIME_ACCESS_CENTS, LIFETIME_TOTAL_CENTS } from "@/lib/pricing/lifetime";
 import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
 import { formatUsd } from "@/lib/pricing/money";
-import { pauseClarityRecording, pendingAnalyticsCheckout, rememberCheckoutAttempt, shouldSendProductAnalytics, type CheckoutAttempt, PRO_ITEM_ID, rememberPendingCheckout, trackAnalyticsEvent, trackBeginCheckout, type CheckoutProductCode } from "@/lib/analytics";
+import { pauseClarityRecording, pendingAnalyticsCheckout, rememberCheckoutAttempt, shouldSendProductAnalytics, type CheckoutAttempt, PRO_ITEM_ID, rememberPendingCheckout, rememberUpgradeSource, trackAnalyticsEvent, trackBeginCheckout, type CheckoutProductCode } from "@/lib/analytics";
 import { paddleCheckoutFallback, paddleSuccessUrl } from "@/lib/billing/paddle-public";
 
 type Breakdown = {
@@ -83,7 +84,13 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   const timedReturnPath = isFreeState(sourceState) ? prepNavigation[sourceState].paths.pricing : null;
   const lifetimePricingPath = sourceState === "CA" ? caPaths.pricing : sourceState === "HI" ? hiPaths.pricing :
     packNavigationFor(sourceState)?.paths.pricing ?? paths.pricing;
-  const returnPath = lifetime ? `${lifetimePage ? "/lifetime/" : lifetimePricingPath}#lifetime-checkout` : timedReturnPath;
+  const baseReturnPath = lifetime ? `${lifetimePage ? "/lifetime/" : lifetimePricingPath}#lifetime-checkout` : timedReturnPath;
+  const [learning, setLearning] = useState<LearningReturn | null>(null);
+  useEffect(() => setLearning(learningReturn(new URLSearchParams(window.location.search))), []);
+  const returnPath = learning ? appendLearningReturn(
+    (lifetimePage ? "/lifetime/" : lifetimePricingPath) + (lifetime ? "#lifetime-checkout" : "#pro-checkout"),
+    learning,
+  ) : baseReturnPath;
   const termsHref = lifetime && !lifetimePage ? "#lifetime-refund-policy" : "#refund-policy";
   const registerHref = returnPath ? `${paths.register}?next=${encodeURIComponent(returnPath)}` : paths.register;
   const loginHref = returnPath ? `${paths.login}?next=${encodeURIComponent(returnPath)}` : paths.login;
@@ -216,7 +223,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
           transactionId,
           settings: {
             ...PADDLE_OVERLAY_SETTINGS,
-            successUrl: paddleSuccessUrl(window.location.origin, lifetime, transactionId),
+            successUrl: appendLearningReturn(paddleSuccessUrl(window.location.origin, lifetime, transactionId), learning),
           },
         });
       } catch {
@@ -247,7 +254,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
       if (lifetime && (data.productCode !== productCode || data.finalPriceCents !== LIFETIME_TOTAL_CENTS || !/^txn_[a-z0-9]+$/i.test(data.transactionId))) throw new Error("Checkout mismatch");
       if (lifetime && data.paymentPending) {
         rememberPendingCheckout(data.transactionId, productCode);
-        window.location.assign(paddleSuccessUrl(window.location.origin, true, data.transactionId));
+        window.location.assign(appendLearningReturn(paddleSuccessUrl(window.location.origin, true, data.transactionId), learning));
         return;
       }
       const amount = data.finalPriceCents ?? breakdown?.finalPriceCents;
@@ -257,7 +264,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
       if (lifetime) setHasPendingLifetime(true);
       const fallback = paddleCheckoutFallback(data.checkoutUrl, data.transactionId, window.location.host, lifetime);
       if (fallback) {
-        window.location.assign(fallback);
+        window.location.assign(appendLearningReturn(fallback, learning));
         return;
       }
       const overlay = await openPaddleOverlay(data.transactionId).catch(() => ({ ok: false as const, error: "PADDLE_CLIENT_UNAVAILABLE" }));
@@ -287,15 +294,18 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
     event.preventDefault();
     if (!policy || submitting.current || signedIn !== true || ownsLifetime || !checkoutAvailable || checkoutClosed || (lifetime && !preview)) return;
     submitting.current = true;
+    rememberLearningReturn(learning);
+    if (learning) rememberUpgradeSource(learning.feature, learning.feature, learning.state);
     const attempt: CheckoutAttempt = {
       checkout_attempt_id: crypto.randomUUID(),
       product_code: productCode,
       plan: lifetime ? "lifetime" : "pro",
-      state: sourceState,
+      state: learning?.state ?? sourceState,
+      feature: learning?.feature,
       value: (preview?.breakdown.finalPriceCents ?? (lifetime ? LIFETIME_TOTAL_CENTS : STANDARD_PRICE_CENTS)) / 100,
       currency: "USD",
     };
-    trackAnalyticsEvent("checkout_click", { ...attempt, entry_point: "pricing" });
+    trackAnalyticsEvent("checkout_click", { ...attempt, entry_point: learning?.feature ?? "pricing" });
     setBusy(true);
     setErr("");
     setPriceChanged(false);
@@ -487,7 +497,8 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
       <div role="status">
         {busy && <span className="visually-hidden">Preparing secure checkout.</span>}
         {priceChanged && <p className="notice">Your available price has changed.</p>}
-        {checkoutNote && <p className="notice">{checkoutNote}</p>}
+        {checkoutNote && <p className="notice" role="status">{checkoutNote}</p>}
+        {learning && <p><Link href={learning.returnTo}>Return to your sample</Link></p>}
         {err && (
           <p className="notice">
             {err}{" "}

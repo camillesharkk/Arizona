@@ -26,6 +26,7 @@ export type PracticeClaims = {
   practice: boolean;
   revealed: boolean;
   purpose: "sitting" | "delivery";
+  dailyStudy?: true;
   fullTrialId?: string;
   unscoredIds?: string[];
   versions?: number[];
@@ -60,6 +61,7 @@ export async function readPractice(token: string): Promise<PracticeClaims | null
       practice: Boolean(payload.practice),
       revealed: Boolean(payload.revealed),
       purpose,
+      ...(payload.dailyStudy === true ? { dailyStudy: true as const } : {}),
       fullTrialId: typeof payload.fullTrialId === "string" ? payload.fullTrialId : undefined,
       unscoredIds: Array.isArray(payload.unscoredIds) ? payload.unscoredIds.filter((id): id is string => typeof id === "string" && ids.includes(id)) : undefined,
       versions: Array.isArray(payload.versions) && payload.versions.length === ids.length && payload.versions.every((version) => Number.isInteger(version) && version > 0) ? payload.versions : undefined,

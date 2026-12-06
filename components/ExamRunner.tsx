@@ -565,7 +565,7 @@ export function ExamRunner({
     scrollUnderHeaderAfterLayout(idxChanged && !open ? headingRef.current : explain || headingRef.current);
   }, [idx, booted, done, q, explainOpen]);
 
-  const dailyHref = signedIn ? site.daily : `${site.login}?next=${encodeURIComponent(site.daily)}`;
+  const dailyHref = site.daily;
   const continueHref = `${site.practice}?mode=quick&start=1`;
   const showQuickActions = mode === "quick";
 

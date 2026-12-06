@@ -160,8 +160,8 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
         note: "",
       };
     }
-    const daily = await fetch(`/api/daily-study/?state=${practiceState}&timeZone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Phoenix")}&account=${encodeURIComponent(userId)}`, { cache: "no-store" }).catch(() => null);
-    const body = daily?.ok ? await daily.json().catch(() => null) : null;
+    const scope = await fetch(`/api/mistakes/?state=${practiceState}&attempt=${encodeURIComponent(requested)}`, { cache: "no-store" }).catch(() => null);
+    const body = scope?.ok ? await scope.json().catch(() => null) : null;
     const row = Array.isArray(body?.recent) ? body.recent.find((item: { id?: string }) => item.id === requested) : null;
     if (row && body?.state === (practiceState)) {
       const wrongIds = Array.isArray(row.wrongIds) ? row.wrongIds.filter((item: unknown) => typeof item === "string") : [];

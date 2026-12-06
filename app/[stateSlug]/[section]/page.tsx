@@ -1,6 +1,6 @@
 import { MemberCopy } from "@/components/MemberCopy";
 import { PrepStudyGuide } from '@/components/PrepStudyGuide';
-import { StudyCardsClient } from '@/components/StudyCardsClient';
+import { StudyCardsPageContent } from '@/components/StudyCardsPageContent';
 import { StateCheckout } from '@/components/StateCheckout';
 import { prepPacks } from '@/lib/prep-pack';
 import { fullStateArticles } from '@/lib/seo-article-catalog';
@@ -8,9 +8,8 @@ import { Suspense } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { PracticeQuestionContent } from '@/components/PracticeQuestionContent';
 import { StatePracticeLaunch } from '@/components/StatePracticeLaunch';
-import { PublicStudyCardExamples } from '@/components/PublicStudyCardExamples';
 import { CloudMistakes } from '@/components/CloudMistakes';
-import { DailyStudyClient } from '@/components/DailyStudyClient';
+import { DailyStudyPageContent } from '@/components/DailyStudyPageContent';
 import { FreeStateApplication, FreeStateAssessment, FreeStateLaws, FreeStateSources } from '@/components/FreeStatePages';
 import { MontanaNotaryGuides, montanaGuideMetadata } from '@/components/MontanaNotaryGuides';
 import { freeStateContent } from '@/data/free-state-content';
@@ -91,17 +90,10 @@ export default async function Page({ params, searchParams }: {
   if (section === 'exam-guide' || section === 'study-guide') return <FreeStateAssessment code={code} examGuide={section === 'exam-guide'} />;
   if (section === 'pricing') return <main className="wrap hero"><h1>{state[1]} Notary Pro</h1>
     <div className="card"><p>{counts.free} of {counts.published}<MemberCopy member={<> questions are available to all learners. Pro opens the complete bank, repeated Comprehensive Practice and the shared Pro Tutor allowance for 60 days across every available state.</>}> questions are free. Pro opens the complete bank, repeated Comprehensive Practice and the shared Pro Tutor allowance for 60 days across every available state.</MemberCopy></p>
-    <p><MemberCopy member={<>Study Cards, the Study Guide and Quick 10 remain available. Comprehensive Practice has 40 questions and no time limit. One full practice is included.</>}>Study Cards, the Study Guide and Quick 10 remain available free. Comprehensive Practice has 40 questions and no time limit. One full practice is included free.</MemberCopy></p>
+    <p><MemberCopy member={<>Study Card samples, the Study Guide and Quick 10 are available to all learners. Comprehensive Practice has 40 questions and no time limit. One full practice is included.</>}>Study Card samples, the Study Guide and Quick 10 are free. Comprehensive Practice has 40 questions and no time limit. One full practice is included free.</MemberCopy></p>
     <Link className="btn btn-ghost card-action" href={site.practice}>Try practice</Link></div><StateCheckout source={code} /></main>;
-  if (section === 'study-cards') {
-    const query = await searchParams;
-    const cards = pack.cards.map(item => ({ ...item, topic: item.study, back: item.rule, sourceLabel: item.source, locked: false, pending: false }));
-    return <main className="wrap hero public-learning-page"><h1>{state[1]} Study Cards</h1><p>{cards.length} rule cards with official references.</p>
-      <StudyCardsClient cards={cards} initialTopic={pack.topics.some(item => item.id === query.topic) ? query.topic! : 'all'} initialCardId={query.card}
-        topics={pack.topics} cardsHref={site.studyCards} dailyHref={site.daily} practiceBaseHref={site.practice} />
-      <PublicStudyCardExamples state={code} cards={cards} />
-    </main>;
-  }
+  if (section === 'study-cards') return <StudyCardsPageContent stateCode={code} title={state[1] + ' Study Cards'}
+    topics={pack.topics} paths={site} query={await searchParams} />;
   if (section === 'practice' && code === 'OH' && full) return <main className="wrap hero" data-public-practice>
     <h1>Ohio Notary Practice Test</h1>
     <p>Start with a free Quick 10, practice one topic, or choose Comprehensive Practice.</p>
@@ -125,7 +117,7 @@ export default async function Page({ params, searchParams }: {
     const query = await searchParams;
     return <CloudMistakes key={code} stateCode={code} initialTopic={query.topic} attemptId={query.attempt} />;
   }
-  if (section === 'daily-study') return <main className="wrap hero"><h1>{state[1]} Daily Study</h1><DailyStudyClient key={code} stateCode={code} /></main>;
+  if (section === 'daily-study') return <DailyStudyPageContent stateCode={code} title={state[1] + ' Daily Study'} />;
   if (section === 'resources') {
     const guide = commissionGuides[code];
     const filingSource = content.sources.find(source => source.id === guide?.filingSources[0]);

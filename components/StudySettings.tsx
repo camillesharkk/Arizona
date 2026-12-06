@@ -44,7 +44,7 @@ export function StudySettings() {
   const state = parseStateCookie(requested) ?? savedState ?? 'AZ';
 
   const site = packNavigationFor(state)?.paths ?? (state === "CA" ? caPaths : state === "HI" ? hiPaths : paths);
-  const [loadStatus, setLoadStatus] = useState<"loading" | "signed-out" | "error">("loading");
+  const [loadStatus, setLoadStatus] = useState<"loading" | "signed-out" | "pro-required" | "error">("loading");
 
   useEffect(() => {
     let cancelled = false;
@@ -56,6 +56,10 @@ export function StudySettings() {
           if (!cancelled) setLoadStatus("signed-out");
           return;
         }
+        if (response.status === 402) {
+          if (!cancelled) setLoadStatus("pro-required");
+          return;
+        }
         if (!response.ok) throw new Error("Could not load study settings.");
         const data = await response.json();
         if (!cancelled) setPayload({ ...data, stateCode: state });
@@ -64,13 +68,19 @@ export function StudySettings() {
     return () => { cancelled = true; };
   }, [zone, state]);
 
+  if (loadStatus === "pro-required") {
+    return <div className="card">
+      <p>Pro and Lifetime Pro unlock your personal study plan and settings.</p>
+      <Link className="btn btn-primary" href={site.daily}>Try the Daily Study sample</Link>
+    </div>;
+  }
   if (!payload || payload.stateCode !== state) {
     const returnTo = encodeURIComponent(`${paths.studySettings}?state=${state}`);
     return (
       <div className="card">
-        {loadStatus === "signed-out" ? <p><Link href={`${site.login}?next=${returnTo}`}>Sign in</Link> to manage your study plan.</p>
+        {loadStatus === "signed-out" ? <p><Link href={`${site.login}?next=${returnTo}`}>Sign in</Link> to manage your study plan, or <Link href={site.daily}>try the Daily Study sample</Link>.</p>
           : loadStatus === "error" ? <p role="alert">Could not load your study settings. Refresh the page to try again.</p>
-          : <p>Loading study settings…</p>}
+          : <p role="status">Loading study settings…</p>}
       </div>
     );
   }
@@ -81,7 +91,14 @@ export function StudySettings() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...settings, ...next, timeZone: settings.timeZone || zone }),
-    }).then((response) => response.json());
+    }).then((response) => {
+      if (response.status === 402) setLoadStatus("pro-required");
+      if (response.status === 401) {
+        setPayload(null);
+        setLoadStatus("signed-out");
+      }
+      return response.json();
+    });
     if (data.error) setMessage(data.error);
     else {
       setPayload({ ...data, stateCode: state });

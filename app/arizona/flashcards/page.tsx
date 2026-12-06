@@ -2,8 +2,8 @@ import { FlashcardsClient } from "@/components/FlashcardsClient";
 import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 import { flashcards } from "@/data/flashcards";
 import { findSource } from "@/data/sources";
-import { hasArizonaPro } from "@/lib/entitlements";
-import { FREE_FLASHCARD_PREVIEW } from "@/lib/product";
+import { hasStatePro } from "@/lib/entitlements";
+import { fixedStudyCardSample } from "@/lib/study-card-access";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 import { getSession } from "@/lib/session";
@@ -18,8 +18,8 @@ export const metadata = pageMeta({
 
 export default async function FlashcardsPage() {
   const session = await getSession();
-  const pro = Boolean(session && await hasArizonaPro(session.id));
-  const freeDeck = flashcards.slice(0, FREE_FLASHCARD_PREVIEW);
+  const pro = await hasStatePro(session?.id, "AZ");
+  const freeDeck = fixedStudyCardSample("AZ", flashcards);
   const cards = pro ? flashcards : freeDeck;
   const freeExamples = freeDeck.flatMap(card => {
     const source = findSource(card.source_id);
@@ -28,7 +28,7 @@ export default async function FlashcardsPage() {
   return (
     <main className="wrap flash-page public-learning-page">
       <h1>Flashcards</h1>
-      <FlashcardsClient cards={cards} totalCount={flashcards.length} />
+      <FlashcardsClient cards={cards} pro={pro} />
       <PublicStudyCardExamples state="AZFlashcards" cards={freeExamples} />
     </main>
   );

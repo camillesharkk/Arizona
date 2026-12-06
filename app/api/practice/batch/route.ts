@@ -175,7 +175,9 @@ export async function POST(req: Request) {
     let examId: string | undefined;
     let fullTrialId: string | undefined;
     let resume = false;
+    let dailyStudy = claimed?.dailyStudy;
     if (claimed) {
+      if (dailyStudy && !isPro) return NextResponse.json({ error: "Pro required for Daily Study." }, { status: 402, headers: privateHeaders });
       questions = loadIds(claimed.ids, body.data.state, isPro || claimed.revealed || Boolean(claimed.fullTrialId), claimed.versions);
       if (!questions) return NextResponse.json({ error: "Pro access is required to reopen this saved set. Your stored result is preserved." }, { status: 402, headers: privateHeaders });
       seed = claimed.seed;
@@ -188,6 +190,8 @@ export async function POST(req: Request) {
       const delivery = await readPractice(body.data.deliveryToken);
       const allowed = new Set(delivery?.ids || []);
       if (delivery && delivery.purpose === "delivery" && delivery.state === body.data.state && ownsPractice(delivery, session?.id, actor.anon) && body.data.presetIds.every((id) => allowed.has(id))) {
+        dailyStudy = delivery.dailyStudy;
+        if (dailyStudy && !isPro) return NextResponse.json({ error: "Pro required for Daily Study." }, { status: 402, headers: privateHeaders });
         questions = loadIds(body.data.presetIds, body.data.state, isPro);
         if (!questions) return NextResponse.json({ error: "Pro access is required to reopen this saved set. Your stored result is preserved." }, { status: 402, headers: privateHeaders });
       }
@@ -270,6 +274,7 @@ export async function POST(req: Request) {
       practice: claimed?.practice ?? (body.data.mode !== "full" && Boolean(body.data.practice)),
       revealed,
       purpose: "sitting",
+      dailyStudy,
       fullTrialId,
       unscoredIds,
       versions: questions.map((question) => question.version),

@@ -68,7 +68,7 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
     return out;
   })();
   const categories = ["all", ...Array.from(new Set(cards.map((item) => item.category)))];
-  const safeIndex = Math.min(cardIndex, Math.max(deck.length - 1, 0));
+  const safeIndex = Math.max(0, Math.min(cardIndex, deck.length - 1));
   const card = deck[safeIndex];
 
   useEffect(() => {
@@ -77,7 +77,9 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
       if (saved && typeof saved.index === "number") {
         setCardIndex(saved.index);
       }
-      if (typeof saved?.category === "string") setCardCategory(saved.category);
+      if (saved?.category === "all" || cards.some(card => card.category === saved?.category)) {
+        setCardCategory(saved.category);
+      }
     } catch {
       /* first visit */
     }
@@ -138,9 +140,11 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
   }, [anonKey, onCa, onHi, pack, site.practice, stateCode]);
 
   useEffect(() => {
-    if (!signedIn) return;
+    setTodayLeft(null);
+    if (!isPro) return;
+    const controller = new AbortController();
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    fetch(`/api/daily-study/?timeZone=${encodeURIComponent(timeZone)}&state=${stateCode}`)
+    fetch(`/api/daily-study/?timeZone=${encodeURIComponent(timeZone)}&state=${stateCode}`, { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const tasks = Array.isArray(data?.taskStatus) ? data.taskStatus : [];
@@ -148,7 +152,8 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
         setTodayLeft(left > 0 ? left : null);
       })
       .catch(() => undefined);
-  }, [signedIn, stateCode]);
+    return () => controller.abort();
+  }, [isPro, stateCode]);
 
   const fullLocked = !fullSittingOpen && !isPro && ((signedIn && fullExamCount >= FREE_FULL_EXAMS) || (!signedIn && anonFullUsed));
 
@@ -214,7 +219,7 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
 
       <p className="home-continue">
           {resumeHref ? <Link href={resumeHref}>Continue saved practice</Link> : null}
-          <Link href={signedIn ? site.daily : `${site.login}?next=${encodeURIComponent(site.daily)}`}>
+          <Link href={site.daily}>
             {todayLeft ? `Today: ${todayLeft} daily study ${todayLeft === 1 ? "item" : "items"} left` : "Daily Study"}
           </Link>
         </p>

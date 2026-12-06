@@ -19,6 +19,7 @@ import { examState } from "@/lib/ca-daily-shape";
 import { hiPaths } from "@/lib/hi-site";
 import { isLifetimePurchaseConfirmed, pendingAnalyticsCheckout, recoverPendingPurchase, type AnalyticsPaidOrder } from "@/lib/analytics";
 import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
+import { appendLearningReturn, learningReturn, readLearningReturn, rememberLearningReturn } from "@/lib/learning-upgrade";
 import { lifetimeReturnTransaction, paddleSuccessUrl } from "@/lib/billing/paddle-public";
 import { syncGuestProgress } from "@/lib/ca-sync";
 import { clientStatePro } from "@/lib/state-pro";
@@ -126,13 +127,14 @@ export function DashboardClient() {
     const params = new URLSearchParams(window.location.search);
     setCheckEmail(params.get("checkEmail") === "1");
     const pending = params.get("checkout") === "success";
+    const learning = (pending || params.get("upgraded") === "1") ? learningReturn(params) ?? readLearningReturn() : null;
     const lifetimeCheckout = pending && params.get("plan") === "lifetime";
     setCheckingLifetime(lifetimeCheckout);
     const returnedId = lifetimeCheckout ? lifetimeReturnTransaction(params) : null;
     const pendingLifetime = returnedId ? { transactionId: returnedId }
       : lifetimeCheckout ? pendingAnalyticsCheckout(LIFETIME_PRO_PRODUCT_CODE) : null;
     if (pending) {
-      const returnUrl = new URL(paddleSuccessUrl(window.location.origin, lifetimeCheckout, returnedId ?? undefined));
+      const returnUrl = new URL(appendLearningReturn(paddleSuccessUrl(window.location.origin, lifetimeCheckout, returnedId ?? undefined), learning));
       setSignInReturn(returnUrl.pathname + returnUrl.search);
     }
 
@@ -153,6 +155,11 @@ export function DashboardClient() {
         }
         if (!response.ok || !progress || typeof progress !== "object") throw new Error("progress");
         if (progress.user) {
+          if (!pending && learning && proForState(progress, learning.state)) {
+            rememberLearningReturn(null);
+            window.location.replace(learning.returnTo);
+            return;
+          }
           setData((prev) => ({
             ...(progress as ProgressPayload),
             arizonaPro: Boolean(
@@ -190,6 +197,10 @@ export function DashboardClient() {
           : Boolean(access && proForState(access, state ?? "AZ"));
         if (access && confirmed) {
           applyProAccess(access);
+          if (learning) {
+            rememberLearningReturn(null);
+            window.location.replace(learning.returnTo);
+          }
           return;
         }
         if (attempt < ACCESS_POLL_MAX - 1) {

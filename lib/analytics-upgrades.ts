@@ -1,4 +1,5 @@
 import { isPricingPath, rememberUpgradeSource, trackAnalyticsEvent } from "./analytics.ts";
+import { learningFeatures } from "./learning-upgrade.ts";
 import { LIFETIME_PRO_PRODUCT_CODE, SITE_PRO_PRODUCT_CODE } from "./pro-products.ts";
 
 /** Observe actual visibility, including links rendered after quiz results load. */
@@ -12,8 +13,10 @@ export function observeUpgradeLinks(root: Document = document) {
     const count = Number(link.dataset.upgradeQuestionCount);
     const state = link.dataset.upgradeState;
     const product = link.dataset.upgradeProduct;
+    const feature = learningFeatures.find(name => name === link.dataset.upgradeFeature);
     return {
       entry_point: source(link),
+      ...(feature ? { feature } : {}),
       ...(state && /^[A-Z]{2}$/.test(state) ? { state } : {}),
       ...(product === SITE_PRO_PRODUCT_CODE || product === LIFETIME_PRO_PRODUCT_CODE
         ? { product_code: product, plan: product === LIFETIME_PRO_PRODUCT_CODE ? "lifetime" : "60_day" } : {}),
@@ -52,8 +55,9 @@ export function observeUpgradeLinks(root: Document = document) {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
     if (!link || !isUpgrade(link)) return;
     const entryPoint = source(link);
-    rememberUpgradeSource(entryPoint);
-    trackAnalyticsEvent("upgrade_click", context(link));
+    const params = context(link);
+    rememberUpgradeSource(entryPoint, params.feature, params.state);
+    trackAnalyticsEvent("upgrade_click", params);
   };
   scan();
   const mutations = new MutationObserver(scan);

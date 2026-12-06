@@ -1,6 +1,5 @@
 "use client";
 
-import { MemberCopy } from "@/components/MemberCopy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MissedStateGallery, ScheduledReviewGallery, type MissedState, type ScheduledReviewItem } from "@/components/DailyStudyGalleries";
@@ -104,7 +103,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
     } catch {
       // The account receipt also works when browser storage is unavailable.
     }
-    fetch("/api/daily-study/guide/", { method: "POST" })
+    fetch("/api/daily-study/guide/?state=" + stateCode, { method: "POST" })
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (!cancelled && result?.show === true && !seenLocally && guideOpenedFor.current !== guideAccountId) {
@@ -114,7 +113,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
       })
       .catch(() => undefined);
     return () => { cancelled = true; };
-  }, [guideAccountId]);
+  }, [guideAccountId, stateCode]);
 
   function openGuide() {
     guideOpenedFor.current = guideAccountId ?? null;
@@ -139,6 +138,11 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
       if (response.status === 401) {
         hold = true;
         window.location.href = back;
+        return;
+      }
+      if (response.status === 402) {
+        hold = true;
+        window.location.reload();
         return;
       }
       if (!response.ok) throw new Error("daily");
@@ -190,7 +194,10 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, cardId, attemptId: crypto.randomUUID() }),
-    }).then((response) => response.json());
+    }).then((response) => {
+      if (response.status === 401 || response.status === 402) window.location.reload();
+      return response.json();
+    });
     if (!data.error) setView(data);
     setFlipped(null);
   }
@@ -244,13 +251,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
           </form>
         </MessageDialog>
       ) : null}
-      {stateCode === "AZ" && view.freeOnly ? (
-        <p className="notice"><MemberCopy member={<>
-          Today’s plan uses the starter set: </>}>
-          Today’s plan uses the free set: </MemberCopy>{view.freeQuestionCount} questions and {view.freeCardCount} study cards. Pro uses all {view.questionCount} questions and {view.cardCount} study cards.{" "}
-          <Link href={paths.pricing}>View Pro</Link>
-        </p>
-      ) : stateCode === "AZ" ? (
+      {stateCode === "AZ" ? (
         <p className="notice">Pro is active. Today’s plan uses the full question bank and study cards.</p>
       ) : null}
       {stateCode === "AZ" && entitlement && entitlement < view.targetDate ? <p className="notice">Pro access ends {entitlement}. The study target stays {view.targetDate}.</p> : null}
@@ -344,7 +345,10 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "more", attemptId: crypto.randomUUID() }),
-          }).then((response) => response.json());
+          }).then((response) => {
+            if (response.status === 401 || response.status === 402) window.location.reload();
+            return response.json();
+          });
           if (!data.error) setView(data);
         }}>Keep studying</button>
       </p>

@@ -4,20 +4,17 @@ import { examConfig } from "@/data/exam-config";
 import { getSource } from "@/data/sources";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
-import { HOME_STUDY_CARD_IDS } from "@/lib/study-cards";
+import { fixedStudyCardSample } from "@/lib/study-card-access";
 import { JsonLd, quizJson } from "@/components/JsonLd";
 import { AccountStatusBanner } from "@/components/AccountStatusBanner";
 import { HomeStudy } from "@/components/HomeStudy";
 import { eligibleExamPool } from "@/lib/quiz";
-import { FREE_FULL_EXAMS, FREE_FLASHCARD_PREVIEW, PRO_DURATION_DAYS } from "@/lib/product";
+import { FREE_FULL_EXAMS, PRO_DURATION_DAYS } from "@/lib/product";
 import Link from "next/link";
 
-const cardsById = new Map(flashcards.map((card) => [card.id, card]));
-const previewCards = HOME_STUDY_CARD_IDS.flatMap((id) => {
-  const card = cardsById.get(id);
-  if (!card) return [];
+const previewCards = fixedStudyCardSample("AZ", flashcards).map((card) => {
   const source = getSource(card.source_id);
-  return [{
+  return {
     id: card.id,
     category: card.category,
     front: card.front,
@@ -33,7 +30,7 @@ const previewCards = HOME_STUDY_CARD_IDS.flatMap((id) => {
     practiceHref: card.topic ? paths.topic(card.topic) : undefined,
     source: source.reference,
     sourceUrl: source.url,
-  }];
+  };
 });
 
 const practicePool = eligibleExamPool();
@@ -60,7 +57,7 @@ export default function ArizonaHub() {
               <h3><MemberCopy member={<>Starter</>}>Free</MemberCopy></h3>
               <ul className="home-plain">
                 <li>{freeQuestionCount} practice questions</li>
-                <li>{FREE_FLASHCARD_PREVIEW} study cards to start</li>
+                <li>{previewCards.length} sample study cards</li>
                 <li>{FREE_FULL_EXAMS} full practice exam before sign-in, and {FREE_FULL_EXAMS}<MemberCopy member={<> on a starter account.</>}> on a free account.</MemberCopy></li>
               </ul>
             </div>

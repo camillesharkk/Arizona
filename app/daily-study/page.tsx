@@ -1,23 +1,14 @@
-import { redirect } from "next/navigation";
-import { DailyStudyClient } from "@/components/DailyStudyClient";
+import { DailyStudyPageContent } from "@/components/DailyStudyPageContent";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
-import { getSession } from "@/lib/session";
 
 export const metadata = pageMeta({
   title: "Daily Study",
-  description: "Today’s Arizona notary cards and questions, plus the reviews that are due.",
+  description: "Try an Arizona Daily Study sample. Pro and Lifetime Pro unlock a personal study plan and scheduled reviews.",
   path: paths.daily,
   index: false,
 });
 
-export default async function DailyStudyPage() {
-  const session = await getSession();
-  if (!session) redirect(`${paths.login}?next=${encodeURIComponent(paths.daily)}`);
-  return (
-    <main className="wrap hero">
-      <h1>Daily Study</h1>
-      <DailyStudyClient />
-    </main>
-  );
+export default function Page() {
+  return <DailyStudyPageContent stateCode="AZ" />;
 }

@@ -4,12 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { topics as arizonaTopics } from "@/data/exam-config";
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { StudyCardBody } from "@/components/StudyCardBody";
 import { StudyPager } from "@/components/StudyPager";
 import { scrollUnderHeaderSoon } from "@/lib/scroll-under-header";
 import { paths } from "@/lib/paths";
 import { hiStudyLabel } from "@/lib/hi-topics";
 import { isTopicSlug } from "@/lib/topic-slug";
+import type { StateCode } from "@/lib/types";
 import type { PublicStudyCard } from "@/lib/study-cards";
 
 export function StudyCardsClient({
@@ -22,6 +24,7 @@ export function StudyCardsClient({
   practiceBaseHref,
   guideBaseHref,
   labelState,
+  sampleState,
 }: {
   cards: PublicStudyCard[];
   initialTopic: string;
@@ -32,6 +35,7 @@ export function StudyCardsClient({
   practiceBaseHref?: string;
   guideBaseHref?: string;
   labelState?: "HI";
+  sampleState?: StateCode;
 }) {
   const labelFor = labelState === "HI" ? hiStudyLabel : undefined;
   const router = useRouter();
@@ -68,12 +72,18 @@ export function StudyCardsClient({
   function move(next: number) {
     setIndex(next);
     setFlipped(false);
+    if (sampleState && deck[next]) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("topic");
+      url.searchParams.set("card", deck[next].id);
+      window.history.replaceState(null, "", url);
+    }
     scrollUnderHeaderSoon(face.current);
   }
 
   return (
     <>
-      <div className="tool-row">
+      {!sampleState ? <div className="tool-row">
         <button className={`chip ${topic === "all" ? "on" : ""}`} type="button" onClick={() => pick("all")}>
           All Topics · {cards.length}
         </button>
@@ -82,16 +92,19 @@ export function StudyCardsClient({
             {item.label} · {counts.get(item.id) || 0}
           </button>
         ))}
-      </div>
+      </div> : null}
       {card ? (
         <>
           <div
             ref={face}
             className="study-face"
-            onClick={() => {
+            data-study-card-id={card.id}
+            onClick={(event) => {
+              if ((event.target as Element).closest("a, button, summary")) return;
               if (!card.locked) setFlipped((open) => !open);
             }}
             onKeyDown={(event) => {
+              if (event.target !== event.currentTarget) return;
               if (event.key === "ArrowRight" && safeIndex < deck.length - 1) {
                 event.preventDefault();
                 move(safeIndex + 1);
@@ -157,11 +170,12 @@ export function StudyCardsClient({
             onPrev={() => move(safeIndex - 1)}
             onNext={() => move(safeIndex + 1)}
           />
-          {safeIndex === deck.length - 1 ? <p style={{ marginTop: 12 }}><Link className="btn btn-primary" href={dailyHref}>Continue to Daily Study</Link></p> : null}
+          {!sampleState && safeIndex === deck.length - 1 ? <p style={{ marginTop: 12 }}><Link className="btn btn-primary" href={dailyHref}>Continue to Daily Study</Link></p> : null}
         </>
       ) : (
-        <p>No cards in this topic.</p>
+        <p>{sampleState ? "No sample cards are available yet." : "No cards in this topic."}</p>
       )}
+      {sampleState ? <LearningUpgrade feature="study_cards" stateCode={sampleState} /> : null}
       {practiceHref ? (
         <p className={guideBaseHref ? "row" : undefined} style={{ marginTop: 12 }}>
           <Link className="btn btn-primary" href={practiceHref}>

@@ -41,6 +41,8 @@ export async function POST(req: Request) {
   const session = await getSession();
   const anon = anonymousPracticeActor((await cookies()).get(ANON_COOKIE)?.value);
   if (!ownsPractice(claims, session?.id, anon)) return NextResponse.json({ error: "This practice set belongs to another session." }, { status: 403, headers: privateHeaders });
+  const dailyStudyPro = claims.dailyStudy && session ? await hasStatePro(session.id, claims.state) : false;
+  if (claims.dailyStudy && !dailyStudyPro) return NextResponse.json({ error: "Pro required for Daily Study." }, { status: 402, headers: privateHeaders });
   const authenticated = performance.now();
   if (!internalTask(req)) {
     const caps = await durableLimits([
@@ -62,7 +64,7 @@ export async function POST(req: Request) {
   if (questions.length !== claims.ids.length) return NextResponse.json({ error: "Question updated; reload before answering" }, { status: 409, headers: privateHeaders });
   const hasProQuestions = questions.some((question) => !question.is_free);
   const needsPro = hasProQuestions || (body.data.action === "grade" && Boolean(claims.fullTrialId));
-  const isPro = Boolean(session && needsPro && await hasStatePro(session.id, claims.state));
+  const isPro = dailyStudyPro || Boolean(session && needsPro && await hasStatePro(session.id, claims.state));
   const locked = hasProQuestions && !isPro;
   if (locked && !claims.revealed && (body.data.action !== "grade" || !claims.fullTrialId)) return NextResponse.json({ error: "Pro access is required to reopen this saved set. Your stored result is preserved." }, { status: 402, headers: privateHeaders });
   if (body.data.action === "grade") {

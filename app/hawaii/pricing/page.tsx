@@ -19,7 +19,7 @@ export default function Page() {
     <main className="wrap">
       <h1>Hawaii Pro</h1>
       <div className="card">
-        <p>{counts.free} of {counts.published}<MemberCopy member={<> published questions are available to all learners, and all </>}> published questions are free, and all </MemberCopy>{hiCards.length}<MemberCopy member={<> study cards are available to all learners. One Comprehensive Practice is included. That set is 50 questions with no time limit.</>}> study cards are free. One Comprehensive Practice is included. That set is 50 questions with no time limit.</MemberCopy></p>
+        <p>{counts.free} of {counts.published} published questions and five Study Card samples are free. One 50-question Comprehensive Practice is included with no time limit. Pro opens all {hiCards.length} Study Cards.</p>
         <p>The published Hawaii questions and study cards are included. Pro removes the one-practice limit and uses the account AI tutor allowance. One purchase covers all available states.</p>
         <a className="btn btn-ghost" href={`${hiPaths.practice}?mode=quick`}>Check My Knowledge — 10 Questions</a>
       </div>

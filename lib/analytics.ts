@@ -213,11 +213,11 @@ function browserDebugMode() {
   }
 }
 
-export function rememberUpgradeSource(entryPoint: string) {
+export function rememberUpgradeSource(entryPoint: string, feature?: string, state?: string) {
   try {
     if (!/^[a-z0-9_]{1,60}$/.test(entryPoint)) return;
     window.sessionStorage.setItem(UPGRADE_STORAGE, JSON.stringify({
-      upgrade_source: entryPoint, upgrade_page: window.location.pathname, at: Date.now(),
+      upgrade_source: entryPoint, upgrade_page: window.location.pathname, feature, state, at: Date.now(),
     }));
   } catch { /* storage is optional */ }
 }
@@ -226,7 +226,9 @@ function readUpgradeSource(): Record<string, string> {
   try {
     const source = JSON.parse(window.sessionStorage.getItem(UPGRADE_STORAGE) || "null");
     if (!source || Date.now() - source.at > 30 * 60 * 1000 || !/^[a-z0-9_]{1,60}$/.test(source.upgrade_source)) return {};
-    return { upgrade_source: source.upgrade_source, upgrade_page: String(source.upgrade_page).split("?")[0].slice(0, 120) };
+    return { upgrade_source: source.upgrade_source, upgrade_page: String(source.upgrade_page).split("?")[0].slice(0, 120),
+      ...(/^(study_cards|daily_study|community_insights)$/.test(source.feature ?? "") ? { feature: source.feature } : {}),
+      ...(/^[A-Z]{2}$/.test(source.state ?? "") ? { state: source.state } : {}) };
   } catch { return {}; }
 }
 
@@ -664,6 +666,7 @@ export type CheckoutAttempt = {
   product_code: CheckoutProductCode;
   plan: "lifetime" | "pro";
   state?: string;
+  feature?: string;
   value?: number;
   currency: "USD";
 };
@@ -691,13 +694,13 @@ export function trackBeginCheckout(b: Parameters<typeof checkoutStartParams>[0],
     Boolean(transactionId && pendingAnalyticsCheckout(productCode)?.transactionId === transactionId);
   if (transactionId) rememberPendingCheckout(transactionId, productCode);
   if (isResume) return;
-  trackEvent("checkout_start", checkoutStartParams(b, productCode)); // Existing reports retain their event.
+  trackEvent("checkout_start", { ...checkoutStartParams(b, productCode), ...readUpgradeSource() }); // Existing reports retain their event.
   const amount = b?.finalPriceCents;
   if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0) return;
   try {
     sendGa("begin_checkout", {
       ...applyCommonParams(checkoutStartParams(b, productCode)),
-      entry_point: "pricing", items: [ecommerceItem(amount, productCode)],
+      ...readUpgradeSource(), entry_point: "pricing", items: [ecommerceItem(amount, productCode)],
     });
   } catch { /* analytics must not block checkout */ }
 }
@@ -781,7 +784,7 @@ export function queueWebVitalsEvent(params: WebVitalsEvent) {
   }
 }
 
-type PendingCheckout = { transactionId: string; at: number; analyticsConfirmed?: boolean; upgrade_source?: string; upgrade_page?: string };
+type PendingCheckout = { transactionId: string; at: number; analyticsConfirmed?: boolean; upgrade_source?: string; upgrade_page?: string; feature?: string; state?: string };
 
 export function pendingAnalyticsCheckout(productCode: CheckoutProductCode = PRO_ITEM_ID): PendingCheckout | null {
   try {
@@ -825,7 +828,8 @@ function recoverProductPurchase(orders: AnalyticsPaidOrder[], productCode: Check
   ));
   if (!order || typeof order.amountCents !== "number") return false;
   const queued = trackPurchase({ transactionId: pending.transactionId, valueCents: order.amountCents, productCode, params: {
-    upgrade_source: pending.upgrade_source, upgrade_page: pending.upgrade_page,
+    upgrade_source: pending.upgrade_source, upgrade_page: pending.upgrade_page, feature: pending.feature, state: pending.state,
+    product_code: productCode, plan: lifetime ? "lifetime" : "pro",
   } });
   if (!queued || !order.entitlementId) return false;
   if (pendingAnalyticsCheckout(productCode)?.transactionId !== pending.transactionId) return false;

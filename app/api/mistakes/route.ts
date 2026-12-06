@@ -8,6 +8,7 @@ import { publishedHiQuestions } from "@/data/hi-questions";
 import { serverQuestionById as questionById } from "@/lib/server-questions";
 import { savedInNotebook, savedReviewStat } from "@/lib/review-save";
 import { localDate } from "@/lib/calendar";
+import { recentCaExams, savedPracticeChecks } from "@/lib/ca-daily-shape";
 import { compareMistakes, DEFAULT_STUDY_TIME_ZONE, isDue } from "@/lib/review-schedule";
 import { getSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -92,6 +93,12 @@ export async function GET(req: Request) {
   const bank = isFreeState(state) ? `${state.toLowerCase()}-notary-practice` : state === "CA" ? "california-notary-exam" : state === "HI" ? "hawaii-notary-exam" : state === "NY" ? "new-york-notary-exam" : state === "PA" ? "pennsylvania-notary-exam" : state === "NC" ? "north-carolina-notary-practice" : state === "IN" ? "indiana-notary-exam" : state === "CT" ? "connecticut-notary-exam" : state === "LA" ? "louisiana-notary-exam" : "arizona-notary-exam";
   const store = await getStore();
   const stats = (await store.listStats(session.id)).filter(stat => stat.state === state);
+  const attempt = url.searchParams.get("attempt");
+  if (attempt) {
+    const [exams, plan] = await Promise.all([store.listExams(session.id), store.getStudyPlan(session.id, state)]);
+    const recent = recentCaExams(exams, savedPracticeChecks(plan?.document), stats, state).find(item => item.id === attempt);
+    return NextResponse.json({ state, recent: recent ? [recent] : [] }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const now = Date.now();
   const mistakes = stats
     .filter((s) => s.bank === bank && ((!s.mastered && (s.wrongCount > 0 || savedInNotebook(s))) ||

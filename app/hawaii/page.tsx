@@ -1,3 +1,4 @@
+import { fixedStudyCardSample } from "@/lib/study-card-access";
 import type { Metadata } from "next";
 import { HomeStudy, type StudyPreviewCard } from "@/components/HomeStudy";
 import { hiCards } from "@/data/hi-cards";
@@ -6,7 +7,7 @@ import { HI_EXAM, hiPaths } from "@/lib/hi-site";
 import { canonicalUrl } from "@/lib/site";
 
 const counts = hiQuestionCounts();
-const previewCards: StudyPreviewCard[] = hiCards.map((card) => ({
+const previewCards: StudyPreviewCard[] = fixedStudyCardSample("HI", hiCards).map((card) => ({
   id: card.id,
   category: card.study,
   title: card.title,

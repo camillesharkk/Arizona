@@ -31,7 +31,7 @@ export function MembershipCheckouts({ source, timedNotes, lifetimeAvailable }: {
             <h3>What’s included</h3>
             <ul>
               <li>Full question banks, practice exams, and official sources across available states.</li>
-              <li>Wrong-answer review, Daily Study, flashcards, and the Pro daily AI allowance.</li>
+              <li>Wrong-answer review, full Study Cards and Daily Study, community access, and the Pro daily AI allowance.</li>
               <li>Cross-device progress and access to future states as they become available.</li>
             </ul>
           </div>

@@ -8,6 +8,25 @@ export function examState(mode: string): StateCode {
 
 export type CaCheck = { wrong: number; skipped: number; wrongIds: string[] };
 
+export function savedPracticeChecks(raw: unknown): Record<string, CaCheck> {
+  if (!raw || typeof raw !== "object" || !("checks" in raw)) return {};
+  const checks = (raw as { checks?: unknown }).checks;
+  if (!checks || typeof checks !== "object") return {};
+  const out: Record<string, CaCheck> = {};
+  for (const [id, value] of Object.entries(checks)) {
+    if (!value || typeof value !== "object") continue;
+    const row = value as Partial<CaCheck>;
+    const wrongIds = Array.isArray(row.wrongIds) ? row.wrongIds.filter((item) => typeof item === "string") : [];
+    out[id] = {
+      ...row,
+      wrong: typeof row.wrong === "number" ? row.wrong : wrongIds.length,
+      skipped: typeof row.skipped === "number" ? row.skipped : 0,
+      wrongIds,
+    };
+  }
+  return out;
+}
+
 export type CaExamLike = {
   id: string;
   mode: string;

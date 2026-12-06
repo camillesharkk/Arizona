@@ -20,8 +20,8 @@ export default function Page() {
     <main className="wrap">
       <h1>California Pro</h1>
       <div className="card">
-        <p>{counts.free} of {counts.published}<MemberCopy member={<> published questions are available to all learners, and all </>}> published questions are free, and all </MemberCopy>{caCards.length}<MemberCopy member={<> study cards are available to all learners.</>}> study cards are free.</MemberCopy> One full {CA_EXAM.questionCount}-question practice exam is included.</p>
-        <p>Sign in with a free account to review missed or saved questions by topic, use Daily Study, and sync your progress across devices.</p>
+        <p>{counts.free} of {counts.published} published questions and five Study Card samples are free. One full {CA_EXAM.questionCount}-question practice exam is included. Pro opens all {caCards.length} Study Cards.</p>
+        <p>Sign in to review missed or saved questions by topic and sync your progress. Try a fixed Daily Study sample, or unlock your daily plan with Pro.</p>
         <p>Pro lets you take additional full practice exams and raises your daily AI Tutor allowance from {AI_LIMIT_FREE} to {AI_LIMIT_PRO}. One purchase covers Pro features across available states.</p>
         <a className="btn btn-ghost" href={`${caPaths.practice}?mode=quick`}>Check My Knowledge — 10 Questions</a>
       </div>

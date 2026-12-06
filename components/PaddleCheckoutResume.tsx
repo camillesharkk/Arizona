@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { appendLearningReturn, learningReturn, type LearningReturn } from "@/lib/learning-upgrade";
 import { paths } from "@/lib/paths";
 import { pauseClarityRecording, pendingAnalyticsCheckout, rememberPendingCheckout } from "@/lib/analytics";
 import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
@@ -11,12 +12,15 @@ const opened = new Set<string>();
 export function PaddleCheckoutResume({ successOrigin }: { successOrigin: string }) {
   const [txn, setTxn] = useState("");
   const [status, setStatus] = useState("");
+  const [learning, setLearning] = useState<LearningReturn | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("_ptxn") || "";
     if (!/^txn_[a-z0-9]+$/i.test(id)) return;
     setTxn(id);
+    const context = learningReturn(params);
+    setLearning(context);
     if (opened.has(id)) return;
     opened.add(id);
     const lifetime = params.get("plan") === "lifetime" || pendingAnalyticsCheckout(LIFETIME_PRO_PRODUCT_CODE)?.transactionId === id;
@@ -55,7 +59,7 @@ export function PaddleCheckoutResume({ successOrigin }: { successOrigin: string 
         transactionId: id,
         settings: {
           ...PADDLE_OVERLAY_SETTINGS,
-          successUrl: paddleSuccessUrl(successOrigin, lifetime, id),
+          successUrl: appendLearningReturn(paddleSuccessUrl(successOrigin, lifetime, id), context),
         },
       });
     })().catch(() => {
@@ -72,7 +76,7 @@ export function PaddleCheckoutResume({ successOrigin }: { successOrigin: string 
   return (
     <p className="notice wrap" role="status">
       {status || "Opening secure checkout…"}{" "}
-      <Link href={paths.contact}>Contact support</Link>
+      {learning ? <a href={new URL(learning.returnTo, successOrigin).href}>Return to your sample</a> : <Link href={paths.contact}>Contact support</Link>}
     </p>
   );
 }

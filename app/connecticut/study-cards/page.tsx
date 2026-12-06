@@ -1,14 +1,16 @@
-import { StudyCardsClient } from '@/components/StudyCardsClient';
-import { PublicStudyCardExamples } from '@/components/PublicStudyCardExamples';
-import { ctCards, ctTopics } from '@/data/ct-content';
-import { ctPaths } from '@/lib/ct-site';
-import { pageMeta } from '@/lib/seo';
-export const metadata = pageMeta({ title: 'Connecticut Notary Study Cards', description: 'Connecticut rule cards with official references and topic practice.', path: ctPaths.studyCards, index: true });
+import { StudyCardsPageContent } from "@/components/StudyCardsPageContent";
+import { ctTopics } from "@/data/ct-content";
+import { ctPaths } from "@/lib/ct-site";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Connecticut Notary Study Cards",
+  description: "Flip five free Connecticut notary study cards and review the official sources. Pro and Lifetime Pro unlock the full deck.",
+  path: ctPaths.studyCards,
+  index: true,
+});
+
 export default async function Page({ searchParams }: { searchParams: Promise<{ topic?: string; card?: string }> }) {
-  const { topic, card } = await searchParams;
-  const cards = ctCards.map(item => ({ ...item, topic: item.study, back: item.rule, sourceLabel: item.source, locked: false, pending: false }));
-  return <main className="wrap hero public-learning-page"><h1>Connecticut Study Cards</h1><p>{cards.length} rule cards. Question-derived cards are counted separately.</p>
-    <StudyCardsClient cards={cards} initialTopic={ctTopics.some(item => item.id === topic) ? topic! : 'all'} initialCardId={card} topics={ctTopics} cardsHref={ctPaths.studyCards} dailyHref={ctPaths.daily} practiceBaseHref={ctPaths.practice} />
-    <PublicStudyCardExamples state="CT" cards={cards} />
-  </main>;
+  return <StudyCardsPageContent stateCode="CT" title="Connecticut Study Cards"
+    topics={ctTopics} paths={ctPaths} query={await searchParams} />;
 }

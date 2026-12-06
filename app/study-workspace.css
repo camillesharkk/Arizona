@@ -28,6 +28,23 @@
   border: 0; border-radius: 8px; color: var(--ink); background: transparent; font: 650 .9375rem/1.3 var(--font);
   text-align: start; text-decoration: none; cursor: pointer;
 }
+.study-pro-badge {
+  margin-inline-start: auto;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill, 999px);
+  padding-inline: .35em;
+  font-size: .65rem;
+  font-weight: 700;
+}
+.study-sidebar[data-collapsed] .study-item:has(.study-pro-badge) { position: relative; }
+.study-sidebar[data-collapsed] .study-pro-badge {
+  position: absolute;
+  inset-inline-end: .2rem;
+  inset-block-end: .05rem;
+  margin: 0;
+  background: var(--sidebar-background);
+  color: var(--ink);
+}
 .study-item:hover { background: var(--brand-soft); }
 .study-item[aria-current="page"] { background: var(--brand-dark); color: var(--surface); --focus-color: var(--accent); }
 .study-item[aria-current="page"]::after { content: ""; width: 5px; height: 5px; border-radius: 50%; margin-inline-start: auto; background: currentColor; }

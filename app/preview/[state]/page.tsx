@@ -1,3 +1,4 @@
+import { fixedStudyCardSample } from "@/lib/study-card-access";
 import { prepPageEnabled } from "@/lib/state-release";
 import { notFound } from "next/navigation";
 import { HomeStudy } from "@/components/HomeStudy";
@@ -10,7 +11,7 @@ export default async function Page({ params }: { params: Promise<{ state: string
   const code = codes[(await params).state];
   if (!code) notFound();
   const pack = prepPacks[code];
-  const cards = pack.cards.map((card) => ({
+  const cards = fixedStudyCardSample(code, pack.cards).map((card) => ({
     id: card.id,
     category: card.study,
     title: card.title,

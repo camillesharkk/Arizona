@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
-import { canAccessQuestion, getArizonaEntitlement, indianaEntitlement } from "@/lib/entitlements";
+import { canAccessQuestion, getArizonaEntitlement, hasStatePro, indianaEntitlement } from "@/lib/entitlements";
 import { recordProUsage } from "@/lib/commerce/usage";
 import { historicalAzQuestions } from "@/data/questions";
 import { publishedCaQuestions } from "@/data/ca-questions";
@@ -125,6 +125,9 @@ export async function POST(req: Request) {
   if (!q) return NextResponse.json({ error: "This question version is unavailable. Your earlier answers remain saved.", code: "question_updated" }, { status: 409 });
   const correct = parsed.data.selected === q.correct_option;
   const claims = parsed.data.token ? await readPractice(parsed.data.token) : null;
+  if (claims?.dailyStudy && !await hasStatePro(session.id, current.state)) {
+    return NextResponse.json({ error: "Pro required for Daily Study." }, { status: 402, headers: { "Cache-Control": "private, no-store" } });
+  }
   const covered = Boolean(claims && claims.purpose === "sitting" && claims.sub === session.id && claims.ids.includes(q.question_id));
   const stat = await recordQuestionAnswer({
     userId: session.id,

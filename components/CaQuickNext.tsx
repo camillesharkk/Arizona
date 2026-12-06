@@ -47,18 +47,16 @@ export function CaQuickNext({
   const mistakeHref = `${paths.mistakes}${attempt ? `?${attempt}` : ""}`;
   const fullLabel = fullResume ? `Resume ${fullName}` : `Start ${fullName}`;
   const [nextReviewAt, setNextReviewAt] = useState("");
-  const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
+    const controller = new AbortController();
+    setNextReviewAt("");
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    fetch(`/api/daily-study/?state=${dailyState}&timeZone=${encodeURIComponent(zone)}`, { cache: "no-store" })
-      .then((response) => {
-        setSignedIn(response.ok);
-        return response.ok ? response.json() : null;
-      })
+    fetch(`/api/daily-study/?state=${dailyState}&timeZone=${encodeURIComponent(zone)}`, { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
       .then((data) => setNextReviewAt(data?.nextReviewAt || ""))
       .catch(() => undefined);
-  }, []);
-  const dailyHref = signedIn ? paths.daily : `${paths.login}?next=${encodeURIComponent(paths.daily)}`;
+    return () => controller.abort();
+  }, [dailyState]);
   const fullButton = (
     <a className={band === "review" && topic ? "btn btn-ghost" : "btn btn-primary"} href={fullHref}>
       {fullLabel}
@@ -96,7 +94,7 @@ export function CaQuickNext({
           </>
         ) : null}
         {band === "perfect" ? <a className="btn btn-ghost" href={paths.studyCards}>Explore Study Cards</a> : null}
-        <a className="btn btn-ghost" href={dailyHref}>Open Daily Study</a>
+        <a className="btn btn-ghost" href={paths.daily}>Explore Daily Study</a>
         {communityHref ? <a className="btn btn-ghost" href={communityHref}>Community Insights</a> : null}
         {nextReviewAt ? <span className="notice">Next review {new Date(nextReviewAt).toLocaleString("en-US")}.</span> : null}
       </div>

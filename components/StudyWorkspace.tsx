@@ -30,7 +30,7 @@ const glyphs = {
 } as const;
 
 type IconName = keyof typeof glyphs;
-type Item = { href: string; label: string; icon: IconName };
+type Item = { href: string; label: string; icon: IconName; pro?: boolean };
 type StudyPaths = Record<"home" | "practice" | "study" | "questions" | "studyCards" | "daily" | "mistakes" | "examPrep" | "become" | "laws" | "resources" | "pricing", string>;
 type Props = {
   pathname: string;
@@ -93,8 +93,8 @@ export function StudyWorkspace(props: Props) {
   const learning: Item[] = state ? [
     { href: nav.practice, label: "Practice", icon: "practice" },
     { href: nav.study, label: "Study Guide", icon: "guide" },
-    ...(nav.studyCards !== nav.study ? [{ href: nav.studyCards, label: "Study Cards", icon: "cards" as const }] : []),
-    { href: nav.daily, label: "Daily Study", icon: "daily" },
+    ...(nav.studyCards !== nav.study ? [{ href: nav.studyCards, label: "Study Cards", icon: "cards" as const, pro: true }] : []),
+    { href: nav.daily, label: "Daily Study", icon: "daily", pro: true },
   ] : [{ href: "/#state-selection", label: "Choose a state to practice", icon: "practice" }];
   const resources: Item[] = state ? [
     { href: nav.examPrep, label: "Exam Guide", icon: "guide" },
@@ -103,7 +103,7 @@ export function StudyWorkspace(props: Props) {
     { href: nav.resources, label: "Resources", icon: "cards" },
     ...(state === "AZ" ? [{ href: paths.courses, label: "Courses", icon: "questions" as const }] : []),
   ] : [];
-  const community: Item = { href: paths.community, label: "Community Insights", icon: "people" };
+  const community: Item = { href: paths.community, label: "Community Insights", icon: "people", pro: true };
   const contact: Item = { href: paths.contact, label: "Contact Us", icon: "contact" };
   const tier = user ? accountTier(user) : "starter";
   const planHref = tier !== "starter" ? paths.billing : state && (!isFreeState(state) || nav.pricing !== nav.home) ? nav.pricing : paths.pricing;
@@ -133,9 +133,12 @@ export function StudyWorkspace(props: Props) {
   }
 
   function link(item: Item, selected = matches(pathname, item.href), href = item.href) {
-    return <Link key={item.href} className="study-item" href={href} prefetch={false} title={item.label}
-      aria-current={selected ? "page" : undefined} aria-label={item.label}>
+    const offer = item.pro && !loading && tier === "starter";
+    const label = offer ? item.label + " (Pro, free sample available)" : item.label;
+    return <Link key={item.href} className="study-item" href={href} prefetch={false} title={label}
+      aria-current={selected ? "page" : undefined} aria-label={label}>
       <Icon name={item.icon} /><span className="study-label">{item.label}</span>
+      {offer && <span className="study-pro-badge" aria-hidden="true">Pro</span>}
     </Link>;
   }
 

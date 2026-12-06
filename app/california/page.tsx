@@ -1,3 +1,4 @@
+import { fixedStudyCardSample } from "@/lib/study-card-access";
 import type { Metadata } from "next";
 import { HomeStudy, type StudyPreviewCard } from "@/components/HomeStudy";
 import { caCards } from "@/data/ca-cards";
@@ -6,7 +7,7 @@ import { CA_EXAM, caPaths } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 const counts = caQuestionCounts();
-const previewCards: StudyPreviewCard[] = caCards.map((card) => ({
+const previewCards: StudyPreviewCard[] = fixedStudyCardSample("CA", caCards).map((card) => ({
   id: card.id,
   category: card.study,
   title: card.title,

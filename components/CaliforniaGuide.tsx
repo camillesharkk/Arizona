@@ -197,7 +197,7 @@ export function CaliforniaGuide({ state = "CA" }: { state?: "CA" | "HI" } = {}) 
         </div>
       </article>
       ))}
-      <p><Link className="btn btn-primary" href={signedIn ? paths.daily : `${paths.login}?next=${encodeURIComponent(paths.daily)}`}>Continue to Daily Study</Link></p>
+      <p><Link className="btn btn-primary" href={paths.daily}>Continue to Daily Study</Link></p>
       {!signedIn ? <p className="notice">Chapter progress on this browser stays with this browser until you sign in.</p> : null}
     </>
   );

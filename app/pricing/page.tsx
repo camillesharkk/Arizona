@@ -24,6 +24,7 @@ export const metadata = pageMeta({
 });
 
 const faqs = [
+  { q: "What can I try before upgrading?", a: "Flip up to five Study Cards per state, finish one fixed Daily Study sample, and read sample Community Insights discussions and the public archive. 60-Day Pro and Lifetime Pro unlock the full decks, personal Daily Study, and community browsing, posting, and replies." },
   { q: "Is Pro a subscription?", a: `No. 60-Day Pro is a one-time payment of ${formatUsd(STANDARD_PRICE_CENTS)} at standard price. Eligible new members may pay ${formatUsd(NEWCOMER_PRICE_CENTS)} within ${NEWCOMER_HOURS} hours of verifying their email. If you add 60 days while Pro is active, the extra time starts after your current expiration. Lifetime Pro is a separate one-time plan with no expiration. Neither plan automatically renews.` },
   { q: "What is the refund policy?", a: `For 60-Day Pro, you may request a refund within ${REFUND_HOURS} hours of purchase if you have not used a Pro-only feature. Lifetime Pro has a separate ${formatUsd(EXAM_GUARANTEE_CENTS)} exam guarantee fee that can be refunded after an eligible failed official exam. ${ONE_TIME_DISCOUNT_NOTICE} ${REFERRAL_PROMOTION_NOTICE}` },
   { q: "Can I share my Pro account?", a: "Pro access is for the personal use of the account holder. Account sharing or resale is not permitted." },
@@ -38,7 +39,7 @@ export default async function PricingPage() {
       <Breadcrumb items={[{ name: "Home", path: paths.home }, { name: "Pricing", path: paths.pricing }]} />
       <h1>Compare Notary Exam Prep Plans</h1>
       <p className="lede">Start with Quick 10, answer explanations, and study guides. In Arizona, short and topic practice draw from {pricingFreeCount} free questions, and Pro opens all {pricingPool.length}. In California, {california.free} of {california.published} questions are free. Paid plans add repeat full practice where available and a higher AI Tutor allowance.</p>
-      <p>See how a worked answer links to the official rule and its verification date in the <Link href={`${paths.practice}#sample-questions`}>Arizona sample questions</Link>. After a short practice set, review missed topics and choose what to study next in <Link href={paths.daily}>Daily Study</Link>.</p>
+      <p>See how a worked answer links to the official rule and its verification date in the <Link href={`${paths.practice}#sample-questions`}>Arizona sample questions</Link>. Try one fixed task in the <Link href={paths.daily}>Daily Study sample</Link>. Pro adds a daily plan and scheduled review.</p>
       <MembershipPlans lifetimeAvailable={lifetimeAvailable} />
       <MembershipCheckouts lifetimeAvailable={lifetimeAvailable} timedNotes={
         <div className="pricing-notes">

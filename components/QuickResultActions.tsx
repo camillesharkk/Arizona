@@ -98,7 +98,7 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
       </div>
     </div>
     <ul className={styles.cards} role="list">
-      {cards && <ActionCard question="Want to understand a topic better?" solution="Use study cards to review key rules by topic.">
+      {cards && <ActionCard question="Want to understand a topic better?" solution="Flip sample Study Cards or use the full deck with Pro.">
         <Link className={secondary} href={cards} prefetch={false}>Explore study cards</Link>
       </ActionCard>}
       <ActionCard question="Want to revisit questions you’ve missed?"
@@ -106,7 +106,7 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
         <Link className={secondary} href={notebook} prefetch={false}>Open Wrong Answers</Link>
       </ActionCard>
       {daily && <ActionCard question="Not sure what to study each day?"
-        solution={signedIn ? "Use Daily Study to follow a daily study routine." : "Sign in to follow a daily study routine with Daily Study."}>
+        solution="Try one Daily Study sample. Pro unlocks your daily plan and scheduled reviews.">
         <Link className={secondary} href={daily} prefetch={false}>Start Daily Study</Link>
       </ActionCard>}
       {full && <ActionCard question="Ready for a longer practice session?"
@@ -130,7 +130,7 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
           <Link className={secondary} href={application} prefetch={false}>View official application steps</Link>
         </ActionCard>
         <ActionCard question="Want to see what other candidates are discussing?"
-          solution="Explore study questions and experiences in Community Insights.">
+          solution="Read sample and public archive discussions. Pro unlocks the full community and replies.">
           <Link className={secondary} href={community} prefetch={false}>Explore Community Insights</Link>
         </ActionCard>
         {topicPractice && <ActionCard question="Want to practice one topic at a time?"

@@ -24,10 +24,23 @@ const due = new Date(Date.now() - day * 3).toISOString();
 const future = new Date(Date.now() + day * 4).toISOString();
 const label = randomUUID();
 
-async function createUser(suffix) {
+async function createUser(suffix, access = "pro") {
   const email = `daily-${label}-${suffix}@example.invalid`;
   const user = await store.createUser({ email, passwordHash: hashSync(TEST_PASSWORD, 4), name: "Daily Study test" });
   await store.updateUser(user.id, { emailVerified: true, emailVerifiedAt: past });
+  if (access !== "free") {
+    await store.insertEntitlement({
+      userId: user.id,
+      productCode: access === "lifetime" || access === "scope-mismatch" ? "all_state_pro_lifetime" : "az_exam_pro_60d",
+      state: access === "scope-mismatch" ? "AZ" : "ALL",
+      status: "active",
+      startsAt: past,
+      expiresAt: access === "lifetime" || access === "scope-mismatch" ? null : access === "expired" ? due : future,
+      provider: "mock",
+      providerOrderId: user.id,
+      providerCustomerId: null,
+    });
+  }
   return user;
 }
 
@@ -44,7 +57,7 @@ async function saveMiss(user, question, details = {}) {
 
 const main = await createUser("main");
 const other = await createUser("other");
-const empty = await createUser("empty");
+const empty = await createUser("empty", "lifetime");
 const returning = await createUser("returning");
 await store.updateUser(returning.id, { createdAt: "2026-11-01T00:00:00Z" });
 const ca = load("data/ca-questions.ts").publishedCaQuestions();
@@ -70,6 +83,62 @@ try {
   const returningLearner = await browser.newContext({ viewport: { width: 390, height: 840 }, timezoneId: "America/Phoenix" });
   const guideUrl = `${base}/api/daily-study/guide/`;
   assert.equal((await returningLearner.request.post(guideUrl)).status(), 401);
+  const guideResponse = response => response.url().split("?")[0] === guideUrl;
+  const { LIVE_STATES } = load("lib/ca-site.ts");
+  const { dailyStudySample } = load("lib/daily-study-sample.ts");
+  for (const state of LIVE_STATES) {
+    const sample = dailyStudySample(state);
+    assert.ok(sample.card && sample.question, "A fixed card and practice question exist for " + state);
+    assert.ok(sample.question.explanation && sample.question["option_" + sample.question.correct_option.toLowerCase()]);
+  }
+
+  for (const tier of ["guest", "free", "expired", "scope-mismatch"]) {
+    const context = await browser.newContext({ viewport: { width: tier === "guest" ? 390 : 1440, height: 900 } });
+    await context.route("https://**/*", route => route.abort());
+    await context.route("**/api/question-updates/", route => route.fulfill({ json: { account: null, updates: [], receipts: {} } }));
+    const user = tier === "guest" ? null : await createUser(tier, tier);
+    const dailyUrl = base + "/api/daily-study/?state=CA";
+    const settingsUrl = base + "/api/study-settings/?state=CA";
+    const plan = { savedBeforeExpiration: true };
+    if (user) {
+      await store.saveStudyPlan({ userId: user.id, state: "CA", document: plan });
+      const login = await context.request.post(base + "/api/auth/login/", { data: { email: user.email, password: TEST_PASSWORD } });
+      assert.equal(login.status(), 200);
+    }
+    const status = user ? 402 : 401;
+    for (const response of await Promise.all([
+      context.request.get(dailyUrl),
+      context.request.post(dailyUrl, { data: { action: "more", attemptId: randomUUID() } }),
+      context.request.get(settingsUrl),
+      context.request.post(settingsUrl, { data: { restore: true } }),
+      context.request.post(guideUrl + "?state=CA"),
+    ])) {
+      assert.equal(response.status(), status, tier);
+      assert.equal(response.headers()["cache-control"], "private, no-store");
+      assert.equal((await response.json()).practiceCards, undefined);
+    }
+    const localPage = await context.newPage();
+    await localPage.goto(base + "/california/daily-study/");
+    const sample = localPage.locator("[data-daily-study-sample]");
+    await sample.getByText("Sample", { exact: true }).waitFor();
+    assert.equal(await sample.locator(".quiz-stem").textContent(), dailyStudySample("CA").question.question_text);
+    await sample.getByRole("button", { name: "Show answer" }).click();
+    await sample.getByRole("button", { name: "Mark studied" }).click();
+    await sample.locator(".q-option").first().click();
+    await sample.getByText("Sample complete.", { exact: true }).waitFor();
+    await localPage.goto(base + "/california/daily-study/?timeZone=Pacific%2FAuckland");
+    await sample.getByText("Sample complete.", { exact: true }).waitFor();
+    assert.equal(await sample.locator(".quiz-stem").textContent(), dailyStudySample("CA").question.question_text);
+    assert.equal(await localPage.getByRole("button", { name: "Keep studying" }).count(), 0);
+    if (process.env.DAILY_GALLERY_SCREENSHOT_DIR && tier === "guest") {
+      await sample.screenshot({ path: path.join(process.env.DAILY_GALLERY_SCREENSHOT_DIR, "daily-study-sample-mobile.png"), style: ".site-header, nextjs-portal { visibility: hidden; }" });
+    }
+    if (user) {
+      assert.equal(JSON.stringify((await store.getStudyPlan(user.id, "CA")).document), JSON.stringify(plan));
+      assert.equal((await store.listStats(user.id)).length, 0, "Sample must not write a question answer");
+    }
+    await context.close();
+  }
   for (const [context, account] of [[desktop, main], [mobile, other], [newLearner, empty], [returningLearner, returning]]) {
     await context.route("https://**/*", route => route.abort());
     await context.route("**/api/question-updates/", route => route.fulfill({ json: { account: null, updates: [], receipts: {} } }));
@@ -87,16 +156,15 @@ try {
   assert.equal(before.wrongQuestionCount, 30);
   assert.equal(before.scheduled.length, 17);
   assert.equal(before.due.length, 15);
-  const locked = (await getDaily(desktop, "AZ")).scheduled[0];
-  assert.deepEqual([locked.prompt, locked.scenario, locked.answer, locked.keyword], [null, null, null, null],
-    "Locked review content must stay private");
+  const fullReview = (await getDaily(desktop, "AZ")).scheduled[0];
+  assert.ok(fullReview.answer && (fullReview.prompt || fullReview.scenario), "A sitewide Pro account can review its paid Arizona question");
   assert.equal((await getDaily(mobile, "CA")).wrongQuestionCount, 1);
   const nyPlan = await getDaily(desktop, "NY");
   assert.equal(nyPlan.due.length, 12, "Older mistakes without dates go into review");
   assert.ok(nyPlan.reviewQuestionIds.includes(revised.question_id), "A revised question is still eligible for review");
 
   const returningPage = await returningLearner.newPage();
-  const returningClaim = returningPage.waitForResponse(guideUrl);
+  const returningClaim = returningPage.waitForResponse(guideResponse);
   await returningPage.goto(`${base}/california/daily-study/`);
   const returningButton = returningPage.getByRole("button", { name: "Daily Study guide", exact: true });
   const returningGuide = returningPage.getByRole("dialog", { name: "Daily Study guide" });
@@ -235,7 +303,7 @@ try {
   assert.ok(rect.x >= 0 && rect.x + rect.width <= 390);
   if (process.env.DAILY_VERIFY_MOBILE_SCREENSHOT) await small.screenshot({ path: process.env.DAILY_VERIFY_MOBILE_SCREENSHOT });
   // Leaving before finishing or skipping still counts as the first showing.
-  const reloadClaim = small.waitForResponse(guideUrl);
+  const reloadClaim = small.waitForResponse(guideResponse);
   await small.reload();
   await small.getByText("1 question missed on your account.").waitFor();
   assert.deepEqual(await (await reloadClaim).json(), { show: false });
@@ -249,7 +317,7 @@ try {
   await newBrowser.route("**/api/question-updates/", route => route.fulfill({ json: { account: null, updates: [], receipts: {} } }));
   await newBrowser.addCookies(await mobile.cookies());
   const revisit = await newBrowser.newPage();
-  const revisitClaim = revisit.waitForResponse(guideUrl);
+  const revisitClaim = revisit.waitForResponse(guideResponse);
   await revisit.goto(`${base}/new-york/daily-study/`);
   await revisit.getByRole("button", { name: "Daily Study guide", exact: true }).waitFor();
   assert.deepEqual(await (await revisitClaim).json(), { show: false });
@@ -369,9 +437,39 @@ try {
     const expandedWidth = (await rail.boundingBox()).width;
     await mosaic.getByRole("button", { name: "Collapse sidebar" }).click();
     await mosaic.waitForFunction(width => document.querySelector(".daily-state-rail").clientWidth > width + 150, expandedWidth);
-    await mosaic.getByRole("button", { name: "Expand sidebar" }).click();
+    await mosaic.getByRole("button", { name: "Expand sidebar" }).press("Enter");
   }
   await mosaic.close();
+
+  const active = await getDaily(desktop, "CA");
+  const dailyIds = [...active.practiceQuestionIds, ...active.reviewQuestionIds];
+  const questionId = dailyIds.find(id => ca.some(question => question.question_id === id && question.is_free));
+  assert.ok(questionId, "Needs a free question already attached to the member's real Daily Study plan");
+  const origin = { origin: base };
+  const batchUrl = base + "/api/practice/batch/";
+  const batch = { state: "CA", mode: "practice", practice: true, presetIds: [questionId], deliveryToken: active.deliveryToken };
+  const sitting = await desktop.request.post(batchUrl, { headers: origin, data: batch });
+  assert.equal(sitting.status(), 200, await sitting.text());
+  const { token } = await sitting.json();
+  assert.ok(token);
+  const savedPlan = JSON.stringify((await store.getStudyPlan(main.id, "CA")).document);
+  await store.setEntitlementStatus(main.id, "mock", main.id, "expired");
+  const guards = await Promise.all([
+    desktop.request.get(base + "/api/daily-study/?state=CA"),
+    desktop.request.post(batchUrl, { headers: origin, data: batch }),
+    desktop.request.post(batchUrl, { headers: origin, data: { state: "CA", token } }),
+    desktop.request.post(base + "/api/practice/feedback/", { headers: origin, data: { token, questionId, display: "A", attemptId: randomUUID() } }),
+    desktop.request.post(base + "/api/progress/", { data: { token, questionId, selected: "A", state: "CA", attemptId: randomUUID() } }),
+  ]);
+  for (const response of guards) {
+    assert.equal(response.status(), 402, await response.text());
+    assert.equal(response.headers()["cache-control"], "private, no-store");
+  }
+  assert.equal(JSON.stringify((await store.getStudyPlan(main.id, "CA")).document), savedPlan);
+  await store.setEntitlementStatus(main.id, "mock", main.id, "active");
+  const restored = await getDaily(desktop, "CA");
+  assert.equal(restored.wrongQuestionCount, active.wrongQuestionCount);
+  console.log("Sample completion, scoped authorization, expired Daily Study token guards and restored history verified.");
   console.log("Responsive Daily Study gallery verified for ten states and the full catalog at five widths from 320px to 1920px.");
   console.log("Daily Study browser verification passed: 30 missed questions, circle sizing and state links, due/future/mastered items, thumbnail and picker navigation, review writes, and zero/one-miss mobile layouts.");
 } finally {
