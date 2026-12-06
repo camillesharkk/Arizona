@@ -117,7 +117,14 @@ if (process.env.PRACTICE_SEO_BASE) {
   const topicMoves = Object.keys(arizonaTopicNotes).map(topic => [`/arizona/questions/${topic}/`, paths.topic(topic)]);
   const rootMoves = ["/arizona-notary-exam-questions/", "/arizona-notary-exam-questions-and-answers/", "/arizona/exam-questions/"]
     .map(old => [old, paths.practice]);
+  const { redirects } = JSON.parse(readFileSync(join(process.env.NEXT_DIST_DIR || ".next", "routes-manifest.json"), "utf8"));
+  const slashRedirect = redirects.find(redirect => redirect.source.startsWith("/:notfile("));
+  assert.ok(slashRedirect, "Retain slash normalization for ordinary routes");
+  const addsSlash = new RegExp(slashRedirect.regex);
+  assert.equal(addsSlash.test("/pricing"), true);
+  assert.equal(addsSlash.test("/pricing/"), false);
   for (const [old, target] of [...rootMoves, ...stateMoves, ...topicMoves]) {
+    assert.equal(addsSlash.test(old.slice(0, -1)), false, "Vercel runs the generic redirect before " + old);
     for (const source of [old, old.slice(0, -1)]) {
       const query = "?topic=identity&difficulty=hard";
       const response = await fetch(base + source + query, { redirect: "manual" });
