@@ -46,7 +46,7 @@ const main = await createUser("main");
 const other = await createUser("other");
 const empty = await createUser("empty");
 const returning = await createUser("returning");
-await store.updateUser(returning.id, { createdAt: past });
+await store.updateUser(returning.id, { createdAt: "2026-11-01T00:00:00Z" });
 const ca = load("data/ca-questions.ts").publishedCaQuestions();
 const ny = load("data/ny-content.ts").publishedNyQuestions().filter(q => q.is_free);
 const az = load("data/questions.ts").publishedQuestions().find(q => !q.is_free);
@@ -72,6 +72,7 @@ try {
   assert.equal((await returningLearner.request.post(guideUrl)).status(), 401);
   for (const [context, account] of [[desktop, main], [mobile, other], [newLearner, empty], [returningLearner, returning]]) {
     await context.route("https://**/*", route => route.abort());
+    await context.route("**/api/question-updates/", route => route.fulfill({ json: { account: null, updates: [], receipts: {} } }));
     const login = await context.request.post(`${base}/api/auth/login/`, { data: { email: account.email, password: TEST_PASSWORD } });
     assert.equal(login.status(), 200);
   }
@@ -208,9 +209,11 @@ try {
   const correct = question[`option_${question.correct_option.toLowerCase()}`];
   const wrong = options.findIndex(option => !option.trim().endsWith(correct));
   assert.ok(wrong >= 0);
-  const recorded = page.waitForResponse(response => response.url().endsWith("/api/progress/") && response.request().method() === "POST");
+  const recorded = page.waitForResponse(response => response.url().endsWith("/api/practice/feedback/") && response.request().method() === "POST");
   await review.locator(".q-option").nth(wrong).click();
-  assert.equal((await recorded).status(), 200);
+  const response = await recorded;
+  assert.equal(response.status(), 200);
+  await response.finished();
   const after = await getDaily(desktop, "CA");
   const retried = after.scheduled.find(item => item.questionId === question.question_id);
   assert.equal(retried.wrongCount, 2);
@@ -243,6 +246,7 @@ try {
   await smallGuide.waitFor({ state: "hidden" });
   const newBrowser = await browser.newContext({ viewport: { width: 390, height: 840 } });
   await newBrowser.route("https://**/*", route => route.abort());
+  await newBrowser.route("**/api/question-updates/", route => route.fulfill({ json: { account: null, updates: [], receipts: {} } }));
   await newBrowser.addCookies(await mobile.cookies());
   const revisit = await newBrowser.newPage();
   const revisitClaim = revisit.waitForResponse(guideUrl);
@@ -298,63 +302,77 @@ try {
   await concurrent.close();
   console.log("Daily Study guide verified: existing accounts are manual-only, new accounts get one showing across refresh, states, browsers and concurrent visits.");
 
-  // Exercise the full-width composition with the eight-state distribution from the layout report.
   const mosaic = await desktop.newPage();
-  const mosaicStates = [["CA", 28], ["NY", 10], ["CO", 9], ["WY", 9], ["AZ", 8], ["NE", 8], ["HI", 7], ["PA", 6]];
+  const { prepStates } = load("lib/states.ts");
+  const reportedCounts = new Map([
+    ["CA", 32], ["CT", 14], ["HI", 12], ["NY", 11], ["CO", 9],
+    ["WY", 9], ["AZ", 8], ["LA", 8], ["NE", 8], ["PA", 7],
+  ]);
+  const reportedStates = prepStates.filter(({ code }) => reportedCounts.has(code));
+  let snapshot = reportedStates;
   await mosaic.route(/\/api\/daily-study\/\?/, route => {
     if (route.request().method() !== "GET") return route.continue();
+    const wrongQuestionsByState = snapshot.map(({ code, status }) => ({
+      state: code, count: reportedCounts.get(code) ?? 4, available: status === "available",
+    }));
     return route.fulfill({ json: {
       ...before,
-      wrongQuestionCount: 85,
-      wrongQuestionsByState: mosaicStates.map(([state, count]) => ({ state, count, available: true })),
+      wrongQuestionCount: wrongQuestionsByState.reduce((sum, { count }) => sum + count, 0),
+      wrongQuestionsByState,
     } });
   });
-  for (const [width, height] of [[1440, 900], [390, 840], [320, 700]]) {
-    await mosaic.setViewportSize({ width, height });
+  for (const states of [reportedStates, prepStates]) {
+    snapshot = states;
+    await mosaic.setViewportSize({ width: 1920, height: 1050 });
     await mosaic.goto(`${base}/california/daily-study/`);
     const gallery = mosaic.getByRole("region", { name: "Missed questions across the site" });
-    await gallery.getByText("85 questions missed on your account.").waitFor();
-    const box = await gallery.boundingBox();
-    assert.ok(box.width >= width - 44, "Gallery spans almost the full viewport");
-    assert.ok(box.height >= height - (width <= 640 ? 101 : 69), "Gallery fills the viewport below the header");
-    assert.ok(await mosaic.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Page must not scroll horizontally");
-    const circles = gallery.locator(".daily-state-tile");
-    assert.equal(await circles.count(), mosaicStates.length);
-    const diameters = await circles.evaluateAll(items => items.map(item => item.getBoundingClientRect().width).sort((a, b) => b - a));
-    assert.ok(diameters[0] / diameters[1] >= (width > 640 ? 2.3 : 1.6), "The leading circle is visibly larger");
-    const stack = await gallery.locator(".daily-state-compact").evaluateAll(items => items.map(item => {
-      const box = item.getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    }));
-    assert.ok(stack.some((point, index) => stack.slice(index + 1).some(other => Math.abs(other.x - point.x) < 2 && Math.abs(other.y - point.y) > 45)));
+    assert.equal(await gallery.evaluate(element => getComputedStyle(element).backgroundColor), "rgb(255, 254, 250)");
     const rail = gallery.getByRole("list", { name: "Missed questions by state" });
-    if (width <= 640) {
-      await mosaic.waitForFunction(() => {
-        const track = document.querySelector(".daily-state-rail");
-        const lead = track.querySelector('[aria-current="true"]').getBoundingClientRect();
-        const rect = track.getBoundingClientRect();
-        return track.scrollWidth > track.clientWidth && Math.abs(lead.x + lead.width / 2 - (rect.x + rect.width / 2)) < 3;
-      }, null, { timeout: 3000 });
-      await rail.focus();
-      const start = await rail.evaluate(element => element.scrollLeft);
-      await mosaic.keyboard.press("ArrowRight");
-      await mosaic.waitForFunction(before => document.querySelector(".daily-state-rail").scrollLeft !== before, start, { timeout: 3000 });
-      await rail.evaluate(el => el.blur());
-      await mosaic.reload();
-      await gallery.getByText("85 questions missed on your account.").waitFor();
-    }
-    if (process.env.DAILY_GALLERY_SCREENSHOT_DIR && width !== 320) {
-      await gallery.scrollIntoViewIfNeeded();
-      await circles.locator("img").evaluateAll(images => images.forEach(img => { img.loading = "eager"; }));
-      await mosaic.waitForFunction(() => Array.from(document.querySelectorAll(".daily-state-rail img")).every(img => img.complete && img.naturalWidth > 0), null, { timeout: 5000 });
-      await gallery.screenshot({
-        path: path.join(process.env.DAILY_GALLERY_SCREENSHOT_DIR, `missed-mosaic-${width}.png`),
-        style: ".site-header { visibility: hidden; }",
+    const circles = rail.locator(".daily-state-tile");
+    await circles.first().waitFor();
+    assert.equal(await circles.count(), states.length);
+    for (const [width, height] of [[1920, 1050], [1440, 900], [768, 900], [390, 840], [320, 700]]) {
+      // Resize in place so this catches layouts that only measure width on mount.
+      await mosaic.setViewportSize({ width, height });
+      assert.ok(await mosaic.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Page must not scroll horizontally");
+      const layout = await rail.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        const workspace = element.closest(".site-workspace").getBoundingClientRect();
+        const tiles = [...element.querySelectorAll(".daily-state-tile")].map(tile => {
+          const box = tile.getBoundingClientRect();
+          const caption = tile.querySelector(".daily-state-caption");
+          return {
+            width: box.width, height: box.height,
+            inBounds: box.left >= Math.max(bounds.left, workspace.left) - 1
+              && box.right <= Math.min(bounds.right, workspace.right, innerWidth) + 1,
+            labelFits: caption.scrollWidth <= caption.clientWidth + 1,
+          };
+        });
+        return { overflow: element.scrollWidth - element.clientWidth, tiles };
       });
+      assert.ok(layout.overflow <= 1, `No scrollable rail at ${width}px with ${states.length} states ${JSON.stringify(layout)}`);
+      assert.ok(layout.tiles.every(tile => tile.inBounds && tile.labelFits && Math.abs(tile.width - tile.height) <= 1),
+        `All circles and state captions fit at ${width}px with ${states.length} states ${JSON.stringify(layout)}`);
+      assert.ok(layout.tiles[0].width > layout.tiles[1].width, "Highest count remains visually distinct");
+      assert.equal(await rail.getByRole("link", { name: "New York (11)" }).getAttribute("href"), "/new-york/daily-study/");
+      if (process.env.DAILY_GALLERY_SCREENSHOT_DIR && states === reportedStates && [1440, 390].includes(width)) {
+        await gallery.scrollIntoViewIfNeeded();
+        await circles.locator("img").evaluateAll(images => images.forEach(img => { img.loading = "eager"; }));
+        await mosaic.waitForFunction(() => Array.from(document.querySelectorAll(".daily-state-rail img")).every(img => img.complete && img.naturalWidth > 0), null, { timeout: 5000 });
+        await gallery.screenshot({
+          path: path.join(process.env.DAILY_GALLERY_SCREENSHOT_DIR, `missed-mosaic-${width}.png`),
+          style: ".site-header, .home-exam-nav, .study-pager-nav { visibility: hidden; }",
+        });
+      }
     }
+    await mosaic.setViewportSize({ width: 1440, height: 900 });
+    const expandedWidth = (await rail.boundingBox()).width;
+    await mosaic.getByRole("button", { name: "Collapse sidebar" }).click();
+    await mosaic.waitForFunction(width => document.querySelector(".daily-state-rail").clientWidth > width + 150, expandedWidth);
+    await mosaic.getByRole("button", { name: "Expand sidebar" }).click();
   }
   await mosaic.close();
-  console.log("Eight-state Daily Study mosaic verified at 1440px, 390px and 320px: viewport scale, strong size contrast, stacked circles, and a keyboard-scrollable mobile rail.");
+  console.log("Responsive Daily Study gallery verified for ten states and the full catalog at five widths from 320px to 1920px.");
   console.log("Daily Study browser verification passed: 30 missed questions, circle sizing and state links, due/future/mastered items, thumbnail and picker navigation, review writes, and zero/one-miss mobile layouts.");
 } finally {
   await browser.close();

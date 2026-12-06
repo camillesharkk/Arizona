@@ -39,8 +39,6 @@ export function MissedStateGallery({ total, states, stateCode, dailyHref }: {
   stateCode: StateCode;
   dailyHref: string;
 }) {
-  const rail = useRef<HTMLUListElement>(null);
-  const leadTile = useRef<HTMLLIElement>(null);
   const visible = [...states].sort((a, b) => b.count - a.count);
   if (visible.length <= 1) {
     const present = new Set(visible.map(item => item.state));
@@ -51,19 +49,12 @@ export function MissedStateGallery({ total, states, stateCode, dailyHref }: {
     }
   }
   const largest = visible[0]?.count ?? 0;
-  const leadState = largest ? visible[0].state : null;
-  const compact = visible.filter(({ count }) => largest > 0 && count <= largest * 0.48);
-  const prominent = visible.filter(({ count }) => !largest || count > largest * 0.48);
-  // Keep small columns in pairs around the full-height tiles.
-  const leftCount = Math.min(4, 2 * Math.floor((compact.length + 1) / 4));
-  const arranged = [...compact.slice(0, leftCount), ...prominent, ...compact.slice(leftCount)];
-
-  useEffect(() => {
-    const track = rail.current;
-    const tile = leadTile.current;
-    if (!track || !tile || track.scrollWidth <= track.clientWidth) return;
-    track.scrollLeft = tile.offsetLeft + (tile.offsetWidth - track.clientWidth) / 2;
-  }, [leadState]);
+  const tiles = visible.map(item => ({
+    ...item,
+    scale: largest ? Math.pow(item.count / largest, 1.4) : 0.25,
+  }));
+  // Let a large collection wrap before it takes all the space from higher-count states.
+  const rowWeight = Math.min(4, tiles.reduce((sum, { scale }) => sum + 0.3 + 0.7 * scale, 0));
 
   return (
     <section className="card daily-gallery daily-missed-gallery" aria-labelledby="daily-missed-heading">
@@ -72,10 +63,10 @@ export function MissedStateGallery({ total, states, stateCode, dailyHref }: {
         <p className="daily-gallery-description"><strong>{total}</strong> {total === 1 ? "question" : "questions"} missed on your account.</p>
         {total === 0 ? <p className="notice">Questions you miss will appear here.</p> : null}
       </header>
-      <ul ref={rail} className="daily-state-rail" aria-label="Missed questions by state" role="list" tabIndex={0}>
-        {arranged.map(({ state, count, available }) => {
+      <ul className="daily-state-rail" aria-label="Missed questions by state" role="list"
+        style={{ "--daily-state-gap-count": Math.min(tiles.length - 1, 8) } as CSSProperties}>
+        {tiles.map(({ state, count, available, scale }) => {
           const name = stateByCode(state)?.name ?? state;
-          const size = largest ? Math.pow(count / largest, 1.4) : 0.25;
           const label = count ? `${name} (${count})` : `${name} (0 missed)`;
           const contents = (
             <>
@@ -87,9 +78,11 @@ export function MissedStateGallery({ total, states, stateCode, dailyHref }: {
             </>
           );
           return (
-            <li ref={state === leadState ? leadTile : undefined}
-              className={largest > 0 && count <= largest * 0.48 ? "daily-state-compact" : undefined}
-              style={{ "--daily-state-scale": size } as CSSProperties} key={state}>
+            <li className={largest > 0 && count <= largest * 0.48 ? "daily-state-compact" : undefined}
+              style={{
+                "--daily-state-scale": scale,
+                "--daily-state-share": (0.3 + 0.7 * scale) / rowWeight,
+              } as CSSProperties} key={state}>
               {available && state !== stateCode ? (
                 <Link className="daily-state-tile" href={switchStateHref(dailyHref, state)} aria-label={label}>{contents}</Link>
               ) : (
