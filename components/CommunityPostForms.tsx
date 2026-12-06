@@ -31,7 +31,7 @@ function storeDraft(key: string, value: Draft | null) {
 }
 
 export function CommunityComposer({
-  id, insightId, parentId, accountScope, hasNickname, banned, signIn, label,
+  id, insightId, parentId, accountScope, hasNickname, banned, memberAccess, label,
 }: {
   id: string;
   insightId: string | null;
@@ -39,7 +39,7 @@ export function CommunityComposer({
   accountScope: string | null;
   hasNickname: boolean;
   banned: boolean;
-  signIn: string;
+  memberAccess: boolean;
   label: string;
 }) {
   const router = useRouter();
@@ -52,7 +52,7 @@ export function CommunityComposer({
   const [result, action, pending] = useActionState(publishDiscussion, { message: "" });
   const formId = useId();
   const needsTitle = insightId === null && parentId === null;
-  const canPost = Boolean(accountScope && hasNickname && !banned);
+  const canPost = Boolean(accountScope && hasNickname && !banned && memberAccess);
   const completed = Boolean(draft.submitted);
   const [dismissedResult, setDismissedResult] = useState<typeof result | null>(null);
 
@@ -76,8 +76,8 @@ export function CommunityComposer({
     initializedDraftKey.current = draftKey;
     const existing = readDraft(draftKey);
     const guest = accountScope ? readDraft(guestDraftKey) : null;
-    setDraft(guest ?? existing ?? { id, title: "", body: "" });
-    if (guest) {
+    setDraft(existing ?? guest ?? { id, title: "", body: "" });
+    if (guest && !existing) {
       storeDraft(draftKey, guest);
       storeDraft(guestDraftKey, null);
     }
@@ -117,7 +117,7 @@ export function CommunityComposer({
       }}>
       <p className="community-form-caption" id={formId + "-label"}>{label}</p>
       <p className="community-meta" id={formId + "-help"}>
-        Be respectful. No spam or suspicious links.{" "}
+        {memberAccess ? "Be respectful. No spam or suspicious links." : "Drafts stay in this tab. Pro and Lifetime Pro can publish."}{" "}
         <Link href="/community-insights/rules/">Community rules</Link>
       </p>
       <input type="hidden" name="id" value={draft.id} />
@@ -138,7 +138,7 @@ export function CommunityComposer({
       </label>
       {completed ? <button className="btn btn-ghost" type="button" onClick={writeAnother}>Write another message</button>
         : banned ? null
-        : !accountScope ? <Link className="btn btn-primary" href={signIn}>Sign in to post</Link>
+        : !memberAccess ? null
         : !hasNickname ? <a className="btn btn-primary" href="#community-nickname">Set a nickname to post</a>
         : <button className="btn btn-primary" disabled={pending || remaining > 0} type="submit">
           {pending ? "Posting…" : needsTitle ? "Post discussion" : parentId ? "Post reply" : "Post comment"}
@@ -149,7 +149,7 @@ export function CommunityComposer({
             <span className="visually-hidden">{result.message}</span>
             <span aria-hidden="true">Posting limit reached. Try again in {remaining} {remaining === 1 ? "second" : "seconds"}.</span>
           </> : "You can post again."
-        ) : (result !== dismissedResult && result.message) || (completed ? "This draft was submitted for review." : "")}
+        ) : (result !== dismissedResult && result.message) || (completed ? "This draft was submitted for review." : !memberAccess && (draft.title || draft.body) ? "Draft saved in this tab." : "")}
       </p>
     </EnglishForm>
   );

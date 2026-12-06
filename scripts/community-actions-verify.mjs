@@ -4,10 +4,13 @@ import { testLoader } from "./pack-test-utils.mjs";
 
 process.env.DATABASE_URL = "test-loader-placeholder";
 let actor = null;
+let entitled = false;
 let result = { ok: true, status: "published", threadId: randomUUID() };
 let calls = [];
 const { publishDiscussion, saveCommunityNickname, reportDiscussion } = testLoader({
   "@/lib/session": { getSession: async () => actor },
+  "@/lib/community-access": { communityState: async () => "AZ" },
+  "@/lib/entitlements": { hasStatePro: async (id, state) => Boolean(id === actor?.id && state === "AZ" && entitled) },
   "@/data/community-insights": { communityInsights: [] },
   "@/lib/community-store": { communityStore: () => ({
     publish: async input => { calls.push(input); return result; },
@@ -32,6 +35,12 @@ assert.match((await reportDiscussion({ message: "" }, report)).message, /sign in
 assert.equal(calls.length, 0);
 
 actor = { id: "actual-member" };
+assert.match((await publishDiscussion({ message: "" }, message)).message, /Pro or Lifetime Pro/);
+assert.match(await saveCommunityNickname("", nickname), /Pro or Lifetime Pro/);
+assert.equal(calls.length, 0, "A free member cannot write directly to the server action.");
+assert.equal((await reportDiscussion({ message: "" }, report)).ok, true);
+assert.deepEqual(calls.at(-1), [id, actor.id, "scam", "Looks like impersonation", false]);
+entitled = true;
 assert.equal((await publishDiscussion({ message: "" }, message)).status, "published");
 assert.equal(calls.at(-1).userId, actor.id);
 result = { ...result, status: "pending" };
@@ -48,9 +57,9 @@ assert.equal(await saveCommunityNickname("", nickname), "");
 assert.deepEqual(calls.at(-1), [actor.id, "Quiet Quill"]);
 assert.match(await saveCommunityNickname("", form({ nickname: "member@example.test" })), /nickname/i);
 assert.equal((await reportDiscussion({ message: "" }, report)).ok, true);
-assert.deepEqual(calls.at(-1), [id, actor.id, "scam", "Looks like impersonation"]);
+assert.deepEqual(calls.at(-1), [id, actor.id, "scam", "Looks like impersonation", true]);
 const before = calls.length;
 assert.notEqual((await reportDiscussion({ message: "" }, form({ id, reason: "unknown" }))).ok, true);
 assert.equal(calls.length, before);
 
-console.log("Community actions verify login before storage, derive actor from session, validate input, and separate pending from public.");
+console.log("Community actions verify free and paid publishing gates, visibility-aware reporting, server-derived identity, and moderation.");

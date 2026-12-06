@@ -2,12 +2,14 @@ import "server-only";
 import { communityLimits, linkRisk, type CommunityReportReason } from "@/lib/community-policy";
 import { getPgSql } from "@/lib/store/pg-store";
 
+// Published posts preceding this release boundary remain in the public archive.
+export const COMMUNITY_PUBLIC_CUTOVER = "2026-12-06T18:56:32.332Z";
 export const COMMUNITY_PAGE_SIZE = 20;
 export const COMMUNITY_REPLY_LIMIT = 200;
 export const COMMUNITY_MAX_DEPTH = 4;
 
 // These published posts establish the team accounts independently of editable nicknames.
-const announcementAuthorPosts = [
+export const COMMUNITY_SAMPLE_POSTS = [
   "189e2686-add2-4dcf-8a06-2bee464d14ff", // Wisconsin WIMS update
   "4f74ba0f-cb55-439d-8862-d698dff4f8af", // New Jersey exam update
   "2b8ea8e4-68d7-4df4-88fa-9f4bdb96f291", // Arizona journal update
@@ -60,14 +62,14 @@ type NewPost = {
   body: string;
 };
 
-export function communityStore(sql = getPgSql()) {
+export function communityStore(sql = getPgSql(), cutover = COMMUNITY_PUBLIC_CUTOVER) {
   const columns = (viewer: string | null) => sql`
     p.id, p.parent_id, p.title, p.body, p.depth, p.created_at,
     (p.deleted_at is not null or u.deleted_at is not null) as hidden,
     profile.nickname as author, to_jsonb(u)->>'avatar_url' as avatar_url, coalesce(p.user_id = ${viewer}, false) as mine,
     coalesce(l.liked, false) as liked, l.like_count, coalesce(r.reply_count, 0)::int as reply_count
   `;
-  const counts = (viewer: string | null) => sql`
+  const counts = (viewer: string | null, members: boolean) => sql`
     left join lateral (
       select count(*)::int as like_count, bool_or(cl.user_id = ${viewer}) as liked
       from community_likes cl join users liked_by on liked_by.id = cl.user_id and liked_by.deleted_at is null
@@ -77,14 +79,15 @@ export function communityStore(sql = getPgSql()) {
       select count(*)::int as reply_count
       from community_posts reply join users replied_by on replied_by.id = reply.user_id and replied_by.deleted_at is null
       where reply.thread_id = p.id and reply.deleted_at is null and reply.moderation_status = 'published'
+              and (${members} or reply.created_at < ${cutover}::timestamptz)
     ) r on true
   `;
 
   return {
-    async insightActivity(ids: readonly string[], viewer: string | null) {
+    async insightActivity(ids: readonly string[], viewer: string | null, members = false) {
       return sql<CommunityInsightActivity[]>`
         select target.id, l.likes, l.liked, c.comments
-        from unnest(${sql.array([...ids])}::text[]) as target(id)
+        from jsonb_array_elements_text((${JSON.stringify(ids)}::text)::jsonb) as target(id)
         cross join lateral (
           select count(*)::int as likes, coalesce(bool_or(reaction.user_id = ${viewer}), false) as liked
           from community_insight_likes reaction
@@ -96,10 +99,12 @@ export function communityStore(sql = getPgSql()) {
             select count(*) from community_posts reply
             join users reply_author on reply_author.id = reply.user_id and reply_author.deleted_at is null
             where reply.thread_id = root.id and reply.deleted_at is null and reply.moderation_status = 'published'
+              and (${members} or reply.created_at < ${cutover}::timestamptz)
           )), 0)::int as comments
           from community_posts root
           join users author on author.id = root.user_id and author.deleted_at is null
           where root.insight_id = target.id and root.parent_id is null and root.deleted_at is null and root.moderation_status = 'published'
+            and (${members} or root.created_at < ${cutover}::timestamptz)
         ) c
       `;
     },
@@ -119,17 +124,18 @@ export function communityStore(sql = getPgSql()) {
         await sql`delete from community_insight_likes where insight_id = ${insightId} and user_id = ${userId}`;
       }
     },
-    async list(insightId: string | null, viewer: string | null, page: number, announcements = false) {
+    async list(insightId: string | null, viewer: string | null, page: number, announcements = false, members = false) {
       const rows = await sql<Row[]>`
         select ${columns(viewer)}
         from community_posts p join users u on u.id = p.user_id
         left join community_profiles profile on profile.user_id = p.user_id
-        ${counts(viewer)}
+        ${counts(viewer, members)}
         where p.parent_id is null and p.insight_id is not distinct from ${insightId}
           and p.deleted_at is null and u.deleted_at is null and p.moderation_status = 'published'
+          and (${members} or p.created_at < ${cutover}::timestamptz)
           and (${insightId}::text is not null or exists (
             select 1 from community_posts team
-            where team.id in ${sql(announcementAuthorPosts)} and team.user_id = p.user_id
+            where team.id in ${sql(COMMUNITY_SAMPLE_POSTS)} and team.user_id = p.user_id
           ) = ${announcements})
         order by case when not ${announcements} then l.like_count + r.reply_count end desc,
           p.created_at desc, p.id desc
@@ -138,18 +144,42 @@ export function communityStore(sql = getPgSql()) {
       if (announcements) return { posts: rows.map(publicPost), more: false };
       return { posts: rows.slice(0, COMMUNITY_PAGE_SIZE).map(publicPost), more: rows.length > COMMUNITY_PAGE_SIZE };
     },
-    async thread(insightId: string | null, id: string, viewer: string | null) {
+    async samples() {
+      const rows = await sql<Row[]>`
+        select ${columns(null)}
+        from community_posts p join users u on u.id = p.user_id
+        left join community_profiles profile on profile.user_id = p.user_id
+        ${counts(null, false)}
+        where p.id in ${sql(COMMUNITY_SAMPLE_POSTS)} and p.parent_id is null
+          and p.deleted_at is null and u.deleted_at is null and p.moderation_status = 'published'
+          and p.created_at < ${cutover}::timestamptz
+        order by p.created_at desc, p.id desc
+      `;
+      return rows.map(publicPost);
+    },
+    async publicThread(insightId: string | null, id: string) {
+      const [row] = await sql`
+        select 1 from community_posts p join users u on u.id = p.user_id
+        where p.id = ${id} and p.insight_id is not distinct from ${insightId} and p.parent_id is null
+          and p.deleted_at is null and u.deleted_at is null and p.moderation_status = 'published'
+          and p.created_at < ${cutover}::timestamptz
+      `;
+      return Boolean(row);
+    },
+    async thread(insightId: string | null, id: string, viewer: string | null, members = false) {
       const rows = await sql<Row[]>`
         select ${columns(viewer)}
         from community_posts p join users u on u.id = p.user_id
         left join community_profiles profile on profile.user_id = p.user_id
-        ${counts(viewer)}
+        ${counts(viewer, members)}
         where (p.id = ${id} or p.thread_id = ${id}) and p.moderation_status = 'published'
+          and (${members} or p.created_at < ${cutover}::timestamptz)
           and exists (
             select 1 from community_posts root join users root_author on root_author.id = root.user_id
             where root.id = ${id} and root.parent_id is null
               and root.insight_id is not distinct from ${insightId}
               and root.deleted_at is null and root_author.deleted_at is null and root.moderation_status = 'published'
+              and (${members} or root.created_at < ${cutover}::timestamptz)
           )
         order by p.depth = 0 desc, p.created_at asc, p.id asc
       `;
@@ -163,7 +193,7 @@ export function communityStore(sql = getPgSql()) {
       });
       return { post: publicPost(rows[0]), replies };
     },
-    async member(userId: string) {
+    async member(userId: string, members = false) {
       const [[profile], warnings, pending] = await Promise.all([
         sql<{ nickname: string | null; banned: boolean }[]>`
           select nickname, banned from community_profiles where user_id = ${userId}`,
@@ -172,7 +202,7 @@ export function communityStore(sql = getPgSql()) {
           where target_user_id = ${userId} and action = 'warn' order by id desc limit 30`,
         sql<{ id: string; title: string | null; body: string; insight_id: string | null; thread_id: string | null; created_at: Date }[]>`
           select id, title, body, insight_id, thread_id, created_at from community_posts
-          where user_id = ${userId} and moderation_status = 'pending' and deleted_at is null
+          where ${members} and user_id = ${userId} and moderation_status = 'pending' and deleted_at is null
           order by created_at desc, id desc`,
       ]);
       return {
@@ -278,14 +308,14 @@ export function communityStore(sql = getPgSql()) {
         const inserted = await tx`
           insert into community_posts (id, user_id, insight_id, parent_id, thread_id, depth, title, body, moderation_status, created_at)
           values (${input.id}, ${input.userId}, ${input.insightId}, ${input.parentId}, ${threadId}, ${depth},
-            ${input.title}, ${input.body}, 'published', statement_timestamp())
+            ${input.title}, ${input.body}, 'published', greatest(statement_timestamp(), ${cutover}::timestamptz))
           on conflict (id) do nothing returning id
         `;
         if (!inserted.length) return { ok: false, code: "duplicate" } as const;
         return { ok: true, threadId: threadId ?? input.id, status: "published" } as const;
       });
     },
-    async report(postId: string, userId: string, reason: CommunityReportReason, note: string) {
+    async report(postId: string, userId: string, reason: CommunityReportReason, note: string, members = false) {
       return sql.begin(async (tx) => {
         await tx`select pg_advisory_xact_lock(hashtextextended(${`community-user:${userId}`}, 0))`;
         const [profile] = await tx`select banned from community_profiles where user_id = ${userId}`;
@@ -294,12 +324,14 @@ export function communityStore(sql = getPgSql()) {
         if (!target) return "missing" as const;
         const [root] = await tx`
           select p.id from community_posts p join users u on u.id = p.user_id and u.deleted_at is null
-          where p.id = ${String(target.root_id)} and p.deleted_at is null and p.moderation_status = 'published' for share of p
+          where p.id = ${String(target.root_id)} and p.deleted_at is null and p.moderation_status = 'published'
+            and (${members} or p.created_at < ${cutover}::timestamptz) for share of p
         `;
         if (!root) return "missing" as const;
         const [visible] = await tx`
           select p.id from community_posts p join users u on u.id = p.user_id and u.deleted_at is null
-          where p.id = ${postId} and p.deleted_at is null and p.moderation_status = 'published' for share of p
+          where p.id = ${postId} and p.deleted_at is null and p.moderation_status = 'published'
+            and (${members} or p.created_at < ${cutover}::timestamptz) for share of p
         `;
         if (!visible) return "missing" as const;
         const inserted = await tx`

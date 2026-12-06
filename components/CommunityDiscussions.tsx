@@ -3,8 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { communityInsights } from "@/data/community-insights";
 import { filterCommunitySources } from "@/lib/community-source-filter";
+import { communityState } from "@/lib/community-access";
+import { hasStatePro } from "@/lib/entitlements";
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { communityDiscussionPath } from "@/lib/community-links";
-import { communityStore, COMMUNITY_MAX_DEPTH, type CommunityInsightActivity, type CommunityPost } from "@/lib/community-store";
+import { communityStore, COMMUNITY_MAX_DEPTH, COMMUNITY_SAMPLE_POSTS, type CommunityInsightActivity, type CommunityPost } from "@/lib/community-store";
 import { paths } from "@/lib/paths";
 import { getSession } from "@/lib/session";
 import { CommunityComposer, CommunityLike, CommunityNickname, CommunityRemove, CommunityReport, CommunityShare } from "./CommunityPostForms";
@@ -31,6 +34,7 @@ function Message({ post }: { post: CommunityPost }) {
 type DiscussionActions = {
   signedIn: boolean;
   banned: boolean;
+  memberAccess: boolean;
   insightId: string | null;
   threadId: string | null;
   reportId: string | null;
@@ -45,10 +49,10 @@ function MessageActions({ post, context }: { post: CommunityPost; context: Discu
   if (post.deleted) return null;
   return (
     <>
-      {context.signedIn
+      {context.signedIn && context.memberAccess && !context.banned
         ? <CommunityLike id={post.id} likes={post.likes} liked={post.liked} target={post.title || `${post.author}’s message`} />
         : <span className="community-meta">{post.likes} {post.likes === 1 ? "like" : "likes"}</span>}
-      {post.mine && <CommunityRemove id={post.id} root={post.depth === 0} />}
+      {post.mine && context.memberAccess && <CommunityRemove id={post.id} root={post.depth === 0} />}
     </>
   );
 }
@@ -101,7 +105,7 @@ function Replies({ parentId, threadId, insightId, grouped, context }: {
             <MessageActions post={post} context={context} />
             {!context.banned && !post.deleted && post.depth < COMMUNITY_MAX_DEPTH && (
               <Link className="btn btn-ghost" href={communityDiscussionPath(insightId, threadId, 0, post.id)}>
-                Reply<span className="visually-hidden"> to {post.author}</span>
+                {context.memberAccess ? "Reply" : "Draft reply"}<span className="visually-hidden"> to {post.author}</span>
               </Link>
             )}
             <ReportAction post={post} context={context} />
@@ -126,6 +130,8 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
   const insights = insight ? [insight] : sources?.results ?? [];
   const heading = insight ? `Discussion: ${insight.title}` : "Community discussions";
   const session = await getSession();
+  const stateCode = await communityState(insightId);
+  const memberAccess = Boolean(session && await hasStatePro(session.id, stateCode));
   const accountScope = session ? createHash("sha256").update(session.id).digest("hex") : null;
   let member: Awaited<ReturnType<ReturnType<typeof communityStore>["member"]>> | null = null;
   let posts: CommunityPost[] = [];
@@ -139,13 +145,12 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
     try {
       const store = communityStore();
       const viewer = session?.id ?? null;
-      const account = viewer ? store.member(viewer) : null;
-      const insightActivity = insights.length ? store.insightActivity(insights.map((item) => item.id), viewer).catch(() => {
-        unavailable = true;
-        return null;
-      }) : null;
+      const account = viewer ? store.member(viewer, memberAccess) : null;
+      const insightActivity = insights.length
+        ? store.insightActivity(insights.map((item) => item.id), viewer, memberAccess).catch(() => null)
+        : null;
       if (threadId) {
-        const [thread, profile, counts] = await Promise.all([store.thread(insightId, threadId, viewer), account, insightActivity]);
+        const [thread, profile, counts] = await Promise.all([store.thread(insightId, threadId, viewer, memberAccess), account, insightActivity]);
         member = profile;
         activity = counts;
         if (thread) {
@@ -154,9 +159,11 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
         }
       } else {
         const [feed, highlights, team, profile, counts] = await Promise.all([
-          store.list(insightId, viewer, page),
-          overview && page > 0 ? store.list(null, viewer, 0) : null,
-          overview ? store.list(null, viewer, 0, true) : null,
+          !memberAccess && overview
+            ? store.samples().then(posts => ({ posts, more: false }))
+            : store.list(insightId, viewer, page, false, memberAccess),
+          memberAccess && overview && page > 0 ? store.list(null, viewer, 0, false, true) : null,
+          memberAccess && overview ? store.list(null, viewer, 0, true, true) : null,
           account,
           insightActivity,
         ]);
@@ -180,9 +187,16 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
   }
   const replyTarget = allReplies.find((post) => post.id === params.reply && !post.deleted && post.depth < COMMUNITY_MAX_DEPTH);
   const returnTo = communityDiscussionPath(insightId, threadId, page, replyTarget?.id);
-  const composerSignIn = signInFor(threadId && !replyTarget ? returnTo.split("#")[0] + "#reply-composer" : returnTo);
+  const upgradeQuery = new URLSearchParams(returnTo.split("#")[0].split("?")[1]);
+  if (sources) {
+    for (const [key, value] of Object.entries(sources.filters)) if (value) upgradeQuery.set(key, value);
+    if (sources.page > 1) upgradeQuery.set("sourcesPage", String(sources.page));
+  }
+  const upgradeReturn = paths.community + (upgradeQuery.size ? "?" + upgradeQuery : "") +
+    (threadId && posts.length ? "#reply-composer" : threadId ? "#community-discussions" : "#discussion-composer");
   const context = {
     signedIn: Boolean(session),
+    memberAccess,
     banned: member?.banned ?? false,
     insightId,
     threadId,
@@ -193,13 +207,13 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
     accountScope,
     hasNickname: Boolean(member?.nickname),
     banned: context.banned,
-    signIn: composerSignIn,
+    memberAccess,
   };
 
   return (
     <>
     <CommunityInsightFeed insights={insights} sources={sources} activity={activity} memberPosts={memberHighlights}
-      signedIn={context.signedIn} showHighlights={overview}
+      signedIn={memberAccess && !context.banned} showHighlights={overview}
       announcements={announcements.length ? (
         <CommunityAnnouncementPager titles={announcements.map(post => post.title ?? "Team announcement")}>
           {announcements.map(post => (
@@ -215,7 +229,12 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
         <Image src="/images/glass-demo/community-chat.png" alt="" width={72} height={48} sizes="72px" />
         <h2 id="community-discussions-heading">{heading}</h2>
       </div>
-      {insight && <p className="community-meta">Comments about this reviewed insight are written by members.</p>}
+      {!memberAccess && overview && <p className="community-meta">
+        Read a few sample discussions. Pro and Lifetime Pro unlock the full community, including posting and replies.
+      </p>}
+      {threadId && posts.length > 0 && !memberAccess && <p className="community-meta">
+        {COMMUNITY_SAMPLE_POSTS.includes(threadId) ? "Sample discussion" : "Public archive"}
+      </p>}
       {(threadId || insight) && (
         <div className="row community-navigation">
           {threadId && <Link href={communityDiscussionPath(insightId)}>Back to {insight ? "insight comments" : "discussions"}</Link>}
@@ -256,21 +275,23 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
                   <p className="community-meta">Visible only to you and moderators while under review.</p>
                 </details>
               )}
-              {!member.banned && <><CommunityNickname nickname={member.nickname} />
+              {memberAccess && !member.banned && <><CommunityNickname nickname={member.nickname} />
                 <Link href={`${paths.account}#profile-photo`}>Manage profile photo</Link></>}
             </div>
           )}
-          {!threadId && !context.banned && (
-            <div className="card">
+          {!threadId && !context.banned && memberAccess && (
+            <div className="card" id="discussion-composer">
               <CommunityComposer key={insightId ?? "general"} id={randomUUID()} insightId={insightId} parentId={null} {...composer}
                 label={insight ? "Post comment" : "Start a discussion"} />
             </div>
           )}
           {!posts.length && (
-            <p className="community-empty">{threadId ? "This discussion is unavailable." : page ? "There are no more posts." : "No posts yet. Start the conversation."}</p>
+            <p className="community-empty">{threadId ? (memberAccess ? "This discussion is unavailable." : "Open the full community with Pro or Lifetime Pro.")
+              : memberAccess && !page ? "No posts yet. Start the conversation." : "There are no posts to show here."}</p>
           )}
           {posts.map((post) => (
             <article key={post.id} className="card community-post" id={`community-message-${post.id}`}>
+              {!memberAccess && overview && <p className="kicker">Sample</p>}
               <Message post={post} />
               <PostActions post={post} context={context} />
               {threadId && (
@@ -279,13 +300,20 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
                   {!context.banned && <div id="reply-composer">
                     <CommunityComposer key={replyTarget?.id || post.id} id={randomUUID()} insightId={insightId}
                       parentId={replyTarget?.id ?? post.id} {...composer}
-                      label={replyTarget ? `Reply to ${replyTarget.author}` : "Post reply"} />
+                      label={replyTarget ? (memberAccess ? `Reply to ${replyTarget.author}` : `Draft a reply to ${replyTarget.author}`) : memberAccess ? "Post reply" : "Draft a reply"} />
                   </div>}
                 </>
               )}
             </article>
           ))}
-          {!threadId && (page > 0 || more) && (
+          {!threadId && !context.banned && !memberAccess && (
+            <div className="card" id="discussion-composer">
+              <CommunityComposer key={insightId ?? "general"} id={randomUUID()} insightId={insightId} parentId={null}
+                {...composer} label={insight ? "Draft a comment" : "Draft a discussion"} />
+            </div>
+          )}
+          {!memberAccess && <LearningUpgrade feature="community_insights" stateCode={stateCode} returnTo={upgradeReturn} />}
+          {!threadId && (memberAccess || !overview) && (page > 0 || more) && (
             <nav className="row community-navigation" aria-label="Discussion pages">
               {page > 0 && <Link href={communityDiscussionPath(insightId, null, page - 1)}>Previous page</Link>}
               {more && <Link href={communityDiscussionPath(insightId, null, page + 1)}>Next page</Link>}

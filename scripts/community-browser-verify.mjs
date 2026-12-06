@@ -12,12 +12,14 @@ import postgres from "postgres";
 const uriFile = process.env.COMMUNITY_VERIFY_DATABASE_FILE;
 assert.ok(uriFile, "Pass the isolated preview URL file as COMMUNITY_VERIFY_DATABASE_FILE.");
 const database = new URL((await readFile(uriFile, "utf8")).trim());
-assert.equal(database.hostname, "ep-still-voice-a74guk0q.ap-southeast-2.aws.neon.tech", "Use the isolated Neon preview endpoint.");
+const local = database.hostname === "localhost";
+assert.ok(local || database.hostname === "ep-still-voice-a74guk0q.ap-southeast-2.aws.neon.tech",
+  "Use local PostgreSQL or the isolated Neon preview endpoint.");
 const schema = "community_browser_" + randomUUID().replaceAll("-", "");
 const scopedUrl = new URL(database.href);
-scopedUrl.searchParams.set("options", "-c search_path=" + schema);
-const operator = postgres(database.href, { max: 1, ssl: "require", onnotice: () => {} });
-const fixture = postgres(scopedUrl.href, { max: 1, ssl: "require", onnotice: () => {} });
+if (!local) scopedUrl.searchParams.set("options", "-c search_path=" + schema);
+const operator = postgres(database.href, { max: 1, ssl: local ? false : "require", onnotice: () => {} });
+const fixture = postgres(scopedUrl.href, { max: 1, ssl: local ? false : "require", onnotice: () => {} });
 const root = process.cwd();
 const workspace = path.join(root, ".tools", schema);
 const { chromium } = await import(pathToFileURL(path.resolve(
@@ -26,6 +28,11 @@ const { chromium } = await import(pathToFileURL(path.resolve(
 const password = randomUUID();
 const writer = { id: "writer", email: "writer@example.test", name: "Private Writer Name" };
 const reader = { id: "reader", email: "reader@example.test", name: "Private Reader Name" };
+const freeReader = { id: "free-reader", email: "free-reader@example.test", name: "Private Free Reader Name" };
+const archiveId = "189e2686-add2-4dcf-8a06-2bee464d14ff";
+const archiveReplyId = randomUUID();
+const archiveTitle = "Historical community sample";
+const archiveReply = "Public reply published before membership access.";
 const moderator = { id: "moderator", email: "moderator@example.test", name: "Private Moderator Name" };
 let server;
 let browser;
@@ -43,9 +50,15 @@ async function availablePort() {
 }
 
 async function seed() {
-  await operator`create schema ${operator(schema)}`;
-  schemaCreated = true;
-  assert.equal((await fixture`select current_schema() as name`)[0].name, schema);
+  if (local) {
+    const [{ existing }] = await fixture`select count(*)::int as existing
+      from information_schema.tables where table_schema = 'public'`;
+    assert.equal(existing, 0, "Local browser testing needs an empty, disposable PostgreSQL database.");
+  } else {
+    await operator`create schema ${operator(schema)}`;
+    schemaCreated = true;
+  }
+  assert.equal((await fixture`select current_schema() as name`)[0].name, local ? "public" : schema);
   await fixture`create table schema_migrations (id text primary key, applied_at timestamptz not null default now())`;
   for (const file of (await readdir("db/migrations")).filter((name) => name.endsWith(".sql")).sort()) {
     const source = await readFile(path.join("db/migrations", file), "utf8");
@@ -55,12 +68,18 @@ async function seed() {
     });
   }
   const hash = bcrypt.hashSync(password, 4);
-  for (const user of [writer, reader, moderator]) {
+  for (const user of [writer, reader, freeReader, moderator]) {
     await fixture`insert into users (id, email, password_hash, name, email_verified)
       values (${user.id}, ${user.email}, ${hash}, ${user.name}, true)`;
   }
   await fixture`insert into entitlements (id, user_id, product_code, state, status, starts_at, provider, provider_order_id)
     values ('test-pro', ${writer.id}, 'all_state_pro_lifetime', 'ALL', 'active', now(), 'mock', 'test-pro')`;
+  await fixture`insert into entitlements (id, user_id, product_code, state, status, starts_at, expires_at, provider, provider_order_id)
+    values ('test-timed-pro', ${reader.id}, 'az_exam_pro_60d', 'AZ', 'active', now(), now() + interval '30 days', 'mock', 'test-timed-pro')`;
+  await fixture`insert into community_posts (id,user_id,title,body,created_at)
+    values (${archiveId}, ${moderator.id}, ${archiveTitle}, 'Public archive full body.', now() - interval '30 days')`;
+  await fixture`insert into community_posts (id,user_id,parent_id,thread_id,depth,body,created_at)
+    values (${archiveReplyId}, ${moderator.id}, ${archiveId}, ${archiveId}, 1, ${archiveReply}, now() - interval '30 days')`;
 }
 
 async function startApp() {
@@ -116,7 +135,7 @@ async function usingContext(viewport) {
   await context.route("https://**/*", (route) => route.abort());
   await context.addInitScript((accounts) => {
     for (const id of accounts) localStorage.setItem("notary-site-update:2026-11-18-announcements-and-exam-review:" + id, "seen");
-  }, [writer.id, reader.id, moderator.id]);
+  }, [writer.id, reader.id, freeReader.id, moderator.id]);
   return context;
 }
 
@@ -134,13 +153,15 @@ try {
   await page.getByRole("link", { name: "Community rules" }).waitFor();
   await page.getByLabel("Title (required)").fill(title);
   await page.getByLabel("Message (required)").fill(body);
-  await page.getByRole("link", { name: "Sign in to post" }).click();
-  await page.waitForURL("**/login/**");
+  assert.equal(await page.getByRole("button", { name: "Post discussion" }).count(), 0);
+  const upgrade = new URL(await page.getByRole("link", { name: "See 60-Day Pro" }).getAttribute("href"), base);
+  assert.equal(upgrade.searchParams.get("return_to"), "/community-insights/#discussion-composer");
+  await page.goto(base + "/login/?next=" + encodeURIComponent("/community-insights/#discussion-composer"));
   await signIn(page, writer);
-  await page.waitForURL("**/community-insights/#community-discussions");
+  await page.waitForURL("**/community-insights/#discussion-composer");
   await page.waitForFunction((value) => document.querySelector('textarea[name="body"]')?.value === value, body);
   assert.equal(await page.getByLabel("Title (required)").inputValue(), title);
-  assert.equal((await fixture`select count(*)::int as count from community_posts`)[0].count, 0, "Login must not auto-publish.");
+  assert.equal((await fixture`select count(*)::int as count from community_posts where body = ${body}`)[0].count, 0, "Login must not auto-publish.");
   if (process.env.COMMUNITY_VERIFY_NICKNAME_SCREENSHOT) {
     await page.locator(".community-member-panel").scrollIntoViewIfNeeded();
     await page.screenshot({ path: process.env.COMMUNITY_VERIFY_NICKNAME_SCREENSHOT });
@@ -154,17 +175,31 @@ try {
   const id = new URL(thread).searchParams.get("discussion");
   const guest = await usingContext({ width: 1440, height: 900 });
   const publicPage = await guest.newPage();
-  await publicPage.goto(thread);
-  await publicPage.getByText(/StudyWriter ·/).waitFor();
-  assert.doesNotMatch(await publicPage.locator("#community-discussions").innerText(), /Private Writer Name|writer@example/);
+  const privateResponse = await publicPage.goto(thread);
+  assert.match(privateResponse.headers()["cache-control"], /no-store|private/);
+  const privateHtml = await privateResponse.text();
+  assert.doesNotMatch(privateHtml, /My first study session/);
+  assert.match(privateHtml, /content="noindex, follow"/);
+  await publicPage.getByText("Open the full community with Pro or Lifetime Pro.").waitFor();
+  const archiveThread = url + "?discussion=" + archiveId;
+  await publicPage.goto(archiveThread);
+  assert.equal(await publicPage.locator('link[rel="canonical"]').getAttribute("href"), "https://arizonanotaryprep.com/community-insights/?discussion=" + archiveId);
+  await publicPage.getByRole("heading", { name: archiveTitle }).waitFor();
+  await publicPage.getByText(archiveReply, { exact: true }).waitFor();
+  assert.equal(await publicPage.getByRole("button", { name: "Post reply" }).count(), 0);
   const replyBody = "The practice questions helped me see which topics need work.";
   await publicPage.getByLabel("Message (required)").fill(replyBody);
-  await publicPage.getByRole("link", { name: "Sign in to post" }).click();
-  await publicPage.waitForURL("**/login/**");
+  const replyUpgrade = new URL(await publicPage.getByRole("link", { name: "See 60-Day Pro" }).getAttribute("href"), base);
+  assert.equal(replyUpgrade.searchParams.get("return_to"), "/community-insights/?discussion=" + archiveId + "#reply-composer");
+  await publicPage.goto(base + "/login/?next=" + encodeURIComponent(archiveThread.replace(base, "") + "#reply-composer"));
   await signIn(publicPage, reader);
   await publicPage.waitForURL(/\/community-insights\/\?discussion=.*#reply-composer/);
   await publicPage.waitForFunction((value) => document.querySelector('textarea[name="body"]')?.value === value, replyBody);
   await setupNickname(publicPage, "FocusedReader");
+  await publicPage.goto(thread);
+  await publicPage.getByText(/StudyWriter ·/).waitFor();
+  assert.doesNotMatch(await publicPage.locator("#community-discussions").innerText(), /Private Writer Name|writer@example/);
+  await publicPage.getByLabel("Message (required)").fill(replyBody);
   await publicPage.getByRole("button", { name: "Post reply", exact: true }).click();
   await publicPage.locator(".community-post .community-message").filter({ hasText: replyBody }).waitFor();
   const [{ id: replyId }] = await fixture`select id::text from community_posts where thread_id = ${id}`;
@@ -186,12 +221,12 @@ try {
   assert.equal((await fixture`select count(*)::int as count from community_reports where post_id = ${replyId}`)[0].count, 1);
   const outsider = await usingContext({ width: 390, height: 844 });
   const reportingPage = await outsider.newPage();
-  await reportingPage.goto(thread);
-  await reportingPage.locator("#community-message-" + id + " > .row").getByRole("link", { name: "Report" }).click();
+  await reportingPage.goto(archiveThread);
+  await reportingPage.locator("#community-message-" + archiveId + " > .row").getByRole("link", { name: "Report" }).click();
   await reportingPage.waitForURL("**/login/**");
-  await signIn(reportingPage, reader);
-  await reportingPage.waitForURL((value) => value.searchParams.get("report") === id && value.hash === "#community-message-" + id);
-  const rootReport = reportingPage.locator("#community-message-" + id + " > .row details.community-report");
+  await signIn(reportingPage, freeReader);
+  await reportingPage.waitForURL((value) => value.searchParams.get("report") === archiveId && value.hash === "#community-message-" + archiveId);
+  const rootReport = reportingPage.locator("#community-message-" + archiveId + " > .row details.community-report");
   await rootReport.locator("summary").waitFor();
   assert.ok(await rootReport.evaluate((node) => node.open));
   await reportingPage.getByRole("button", { name: /open account menu/i }).waitFor();
@@ -206,7 +241,7 @@ try {
   }
   await rootReport.getByRole("button", { name: "Send report" }).click();
   await rootReport.getByRole("status").filter({ hasText: /report/i }).waitFor();
-  assert.equal((await fixture`select count(*)::int as count from community_reports where post_id = ${id}`)[0].count, 1);
+  assert.equal((await fixture`select count(*)::int as count from community_reports where post_id = ${archiveId}`)[0].count, 1);
   assert.doesNotMatch(await reportingPage.locator("#community-discussions").innerText(), /Fixture report note|writer@example/);
   const denied = await publicPage.goto(base + "/admin/community/");
   assert.equal(denied?.status(), 403, "Server denies the community dashboard to an ordinary account.");
@@ -258,8 +293,10 @@ try {
   assert.doesNotMatch(await (await outsider.request.get(thread)).text(), /My first study session|practice questions helped/);
   await moderate(id, "restore", "Restore root fixture after manual review.");
   const publicRestored = await (await outsider.request.get(thread)).text();
-  assert.match(publicRestored, /My first study session/);
-  assert.doesNotMatch(publicRestored, /practice questions helped/);
+  assert.doesNotMatch(publicRestored, /My first study session|practice questions helped/);
+  const memberRestored = await (await mobile.request.get(thread)).text();
+  assert.match(memberRestored, /My first study session/);
+  assert.doesNotMatch(memberRestored, /practice questions helped/);
   await moderate(pendingId, "approve", "Reviewed the fixture link.");
   assert.ok((await (await outsider.request.get(pendingUrl)).text()).includes(pendingBody));
   await moderate(id, "warn", "Fixture moderation warning.");

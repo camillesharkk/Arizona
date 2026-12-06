@@ -45,7 +45,7 @@ function arcPosition(index: number, count: number) {
   };
 }
 
-function CommunityIntro() {
+function CommunityIntro({ memberAccess }: { memberAccess: boolean }) {
   return (
     <header className="home-section community-intro">
       <h1>Community Insights</h1>
@@ -55,7 +55,7 @@ function CommunityIntro() {
       {communityInsightsUpdatedAt && <p className="home-editorial-date">Manually reviewed · Last updated{" "}
         <time dateTime={communityInsightsUpdatedAt}>{communityInsightsUpdatedAt}</time>
       </p>}
-      <a className="btn btn-ghost" href="#community-discussions">Share your experience</a>
+      <a className="btn btn-ghost" href="#community-discussions">{memberAccess ? "Share your experience" : "Explore sample discussions"}</a>
     </header>
   );
 }
@@ -96,7 +96,7 @@ export function CommunityInsightFeed({ insights, activity, memberPosts, signedIn
     <>
       {spotlight.length > 0 ? (
         <section className="community-spotlight" aria-labelledby="community-featured-heading">
-          <CommunityIntro />
+          <CommunityIntro memberAccess={signedIn} />
           <h2 className="visually-hidden" id="community-featured-heading">{activity ? "Most active in our community" : "Featured study insights"}</h2>
           <ul className="community-spotlight-track" role="list">
             {spotlight.map((item, index) => {
@@ -118,7 +118,7 @@ export function CommunityInsightFeed({ insights, activity, memberPosts, signedIn
             })}
           </ul>
         </section>
-      ) : <CommunityIntro />}
+      ) : <CommunityIntro memberAccess={signedIn} />}
       {(sources || reviewed.length > 0 || announcements) && <section className="community-editorial home-section" id="community-insights" aria-labelledby="community-editorial-heading">
         <h2 id="community-editorial-heading">External discussions</h2>
         {sources && <CommunitySourceControls sources={sources} />}
@@ -144,7 +144,7 @@ export function CommunityInsightFeed({ insights, activity, memberPosts, signedIn
                   {signedIn && activity && <CommunityLike id={insight.id} target={insight.title} insight liked={activity.liked} likes={activity.likes} />}
                   {!signedIn && activity && <span className="community-meta">{activity.likes} {activity.likes === 1 ? "like" : "likes"}</span>}
                   <Link className="btn btn-ghost" href={communityDiscussionPath(insight.id)}>
-                    {activity?.comments ? `${activity.comments} ${activity.comments === 1 ? "comment" : "comments"}` : "Comment"}
+                    {activity?.comments ? `${activity.comments} ${activity.comments === 1 ? "comment" : "comments"}` : signedIn ? "Comment" : "Discussion"}
                     <span className="visually-hidden"> on {insight.title}</span>
                   </Link>
                   <CommunityShare href={communityDiscussionPath(insight.id)} label="Share" />

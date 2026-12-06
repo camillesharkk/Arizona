@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { communityInsights } from "@/data/community-insights";
+import { communityState } from "@/lib/community-access";
+import { hasStatePro } from "@/lib/entitlements";
 import { communityDiscussionPath } from "@/lib/community-links";
 import { communityLimits, communityReportReasons, nicknameValue, unreadableCommunityText } from "@/lib/community-policy";
 import { communityStore } from "@/lib/community-store";
@@ -37,6 +39,7 @@ export async function publishDiscussion(_prior: PublishDiscussionResult, form: F
   if (!parsed.success) return { message: "Use 3–100 characters for a title and 3–1,600 for the message." };
   const { insightId, parentId, title, body, id } = parsed.data;
   if (insightId !== null && !communityInsights.some((item) => item.id === insightId)) return { message: "This study insight is unavailable." };
+  if (!(await hasStatePro(session.id, await communityState(insightId)))) return { message: "Pro or Lifetime Pro is required to post. Your draft stays in this tab." };
   if (Boolean(title) !== (parentId === null && insightId === null)) return { message: "Check the discussion title and try again." };
   if (unreadableCommunityText.test(body) || (title && unreadableCommunityText.test(title))) {
     return { message: "Remove unreadable characters and try again." };
@@ -73,6 +76,7 @@ export async function publishDiscussion(_prior: PublishDiscussionResult, form: F
 export async function saveCommunityNickname(_prior: string, form: FormData): Promise<string> {
   const session = await getSession();
   if (!session) return "Sign in again to save a nickname.";
+  if (!(await hasStatePro(session.id, await communityState(null)))) return "Pro or Lifetime Pro is required to change community settings.";
   if (!process.env.DATABASE_URL) return "Community settings are temporarily unavailable.";
   const raw = form.get("nickname");
   const nickname = typeof raw === "string" && raw.length <= 128 ? nicknameValue(raw) : null;
@@ -102,7 +106,8 @@ export async function reportDiscussion(_prior: CommunityReportResult, form: Form
   }
   try {
     const { id, reason, note } = parsed.data;
-    const outcome = await communityStore().report(id, session.id, reason, note);
+    const members = await hasStatePro(session.id, await communityState(null));
+    const outcome = await communityStore().report(id, session.id, reason, note, members);
     if (outcome === "reported") return { ok: true, message: "Report received. Thank you." };
     if (outcome === "duplicate") return { ok: true, message: "You already reported this message." };
     if (outcome === "banned") return { message: "Your community access is restricted." };
@@ -121,6 +126,7 @@ const postAction = z.discriminatedUnion("kind", [
 export async function changeDiscussion(_prior: string, form: FormData): Promise<string> {
   const session = await getSession();
   if (!session) return "Sign in again to continue.";
+  if (!(await hasStatePro(session.id, await communityState(null)))) return "Pro or Lifetime Pro is required for this action.";
   if (!process.env.DATABASE_URL) return "Discussions are temporarily unavailable.";
   const parsed = postAction.safeParse({ kind: form.get("kind"), id: form.get("id"), value: form.get("value") });
   if (!parsed.success) return "This discussion action is invalid.";
