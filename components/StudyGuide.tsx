@@ -1,3 +1,4 @@
+import { GuideFactsProvider, GuideKeyFacts } from "@/components/GuideKeyFacts";
 import { MemberCopy } from "@/components/MemberCopy";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -34,7 +35,7 @@ export function StudyGuide({ stateCode, title, lede, introduction, chapters, sit
   purchaseEnabled?: boolean;
 }) {
   return (
-    <StudyProgressProvider key={stateCode}><main className="wrap hero">
+    <StudyProgressProvider key={stateCode}><GuideFactsProvider stateCode={stateCode}><main className="wrap hero">
       <p className="kicker">Study Guide</p>
       <h1>{title}</h1>
       <p className="lede">{lede}</p>
@@ -63,10 +64,7 @@ export function StudyGuide({ stateCode, title, lede, introduction, chapters, sit
             {section.source && <p className="notice"><a href={section.source.url}>{section.source.title}</a></p>}
           </div>)}
           {chapter.example && <section className="explain"><h3>{chapter.example.heading}</h3><p>{chapter.example.body}</p></section>}
-          <h3>Key facts</h3>
-          <div className="grid grid-3">
-            {chapter.keyFacts.map((fact) => <div className="stat" key={fact}><span>{fact}</span></div>)}
-          </div>
+          <GuideKeyFacts chapter={chapter.id} title={chapter.title} facts={chapter.keyFacts} />
           <p className="notice">Official source: <a href={chapter.source.url}>{chapter.source.title}</a>{chapter.source.reference ? ` · ${chapter.source.reference}` : ""}</p>
           {!!chapter.references?.length && <p className="notice">Also consult: {chapter.references.map((source, index) => <span key={source.url}>{index > 0 ? " · " : ""}<a href={source.url}>{source.title}</a></span>)}</p>}
           {chapter.afterSource}
@@ -83,6 +81,6 @@ export function StudyGuide({ stateCode, title, lede, introduction, chapters, sit
         {purchaseEnabled ? <><p>{stateCode === "CA" || stateCode === "HI" ? "Keep using the free question bank. Pro adds repeat full practice and a higher AI Tutor allowance." : "Use Pro to practice more questions on the topics in this guide and prepare with full practice exams."}</p>
         <p><Link href={sitePaths.pricing}>Explore Pro</Link></p></> : <p><Link href={`${sitePaths.practice}?mode=quick`}><MemberCopy member={<>Start Member Practice</>}>Start Free Practice</MemberCopy></Link></p>}
       </section>
-    </main></StudyProgressProvider>
+    </main></GuideFactsProvider></StudyProgressProvider>
   );
 }

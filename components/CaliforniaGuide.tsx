@@ -1,5 +1,6 @@
 "use client";
 
+import { GuideFactsProvider, GuideKeyFacts } from "@/components/GuideKeyFacts";
 import { fetchAccount } from "@/lib/client-account";
 
 import { useEffect, useMemo, useState } from "react";
@@ -106,7 +107,7 @@ export function CaliforniaGuide({ state = "CA" }: { state?: "CA" | "HI" } = {}) 
   }
 
   return (
-    <>
+    <GuideFactsProvider key={state} stateCode={state}>
       <div className="row space">
         <p className="kicker">Study Guide</p>
         <button className="btn btn-ghost" type="button" onClick={() => { setOpen((value) => !value); setError(""); }}>
@@ -184,6 +185,7 @@ export function CaliforniaGuide({ state = "CA" }: { state?: "CA" | "HI" } = {}) 
             <h3>{item.exampleTitle}</h3>
             <p>{item.example}</p>
           </section>
+          <GuideKeyFacts chapter={item.id} title={item.title} facts={[item.rule, item.exception]} />
           <p className="notice">Official source: <a href={item.sourceUrl}>{item.sourceLabel}</a></p>
           <div className="row">
             <button className={`chip ${reads.includes(item.id) ? "on" : ""}`} type="button" onClick={() => toggle(item.id, "reads")}>
@@ -199,6 +201,6 @@ export function CaliforniaGuide({ state = "CA" }: { state?: "CA" | "HI" } = {}) 
       ))}
       <p><Link className="btn btn-primary" href={paths.daily}>Continue to Daily Study</Link></p>
       {!signedIn ? <p className="notice">Chapter progress on this browser stays with this browser until you sign in.</p> : null}
-    </>
+    </GuideFactsProvider>
   );
 }
