@@ -192,7 +192,7 @@ const existingGuides: SeoGuide[] = [
     description: "A one-page Arizona notary exam cram sheet: eligibility, ID, fees, conflicts, RON, and the practice-test target. Confirm the live SOS exam format before test day.",
     kicker: "Cram sheet",
     h1: "Arizona Notary Exam Cram Sheet",
-    lede: "Use this as a last pass, then take a timed practice exam. It is a checklist of rules checked in statute. It is not the SOS manual, and these are not official exam questions.",
+    lede: "Use this as a last pass, then take a timed practice exam. It is a checklist of rules checked in statute.",
     checked: `${officialExamChecked} Eligibility, bond, identification, the fee statute, the stamp, the spouse conflict, remote notarization, the journal, and the deed thumbprint were read on azleg.gov on October 19, 2026. The $10 notarial-act ceilings were checked in the official Arizona Administrative Code R2-12-1102 on November 19, 2026.`,
     sections: [
       {
@@ -313,7 +313,7 @@ const existingGuides: SeoGuide[] = [
       },
       {
         heading: "Treating a practice pass as a commission",
-        body: "Questions on this site are independent practice items. A.R.S. § 41-269 still requires the oath and the $5,000 surety bond before the Secretary of State issues a commission. Do not stamp a document because Quick 10 went well.",
+        body: "A.R.S. § 41-269 requires the oath and the $5,000 surety bond before the Secretary of State issues a commission.",
         sourceId: "ars_41_269",
         href: paths.become,
         hrefLabel: "How to become a notary",

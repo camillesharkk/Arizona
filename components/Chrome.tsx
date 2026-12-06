@@ -246,7 +246,7 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
   return (
     <footer className="footer">
       <div className="wrap footer-bar">
-        <p className="footer-brand"><BrandMark size={26} lazy />Notary Exam Prep. Independent practice.</p>
+        <p className="footer-brand"><BrandMark size={26} lazy />Notary Exam Prep</p>
         <nav className="footer-links" aria-label="Help and legal">
           {state ? (
             <>
@@ -266,7 +266,6 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
           <Link href={paths.terms}>Terms</Link>
           <Link href={paths.refund}>Refund Policy</Link>
           <Link href={paths.affiliate}>Affiliate Disclosure</Link>
-          <Link href={paths.disclaimer}>Disclaimer</Link>
           <Link href={paths.contact}>Contact</Link>
         </nav>
       </div>

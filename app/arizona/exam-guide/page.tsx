@@ -28,7 +28,7 @@ export default function ExamGuidePage() {
       <p className="kicker">Exam Prep · Plan your study</p>
       <h1>Arizona Notary Exam Prep: A 7-Step Plan</h1>
       <p className="lede">Start with a short diagnostic, learn the rules, then use a timed test to find what still needs work. Follow one step per day or spread the steps over a longer period.</p>
-      <p>This is a suggested study schedule, not an official course or a guarantee of passing. The <Link href={paths.study}><MemberCopy member={<>core Study Guide is available to all learners</>}>core Study Guide is free</MemberCopy></Link>; <Link href={paths.practice}>Practice Test</Link> handles the questions and results.</p>
+      <p>The <Link href={paths.study}><MemberCopy member={<>core Study Guide is available to all learners</>}>core Study Guide is free</MemberCopy></Link>; <Link href={paths.practice}>Practice Test</Link> handles the questions and results.</p>
       <PrepCtas />
       {steps.map((step, index) => <section key={step.title} className="card" style={{ marginTop: 18 }} id={`step-${index + 1}`}>
         <h2>{step.title}</h2>
@@ -39,14 +39,14 @@ export default function ExamGuidePage() {
       </section>)}
       <section className="card" style={{ marginTop: 18 }}>
         <h2>Use the official format to plan your time</h2>
-        <p>The SOS exam notice checked on {officialExam.checkedOn} says {officialExam.questionCount} questions, {officialExam.timeLimitMinutes} minutes, and {officialExam.passingScorePercent}% to pass. This site’s Full {examConfig.questionCount} uses those same counts as practice. It is not the official exam, and A.R.S. § 41-270 does not set the counts. About 80 seconds per question is a pacing estimate, not an official limit.</p>
+        <p>The SOS exam notice checked on {officialExam.checkedOn} says {officialExam.questionCount} questions, {officialExam.timeLimitMinutes} minutes, and {officialExam.passingScorePercent}% to pass. This site’s Full {examConfig.questionCount} uses those same counts as practice. A.R.S. § 41-270 does not set the counts. An even pace is about 80 seconds per question.</p>
         <p>The notice says the {officialExam.manualTitle} is built into the exam. A physical copy is not allowed. The Secretary of State commissions notaries, and {officialExam.provider} administers the exam cited in the current notice. The New Notary page still contains an older {officialExam.legacyProviderStillOnPage} block. A third-party training school is not named as required.</p>
         <p>The notice lists ${officialExam.examFeeUsd} for every proctored exam, up to {officialExam.attemptsBeforeWait} attempts, then a {officialExam.waitDaysAfterLimit}-day wait. The filing page lists a ${officialExam.applicationFeeUsd} standard application fee. The ${officialExam.bondUsd} bond is a separate statutory assurance. <a href={examConfig.officialExamUrl}>Read the live SOS exam notice</a> before you pay or book.</p>
       </section>
       <section className="card" style={{ marginTop: 18 }}>
         <h2>What to do after a practice pass</h2>
-        <p>Check that you can explain why the alternatives are wrong, especially on repeated questions. If you cannot, return to the matching guide chapter. A practice score cannot predict an official result.</p>
-        <p>Passing the official exam is one part of commissioning. Follow the <Link href={paths.become}>commission application checklist</Link> for the bond, oath and filing process; do not start notarizing on the strength of a practice score.</p>
+        <p>Check that you can explain why the alternatives are wrong, especially on repeated questions. If you cannot, return to the matching guide chapter.</p>
+        <p>Passing the official exam is one part of commissioning. Follow the <Link href={paths.become}>commission application checklist</Link> for the bond, oath and filing process.</p>
         <p>More answers: <Link href={paths.howHard}>how hard is the exam</Link>, <Link href={paths.passingScore}>passing score</Link>, <Link href={paths.examFaq}>FAQ</Link>, <Link href={paths.cram}>cram sheet</Link>.</p>
       </section>
     </main>

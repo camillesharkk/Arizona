@@ -44,11 +44,11 @@ export default function Page() {
         <strong>
           The practice bank has {counts.published} questions. {counts.free}<MemberCopy member={<> are available to all learners. Each Full 45 draws </>}> are free. Each Full 45 draws </MemberCopy>{CA_EXAM.questionCount} questions, scores {CA_EXAM.scoredCount}, and allows {CA_EXAM.timeLimitMinutes} minutes.
         </strong>{" "}<MemberCopy member={<>
-        Quick 10 is available and shows each explanation immediately. The official exam is a separate closed-book CPS HR test. These questions are practice, not released exam items.
+        Quick 10 is available and shows each explanation immediately. CPS HR administers the closed-book exam.
       </>}>
-        Quick 10 is free and shows each explanation immediately. The official exam is a separate closed-book CPS HR test. These questions are practice, not released exam items.
+        Quick 10 is free and shows each explanation immediately. CPS HR administers the closed-book exam.
       </MemberCopy></p>
-      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Full 45 gives you {CA_EXAM.timeLimitMinutes} minutes and hides explanations until you submit. Forty items are scored and five are unscored. The site study route uses {CA_EXAM.studyCutoff} of 10 on Quick 10. That cutoff is not the official scaled score.</PracticeOverview>
+      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Full 45 gives you {CA_EXAM.timeLimitMinutes} minutes and hides explanations until you submit. Forty items are scored and five are unscored. Quick 10 uses {CA_EXAM.studyCutoff} of 10 to recommend the next study step.</PracticeOverview>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
         <StatePracticeLaunch stateCode="CA" />
       </Suspense>

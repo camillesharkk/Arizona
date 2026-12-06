@@ -8,7 +8,7 @@ import { paths } from "@/lib/paths";
 export const metadata = pageMeta({
   title: "Arizona Notary Study Resources",
   description:
-    "How the free 10-question check, full practice exam, topic practice, and guides fit together. Independent of the Arizona Secretary of State.",
+    "How the free 10-question check, full practice exam, topic practice, and guides fit together.",
   path: paths.resources,
 });
 

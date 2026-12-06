@@ -25,7 +25,6 @@ export const metadata = pageMeta({
 
 const faqs = [
   { q: "Is Pro a subscription?", a: `No. 60-Day Pro is a one-time payment of ${formatUsd(STANDARD_PRICE_CENTS)} at standard price. Eligible new members may pay ${formatUsd(NEWCOMER_PRICE_CENTS)} within ${NEWCOMER_HOURS} hours of verifying their email. If you add 60 days while Pro is active, the extra time starts after your current expiration. Lifetime Pro is a separate one-time plan with no expiration. Neither plan automatically renews.` },
-  { q: "Is this the official state exam?", a: "No. These are independently written practice questions with explanations and references. Register for official exams or required training through your state’s approved channels." },
   { q: "What is the refund policy?", a: `For 60-Day Pro, you may request a refund within ${REFUND_HOURS} hours of purchase if you have not used a Pro-only feature. Lifetime Pro has a separate ${formatUsd(EXAM_GUARANTEE_CENTS)} exam guarantee fee that can be refunded after an eligible failed official exam. ${ONE_TIME_DISCOUNT_NOTICE} ${REFERRAL_PROMOTION_NOTICE}` },
   { q: "Can I share my Pro account?", a: "Pro access is for the personal use of the account holder. Account sharing or resale is not permitted." },
   { q: "Who collects payment?", a: "Paddle is the Merchant of Record. Paddle collects payment and handles applicable taxes at checkout. Both Pro plans are one-time purchases with no automatic renewal." },

@@ -50,7 +50,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.privacy,
     paths.terms,
     paths.refund,
-    paths.disclaimer,
     "/lifetime/",
     paths.community,
     "/reviews/",

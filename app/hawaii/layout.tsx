@@ -7,7 +7,7 @@ const counts = hiQuestionCounts();
 
 export const metadata: Metadata = {
   title: { absolute: "Hawaii Notary Exam Practice" },
-  description: `${counts.published} Hawaii notary practice questions and ${hiCards.length} study cards. Independent of the Hawaii Department of the Attorney General.`,
+  description: `${counts.published} Hawaii notary practice questions and ${hiCards.length} study cards.`,
   robots: { index: true, follow: true },
 };
 

@@ -11,7 +11,7 @@ const origin = canonicalUrl().slice(0, -1);
 
 export function defaultGraph() {
   const description =
-    "Independent notary practice and study guides for supported U.S. states.";
+    "Notary practice and study guides for supported U.S. states.";
   return {
     "@context": "https://schema.org",
     "@graph": [

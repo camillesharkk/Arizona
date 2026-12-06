@@ -808,7 +808,7 @@ const rows: Row[] = [
       "CPS HR uses the Arizona 80 percent rule",
     ],
     correct: 1,
-    why: "CPS HR says the scaled score converts the raw score onto a common scale and is not calculated by dividing the number correct by the number of questions. This site's raw count is study feedback only.",
+    why: "CPS HR says the scaled score converts the raw score onto a common scale and is not calculated by dividing the number correct by the number of questions.",
     source: "https://cpshr.us/services/california-notary-exam-2/notary-exam-information/",
   },
   {

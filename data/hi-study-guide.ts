@@ -29,7 +29,7 @@ export const hiGuideChapters: HiGuideChapter[] = [
     title: "Application and exam",
     summary: "Apply online. After approval, take a written closed-book exam. Eighty percent passes. Question count and time are not published in the rule.",
     rule: "HAR §5-11-32 sets the written exam, the eighty-percent minimum, written results within 30 days, a $25 no-show, reschedule fees of $15 or $20, a 14-day first retake, and a 90-day wait after a second failure. HAR §5-11-33 names the subjects and does not assign weights.",
-    exception: "The AG page's example statute list is not identical to §5-11-33. Use each list for what it actually says. This site's 50-question practice is not the official form.",
+    exception: "The AG page's example statute list is not identical to §5-11-33. Use each list for what it actually says.",
     exampleTitle: "Example: a missed Wednesday seat",
     example: "The applicant does not appear and did not ask to move the seat. The rule requires a new application with updated letters and the $25 no-show fee. The next date comes from the live scheduler, not from a printed guess.",
     sourceLabel: "HAR §5-11-32 and the AG notary page",

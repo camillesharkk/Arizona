@@ -32,7 +32,7 @@ export function buildTutorInstructions(mode: TutorMode, pinCite: string, state: 
     "If the supplied context does not establish the answer, say so.",
     `Prefer the supplied ${state === "AZ" ? "A.R.S. pin-cite" : "official reference"}: ${pinCite}.`,
     `Do not imply affiliation with the ${name} licensing authority.`,
-    "Educational exam-prep only, not legal advice.",
+    "Explain the supplied study question and rule directly. Avoid boilerplate disclaimers and keep the answer within the exam-prep scenario.",
     "Return plain text only.",
     "Do not use Markdown.",
     "Do not use *, **, #, backticks, markdown headings or markdown emphasis.",

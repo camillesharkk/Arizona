@@ -42,7 +42,7 @@ export const caArticles: StateArticle[] = [
       },
       {
         heading: "A useful next sitting",
-        body: "The largest scored block is misconduct and fees. A second attempt that only rereads the appointment checklist leaves that block untouched. Use the missed-question list from a full practice exam, then reread the handbook section that matches the miss. This site’s practice score is not a CPS HR scaled score.",
+        body: "The largest scored block is misconduct and fees. A second attempt that only rereads the appointment checklist leaves that block untouched. Use the missed-question list from a full practice exam, then reread the handbook section that matches the miss.",
       },
     ],
     endCta: { href: `${caPaths.practice}?mode=quick`, label: "Start a free Quick 10", placement: "end", targetMode: "quick" },
@@ -79,7 +79,7 @@ export const caArticles: StateArticle[] = [
       },
       {
         heading: "What this site is not",
-        body: "A practice item on this site is original. It is not a released CPS HR question, and a practice percent is not the scaled score of 70. The official exam remains the proctored closed-book exam.",
+        body: "Practice results show your raw score. To pass the proctored, closed-book CPS HR exam, you need a scaled score of at least 70.",
       },
     ],
     endCta: { href: `${caPaths.practice}?mode=quick`, label: "Start Quick 10 closed-book", placement: "end", targetMode: "quick" },
@@ -97,7 +97,7 @@ export const caArticles: StateArticle[] = [
     description: "The California notary exam is a one-hour closed-book test. Difficulty comes from the scaled score, the 15 misconduct-and-fee items, and rules that look alike.",
     h1: "How Hard Is the California Notary Exam? Check Your Readiness",
     kicker: "Readiness",
-    lede: "It is a one-hour closed-book multiple-choice exam. CPS HR does not publish a pass rate, and this site does not invent one. The hard part is applying a specific rule under a time limit, then clearing a scaled score of 70 that is not a percent of the questions.",
+    lede: "It is a one-hour closed-book multiple-choice exam. CPS HR does not publish a pass rate. The hard part is applying a specific rule under a time limit, then clearing a scaled score of 70 that is not a percent of the questions.",
     checked: "CPS HR notary exam information, read November 7, 2026, for the item counts, the hour, the closed-book format, and the scaled score.",
     ledeCta: { href: `${caPaths.practice}?mode=quick`, label: "Check 10 questions", placement: "lede", targetMode: "quick" },
     sections: [
@@ -107,7 +107,7 @@ export const caArticles: StateArticle[] = [
       },
       {
         heading: "A readiness check that stays honest",
-        body: "Eight of ten on Quick 10 only chooses the next chapter on this site. It is not a scaled 70. A full practice exam uses 40 scored items and 5 unscored items in 60 minutes. Read the explanations you missed. If the miss is “I would have looked that up,” treat it as unlearned: the official exam is closed book.",
+        body: "Eight of ten on Quick 10 only chooses the next chapter on this site. A full practice exam uses 40 scored items and 5 unscored items in 60 minutes. Read the explanations you missed. If the miss is “I would have looked that up,” treat it as unlearned: the official exam is closed book.",
         points: [
           "Personal knowledge does not replace satisfactory evidence.",
           "An acknowledgment does not require you to have watched the original signing. A jurat does require a signature in your presence and an oath.",
@@ -131,7 +131,7 @@ export const caArticles: StateArticle[] = [
     description: "A seven-day California notary study plan: the approved course is separate, and each day pairs one handbook topic with practice questions.",
     h1: "California Notary Exam Study Plan: A 7-Day Schedule",
     kicker: "7-day plan",
-    lede: "Use seven days to learn the rules you must recall closed-book. Finish the Secretary of State-approved course on its own schedule. This plan does not replace that course, and this site does not issue the course certificate.",
+    lede: "Use seven days to learn the rules you must recall closed-book. Finish the Secretary of State-approved course on its own schedule.",
     checked: "Course length is Government Code section 8201, read November 7, 2026, and the January 2026 handbook, pages 7 and 24–25. Exam format is the CPS HR page read the same day.",
     ledeCta: { href: caPaths.daily, label: "Open daily study", placement: "lede", targetMode: "daily" },
     sections: [
@@ -257,7 +257,7 @@ export const caArticles: StateArticle[] = [
     description: "California requires a Secretary of State-approved course and a separate CPS HR exam. This site is exam practice. It does not issue the course certificate.",
     h1: "California Notary Course vs. Exam Prep: What You Need",
     kicker: "Course and practice",
-    lede: "You need both an approved course and a passing CPS HR exam. The course is the education Government Code section 8201 requires. The exam is the closed-book test CPS HR administers. This website is practice for that exam. It is not an approved course, and it does not issue a proof-of-completion certificate.",
+    lede: "You need both an approved course and a passing CPS HR exam. The course is the education Government Code section 8201 requires. The exam is the closed-book test CPS HR administers.",
     checked: "Government Code sections 8201 and 8201.2, the January 2026 handbook pages 7 and 24–25, and the CPS HR statement that it administers the written exam only, all read November 7, 2026.",
     ledeCta: { href: caPaths.become, label: "See the appointment steps", placement: "lede", targetMode: "guide" },
     sections: [

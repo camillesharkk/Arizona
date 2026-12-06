@@ -4,7 +4,7 @@ import { StateTheme } from "@/components/StateTheme";
 
 export const metadata: Metadata = {
   title: { absolute: "California Notary Exam Practice" },
-  description: "Free California notary practice questions, study cards, and a 45-question practice exam. Independent of the California Secretary of State and CPS HR.",
+  description: "Free California notary practice questions, study cards, and a 45-question practice exam.",
   robots: { index: true, follow: true },
 };
 

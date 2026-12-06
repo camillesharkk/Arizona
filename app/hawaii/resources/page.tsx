@@ -37,7 +37,7 @@ export default function Page() {
         <li>
           <Link href={hiPaths.practice}>Practice</Link>
           <span>This site</span>
-          <p>Quick 10, then Comprehensive Practice. The 50-question set is this site's practice setting.</p>
+          <p>Start with Quick 10, then try the 50-question Comprehensive Practice without a time limit.</p>
         </li>
       </ul>
 
@@ -56,7 +56,7 @@ export default function Page() {
         <li>
           <Link href={hiPaths.passingScore}>Passing score</Link>
           <span>This site</span>
-          <p>The official minimum is 80 percent. A score on this site is not an official result.</p>
+          <p>The official minimum is 80 percent.</p>
         </li>
       </ul>
 

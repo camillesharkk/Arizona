@@ -24,7 +24,7 @@ export const nyArticles: StateArticle[] = [
     ledeCta: { href: quick, label: "Start the free 10-question check", placement: "lede", targetMode: "quick" },
     sections: [
       { heading: "What to bring and how to pay", body: "The fee is $15, nonrefundable, by check or money order payable to the Department of State, or by MasterCard or Visa. Cash is not accepted. A returned check adds $20. Bring two number 2 pencils. Books, dictionaries, and other reference materials are prohibited. Turn off phones and other electronic devices during the exam. Spanish, Haitian Creole, Italian, Korean, Russian, and Chinese are available if you tell the proctor.", points: ["Most sites are walk-in, first come.", "New York City seating is requested by email to exams@dos.ny.gov."] },
-      { heading: "How this site's practice differs", body: "The 40-question, 60-minute practice on this site is a study setting. It is not the official form. A count of correct answers is not the Department's pass or fail letter. A pass slip from the real exam is valid for two years." },
+      { heading: "How this site's practice differs", body: "The practice test shows how many of the 40 questions you answered correctly after a 60-minute sitting. The Department reports the official result as pass or fail. A pass slip from the real exam is valid for two years." },
     ],
     endCta: { href: practice, label: "Open the 40-question practice", placement: "end", targetMode: "full" },
     related: [{ href: "/new-york/exam-guide/", label: "Exam guide" }, { href: "/new-york/guides/who-skips-the-exam/", label: "Who skips the exam" }],
@@ -181,11 +181,11 @@ export const nyArticles: StateArticle[] = [
     h1: "How should someone study for the New York notary exam?",
     description: "Start with the exam-day rules, the $2 and $60 fees, the journal, and electronic notarization. Use Quick 10 before the 40-question practice.",
     kicker: "Study plan",
-    lede: "Start with the rules the Department actually publishes: one hour, multiple choice, pass or fail, a $15 exam fee, and a $60 application. Then learn the acts and the limits: identification, the journal, fees, conflicts, and electronic notarization. This site does not have an official passing percent to aim at, because the Department does not publish one.",
+    lede: "Start with the rules the Department actually publishes: one hour, multiple choice, pass or fail, a $15 exam fee, and a $60 application. Then learn the acts and the limits: identification, the journal, fees, conflicts, and electronic notarization. The Department does not publish a passing percentage.",
     checked: "Department exam sheet updated November 3, 2026, FAQ, and the September 2026 booklet, checked November 8, 2026. No pass rate is stated because none was published.",
     ledeCta: { href: quick, label: "Take Quick 10 first", placement: "lede", targetMode: "quick" },
     sections: [
-      { heading: "A usable order", body: "Use the exam guide for the sitting itself. Use the fee and journal pages before memorizing penalties. Eight or more correct on Quick 10 is this site's suggestion to try the longer practice. It is not a Department score. Fewer than eight points to the topic you missed.", points: ["Quick 10 uses free questions and explains the answer.", "The 40-question practice is timed for 60 minutes and is still this site's form.", "Wrong answers stay available for review after you sign in."] },
+      { heading: "A usable order", body: "Use the exam guide for the sitting itself. Use the fee and journal pages before memorizing penalties. Eight or more correct on Quick 10 is this site's suggestion to try the longer practice. Fewer than eight points to the topic you missed.", points: ["Quick 10 uses free questions and explains the answer.", "The 40-question practice has a 60-minute timer.", "Wrong answers stay available for review after you sign in."] },
       { heading: "What not to add", body: "Do not import another state's bond, course hours, or passing score. The pages reviewed for this guide do not state a New York notary bond. They do state a four-year term, a journal, and the fees above." },
     ],
     endCta: { href: "/new-york/pricing/", label: "See what Pro adds", placement: "end", targetMode: "pricing" },

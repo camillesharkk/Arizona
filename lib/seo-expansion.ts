@@ -7,10 +7,10 @@ export const expandedGuides: SeoGuide[] = [
     "id": "how-hard",
     "path": "/how-hard-is-the-arizona-notary-exam/",
     "title": "How Hard Is the Arizona Notary Exam?",
-    "description": "The hard part is applying the right rule under a time limit. A practice score is not an official pass rate, because none is published.",
+    "description": "Learn how to prepare for timed Arizona notary scenarios and use practice results to choose what to review.",
     "kicker": "Difficulty",
     "h1": "How Hard Is the Arizona Notary Exam?",
-    "lede": "The difficulty is applying notary rules accurately while watching the clock. Open-book access helps you check a rule, but it does not replace knowing which rule applies. We do not have an official pass-rate dataset and do not promise an easy pass.",
+    "lede": "The difficulty is applying notary rules accurately while watching the clock. Open-book access helps you check a rule, but it does not replace knowing which rule applies. The Secretary of State does not publish a pass rate.",
     checked: officialExamChecked,
     "sections": [
       {
@@ -21,7 +21,7 @@ export const expandedGuides: SeoGuide[] = [
       },
       {
         "heading": "A practical readiness check",
-        "body": "Take Quick 10 before studying. For each miss, write the rule you confused and the official reference. After reviewing those chapters, take Full 45 without looking at answer explanations. This is a study method, not a validated prediction of your official score.",
+        "body": "Take Quick 10 before studying. For each miss, write the rule you confused and the official reference. After reviewing those chapters, take Full 45 without looking at answer explanations.",
         "href": "/arizona-notary-practice-test/?mode=full",
         "hrefLabel": "Check your readiness with Full 45"
       },
@@ -60,12 +60,12 @@ export const expandedGuides: SeoGuide[] = [
     "description": "Learn the exam length, plan your time and choose between a short diagnostic and timed practice.",
     "kicker": "How Many Questions Are on the Arizona Notary Exam?",
     "h1": "How Many Questions Are on the Arizona Notary Exam?",
-    "lede": "The current Arizona SOS exam notice specifies 45 questions in 60 minutes. This website\u2019s Full 45 is an independent simulation of that length, not the official examination.",
+    "lede": "The current Arizona SOS exam notice specifies 45 questions in 60 minutes. Full 45 uses the same question count and time limit.",
     checked: officialExamChecked,
     "sections": [
       {
         "heading": "Plan time for both answers and lookups",
-        "body": "Sixty minutes divided by 45 is about 80 seconds per question on average. That is a pacing calculation, not an official per-question limit. Some answers should take less time so you have room for longer scenarios and manual searches.",
+        "body": "Sixty minutes divided by 45 is about 80 seconds per question on average. Some answers should take less time so you have room for longer scenarios and manual searches.",
         "sourceId": "sos_new_notary"
       },
       {
@@ -76,7 +76,7 @@ export const expandedGuides: SeoGuide[] = [
       },
       {
         "heading": "Quick 10 and Full 45 serve different purposes",
-        "body": "Quick 10 is a short diagnostic with immediate feedback. Full 45 tests pacing and delays explanations until submission. Topic practice helps repair a specific gap; it should not be confused with the length of the official exam.",
+        "body": "Quick 10 is a short diagnostic with immediate feedback. Full 45 tests pacing and delays explanations until submission. Use topic practice to work on a specific rule you missed.",
         "href": "/arizona-notary-practice-test/?mode=quick",
         "hrefLabel": "Start with the short diagnostic"
       }
@@ -106,15 +106,15 @@ export const expandedGuides: SeoGuide[] = [
     "id": "passing-score",
     "path": "/arizona-notary-exam-passing-score/",
     "title": "Arizona Notary Exam Passing Score",
-    "description": "Understand the official passing threshold and how to use an independent practice score.",
+    "description": "Understand the official passing threshold and how to use your practice score to plan review.",
     "kicker": "Arizona Notary Exam Passing Score",
     "h1": "Arizona Notary Exam Passing Score",
-    "lede": "The current Arizona SOS exam notice lists an 80% passing score. On this site, 36 correct answers out of 45 meet the 80% practice target. Your official result is determined by the examination provider.",
+    "lede": "The current Arizona SOS exam notice lists an 80% passing score. On this site, 36 correct answers out of 45 meet the 80% practice target.",
     checked: officialExamChecked,
     "sections": [
       {
         "heading": "How the practice calculation works",
-        "body": "36 \u00f7 45 \u00d7 100 = 80%. In our equally weighted practice set, nine wrong answers leave 36 correct. This arithmetic explains our score display; it does not establish how the vendor scales or reports an official result.",
+        "body": "36 \u00f7 45 \u00d7 100 = 80%. In our equally weighted practice set, nine wrong answers leave 36 correct.",
         "sourceId": "sos_new_notary"
       },
       {
@@ -180,7 +180,7 @@ export const expandedGuides: SeoGuide[] = [
       },
       {
         "heading": "Choose a practice mode for your gap",
-        "body": "Use Quick 10 for a baseline. Review the chapter for each miss. Use Full 45 when you need to rehearse pacing. Pro gives access to the larger bank for additional scenarios; it is independent exam preparation.",
+        "body": "Use Quick 10 for a baseline. Review the chapter for each miss. Use Full 45 when you need to rehearse pacing. Pro gives access to the larger bank for additional scenarios.",
         "href": "/arizona-notary-practice-test/?mode=quick",
         "hrefLabel": "Find your first weak topic"
       }
@@ -210,7 +210,7 @@ export const expandedGuides: SeoGuide[] = [
     "id": "faq",
     "path": "/arizona-notary-exam-faq/",
     "title": "Arizona Notary Exam FAQ",
-    "description": "Practical answers about format, open-book access, retakes and independent free practice.",
+    "description": "Practical answers about format, open-book access, retakes and free practice.",
     "kicker": "Arizona Notary Exam FAQ",
     "h1": "Arizona Notary Exam FAQ",
     "lede": "Arizona’s notary exam has 45 questions, a 60-minute time limit and an 80% passing score. Pearson administers the test with the official manual built in. New and renewing notaries must pass.",
@@ -260,11 +260,7 @@ export const expandedGuides: SeoGuide[] = [
       },
       {
         "q": "What happens after a failed attempt?",
-        "a": "The SOS notice allows three attempts and requires a 30-day wait to reschedule after the third failure. Verify current scheduling instructions before paying again."
-      },
-      {
-        "q": "Does this site issue a commission?",
-        "a": "No. Only the state issues the commission. Practice results are for study."
+        "a": "The SOS notice allows three attempts and requires a 30-day wait to reschedule after the third failure."
       },
       {
         "q": "What can I use for free?",
@@ -272,7 +268,7 @@ export const expandedGuides: SeoGuide[] = [
       },
       {
         "q": "Why use Pro?",
-        "a": "Pro unlocks the full question bank and additional full practice. Check the pricing page for current access terms; it does not guarantee an official pass."
+        "a": "Pro unlocks the full question bank and additional full practice."
       }
     ]
   },
@@ -431,7 +427,7 @@ export const expandedGuides: SeoGuide[] = [
     "description": "Three days of Arizona notary review: a short diagnostic, the chapters you missed, then one timed 45-question set.",
     "kicker": "Study plan",
     "h1": "Arizona Notary Exam: A 3-Day Study Plan",
-    "lede": "Use this three-day plan for focused review when your test date is near. It is a suggested schedule, not a guarantee that three days is enough. Move the test if you cannot explain the rules or finish practice confidently.",
+    "lede": "Use this three-day plan for focused review when your test date is near. Move the test if you cannot explain the rules or finish practice confidently.",
     checked: officialExamChecked,
     "sections": [
       {

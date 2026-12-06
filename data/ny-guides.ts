@@ -46,7 +46,7 @@ export const nyPassingScore = guide("passing-score", "New York exam results and 
     },
     {
       heading: "Reading results on this site",
-      body: "Quick 10 reports correct answers out of ten. Eight correct is this site's study recommendation. The complete practice uses 40 questions and a 60-minute timer as site settings. Its result records the number correct and a practice percentage. Use the explanation and topic review to decide what to study next. The Department of State makes the official examination decision.",
+      body: "Quick 10 reports correct answers out of ten. Eight correct is this site's study recommendation. The complete practice uses 40 questions and a 60-minute timer. Its result records the number correct and a practice percentage. Use the explanation and topic review to decide what to study next.",
     },
   ]);
 

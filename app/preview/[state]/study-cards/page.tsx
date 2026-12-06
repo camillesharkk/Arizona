@@ -32,7 +32,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <main className="wrap hero public-learning-page">
       <h1>{pack.name} study cards</h1>
-      <p className="lede">{cards.length} independent cards. These are not copies of the question stems.</p>
+      <p className="lede">{cards.length} study cards with rules and official references.</p>
       {code === "NY" && <p>Review <Link href={pack.paths.studyCards + "?topic=appointment"}>notarial terms and acts</Link>, compare <Link href={pack.paths.studyCards + "?topic=fees"}>which fee applies</Link>, or work through <Link href={pack.paths.studyCards + "?topic=electronic"}>electronic notarization and identity rules</Link>. Then practice the same topic with new questions.</p>}
       <StudyCardsClient
         cards={cards}

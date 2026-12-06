@@ -36,7 +36,6 @@ export default async function Page({ params }: { params: Promise<{ state: string
           <p>Use the <Link href={pack.paths.studyCards + "?topic=appointment"}>appointment and notarial-act cards</Link> for terms such as acknowledgments and oaths, the <Link href={pack.paths.studyCards + "?topic=fees"}>fee cards</Link> for charges that are easy to confuse, or the <Link href={pack.paths.studyCards + "?topic=electronic"}>electronic notarization cards</Link> for identity and remote-appearance rules.</p>
         </section>
       </> : <p>{pack.fullDetail}</p>}
-      {pack.practiceNotice && <p className="notice">{pack.practiceNotice.body}</p>}
     </>}
     sitePaths={pack.paths}
     fullExamLabel={pack.fullTitle}

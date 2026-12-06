@@ -32,7 +32,7 @@ export default function Page() {
       <div className="wrap home-main">
         <HomeStudy cards={previewCards} stateCode="CA" />
         <p className="notice">
-          Sources checked {CA_EXAM.checkedOn}: the Secretary of State handbook and qualifications pages, the current handbook PDF, CPS HR exam information, and the California statutes. The topic counts on this site are a study outline, not an official exam blueprint.
+          Sources checked {CA_EXAM.checkedOn}: the Secretary of State handbook and qualifications pages, the current handbook PDF, CPS HR exam information, and the California statutes.
         </p>
       </div>
     </main>

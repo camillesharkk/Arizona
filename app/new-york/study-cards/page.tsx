@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "New York Notary Study Cards",
-  description: "Review 50 independent New York notary study cards with official references.",
+  description: "Review 50 New York notary study cards with official references.",
   path: "/new-york/study-cards/",
   index: true,
 });

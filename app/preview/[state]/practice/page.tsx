@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ state: string
       <p>
         <strong>{counts.published} published questions. {counts.free}<MemberCopy member={<> are in the starter set and </>}> are free and </MemberCopy>{counts.pro} are Pro.</strong> {code === "NC" ? "Use Quick 10 before class to check the basics. After class, review the rule behind each miss and practice that topic again." : pack.fullDetail}
       </p>
-      {code === "NC" && <p>The approved course and official written exam are separate from this independent practice. <Link href={pack.paths.home + "#courses"}>Find an approved North Carolina course</Link> or <Link href={pack.paths.study}>review the rules in the study guide</Link>.</p>}
+      {code === "NC" && <p><Link href={pack.paths.home + "#courses"}>Find an approved North Carolina course</Link> or <Link href={pack.paths.study}>review the rules in the study guide</Link>.</p>}
       {code === "NC" && <PracticeOverview>Quick 10 explains each answer as you go. Review misses by topic before or after your approved course.</PracticeOverview>}
       {code === "PA" && <section className="card">
         <h2>Review your Pennsylvania practice</h2>

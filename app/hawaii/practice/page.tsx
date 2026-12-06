@@ -12,7 +12,7 @@ const counts = hiQuestionCounts();
 
 export const metadata: Metadata = {
   title: { absolute: "Hawaii Notary Practice Test" },
-  description: `Free Hawaii notary Quick 10, plus a ${HI_EXAM.practiceQuestionCount}-question Comprehensive Practice with no time limit. This count is this site's practice setting.`,
+  description: `Free Hawaii notary Quick 10, plus a ${HI_EXAM.practiceQuestionCount}-question Comprehensive Practice with no time limit.`,
   alternates: { canonical: canonicalUrl("/hawaii/practice/") },
 };
 
@@ -41,13 +41,13 @@ export default function Page() {
       <h1><MemberCopy member={<>Hawaii Notary Practice Test — Quick 10 & Comprehensive Practice</>}>Hawaii Notary Practice Test — Free Quick 10 & Comprehensive Practice</MemberCopy></h1>
       <p>
         <strong>
-          The practice bank has {counts.published} questions. {counts.free}<MemberCopy member={<> are available to all learners. Comprehensive Practice draws </>}> are free. Comprehensive Practice draws </MemberCopy>{HI_EXAM.practiceQuestionCount} distinct questions and has no time limit. That count is this site's practice setting.
+          The practice bank has {counts.published} questions. {counts.free}<MemberCopy member={<> are available to all learners. Comprehensive Practice draws </>}> are free. Comprehensive Practice draws </MemberCopy>{HI_EXAM.practiceQuestionCount} distinct questions and has no time limit.
         </strong>{" "}<MemberCopy member={<>
-        Quick 10 is available and shows each explanation immediately. The official exam is a separate closed-book test. Its question count is not the 50 used here.
+        Quick 10 is available and shows each explanation immediately. The official exam is closed book, and Hawaii has not published its question count.
       </>}>
-        Quick 10 is free and shows each explanation immediately. The official exam is a separate closed-book test. Its question count is not the 50 used here.
+        Quick 10 is free and shows each explanation immediately. The official exam is closed book, and Hawaii has not published its question count.
       </MemberCopy></p>
-      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Comprehensive Practice has no time limit and hides explanations until you submit. The site practice target is 80%. Hawaii has not published an official question count or time limit, so this score is not an official pass.</PracticeOverview>
+      <PracticeOverview>Quick 10 shows whether the answer is correct after each question. Comprehensive Practice has no time limit and hides explanations until you submit. The site practice target is 80%. Hawaii has not published an official question count or time limit.</PracticeOverview>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>
         <StatePracticeLaunch stateCode="HI" />
       </Suspense>

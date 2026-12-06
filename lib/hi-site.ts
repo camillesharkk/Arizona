@@ -15,7 +15,6 @@ export const HI_EXAM = {
   practiceTimed: false,
   practiceTargetPercent: 80,
   practiceName: "Comprehensive Practice",
-  practiceNote: "This 50-question set is this site's practice setting.",
   studyCutoff: 8,
   sources: {
     ag: "https://ag.hawaii.gov/notaries-public/",

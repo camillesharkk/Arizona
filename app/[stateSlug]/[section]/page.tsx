@@ -20,7 +20,7 @@ import { assessmentGuideTitle, commissionGuides, notarialDutyTopics } from '@/da
 import { freeStateCatalog, freeStateFeatures, freeStateForSlug, freeStatePaths, releasedFreeStates } from '@/lib/free-state-catalog';
 import { productionStateBlocked } from '@/lib/state-release';
 import { pageMeta } from '@/lib/seo';
-import { hasPublicQuestionPage, publicPracticeSamples, publicQuestionPageTopics } from '@/lib/public-practice-samples';
+import { hasPublicQuestionPage, publicPracticeSamples } from '@/lib/public-practice-samples';
 import Link from 'next/link';
 
 const sections = ['practice', 'study-guide', 'become-a-notary', 'exam-guide', 'resources', 'laws', 'wrong-answers', 'daily-study', 'questions', 'study-cards', 'pricing', 'passing-score'];
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   }
   if (section === 'questions' && hasPublicQuestionPage(state[0])) return pageMeta({
     title: `${state[1]} Notary Practice Questions | Answers & Explanations`,
-    description: `Read free ${state[1]} notary sample questions with answers and official sources. Review ${publicQuestionPageTopics[state[0]]}.`,
+    description: `Practice ${state[1]} notary questions by topic and read free worked answers with official references.`,
     path: `/${stateSlug}/questions/`,
     index: releasedFreeStates.includes(state[0]) && process.env.VERCEL_ENV !== 'preview',
   });
@@ -112,7 +112,7 @@ export default async function Page({ params, searchParams }: {
   if (section === 'study-cards') {
     const query = await searchParams;
     const cards = pack.cards.map(item => ({ ...item, topic: item.study, back: item.rule, sourceLabel: item.source, locked: false, pending: false }));
-    return <main className="wrap hero public-learning-page"><h1>{state[1]} Study Cards</h1><p>{cards.length} independent rule cards with official references.</p>
+    return <main className="wrap hero public-learning-page"><h1>{state[1]} Study Cards</h1><p>{cards.length} rule cards with official references.</p>
       <StudyCardsClient cards={cards} initialTopic={pack.topics.some(item => item.id === query.topic) ? query.topic! : 'all'} initialCardId={query.card}
         topics={pack.topics} cardsHref={site.studyCards} dailyHref={site.daily} practiceBaseHref={site.practice} />
       <PublicStudyCardExamples state={code} cards={cards} />

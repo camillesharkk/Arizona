@@ -18,13 +18,13 @@ export const chapters: StudyChapter[] = [
       },
       {
         heading: "Exam vs. commission",
-        body: "A practice score on this site is a study signal only. The official exam, bond, oath, and filings are what create a live commission. Do not buy a stamp and start stamping documents before the commission is issued.",
+        body: "The official exam, bond, oath, and filings are what create a live commission. Do not buy a stamp and start stamping documents before the commission is issued.",
       },
     ],
     keyFacts: [
       `Commission term: ${officialExam.commissionYears} years under A.R.S. § 41-269(E). The SOS filing page also states ${officialExam.commissionYears} years (checked ${officialExam.checkedOn}).`,
       "Commissioning authority: Arizona Secretary of State. The current exam notice names Pearson as the proctor. A surety issues the bond.",
-      `This site’s Full practice exam: ${officialExam.questionCount} questions, ${officialExam.timeLimitMinutes} minutes, ${officialExam.passingScorePercent}% practice target. The SOS notice checked ${officialExam.checkedOn} states those same counts. A practice pass is not an official result.`,
+      `This site’s Full practice exam: ${officialExam.questionCount} questions, ${officialExam.timeLimitMinutes} minutes, ${officialExam.passingScorePercent}% practice target. The SOS notice checked ${officialExam.checkedOn} states those same counts.`,
     ],
     source_id: "ars_41_269",
     example: {

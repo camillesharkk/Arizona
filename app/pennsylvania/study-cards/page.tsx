@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Pennsylvania Notary Study Cards",
-  description: "Review 50 independent Pennsylvania notary study cards with official references.",
+  description: "Review 50 Pennsylvania notary study cards with official references.",
   path: "/pennsylvania/study-cards/",
   index: true,
 });

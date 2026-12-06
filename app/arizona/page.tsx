@@ -41,7 +41,7 @@ const freeQuestionCount = practicePool.filter((question) => question.is_free).le
 
 export const metadata = pageMeta({
   title: "Arizona Notary Exam Prep",
-  description: "Learn Arizona notary rules with study cards, practice questions, and mistake review. Independent exam preparation.",
+  description: "Learn Arizona notary rules with study cards, practice questions, and mistake review.",
   path: paths.home,
 });
 
@@ -94,7 +94,6 @@ export default function ArizonaHub() {
             <a href={examConfig.officialManualUrl}>Notary manual</a>
           </div>
           <div className="home-about-links">
-            <Link href={paths.disclaimer}>Disclaimer</Link>
             <Link href={paths.contact}>Contact us about a correction</Link>
           </div>
         </section>

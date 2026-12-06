@@ -54,7 +54,7 @@ export default function BecomePage() {
           passing score. The SOS exam notice checked on {officialExam.checkedOn} does: {officialExam.questionCount} questions,{" "}
           {officialExam.timeLimitMinutes} minutes, {officialExam.passingScorePercent}%, {officialExam.provider}, ${officialExam.examFeeUsd} per
           proctored exam, {officialExam.attemptsBeforeWait} attempts, then a {officialExam.waitDaysAfterLimit}-day wait. This site’s Full{" "}
-          {examConfig.questionCount} copies those counts for practice only.
+          {examConfig.questionCount} uses the same question count and time limit.
         </p>
         <p>
           Before the commission is issued, § 41-269(C) and (D) still require the oath and a ${officialExam.bondUsd} surety

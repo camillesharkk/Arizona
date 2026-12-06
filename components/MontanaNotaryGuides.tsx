@@ -102,7 +102,7 @@ function ExamGuide() {
         <h2>Official Montana notary exam</h2>
         <p>New and renewing applicants must pass the exam before they apply. The test linked from the Secretary of State’s exam page lists 30 questions. Montana’s administrative rule requires 80% to pass. If you do not pass in three attempts, wait three months before trying again. Pass within the six months before application and save the certificate.</p>
         <p><a href={sosExam}>SOS exam entry</a> · <a href={sosRules}>ARM 44.15.101(4)(a)</a> · <a href={section("0200")}>MCA § 1-5-620(1)</a></p>
-        <p>Quick 10 and the examples below are original Notary Exam Prep exercises. Use the state’s exam page to take the official assessment.</p>
+        <p>Use the state’s exam page to take the official assessment.</p>
       </section>
       <section className="card">
         <h2>Build a study plan</h2>

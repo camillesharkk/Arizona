@@ -11,7 +11,7 @@ export function IndianaNext({ mode, correct, total, topics, fullHref, fullLocked
   const official = <Link className={mode === "full" && strong ? "btn btn-primary" : "btn btn-ghost"} href={`${inPaths.become}#course-exam`}>Official Course &amp; Exam</Link>;
   return <div className="next-step">
     <h3>Your next step</h3>
-    {mode === "full" ? <p>{reference.atReference ? "Your practice result is at or above the 24/30 official reference line." : `Your practice result is ${reference.gap} ${reference.gap === 1 ? "answer" : "answers"} below the 24/30 official reference line.`} This is study feedback only.</p> : <p>{correct}/{total} correct. Quick 10 suggests what to review; it does not predict an official result.</p>}
+    {mode === "full" ? <p>{reference.atReference ? "Your practice result is at or above the 24/30 official reference line." : `Your practice result is ${reference.gap} ${reference.gap === 1 ? "answer" : "answers"} below the 24/30 official reference line.`}</p> : <p>{correct}/{total} correct. Quick 10 suggests what to review next.</p>}
     <div className="result-next">
       {mode === "quick" && strong && !fullLocked ? <Link className="btn btn-primary" href={fullHref}>Start 30-Question Mock Exam</Link> : null}
       {mode === "full" && !strong ? <Link className="btn btn-primary" href={inPaths.mistakes}>Review Wrong Answers</Link> : null}

@@ -35,7 +35,6 @@ export function MembershipCheckouts({ source, timedNotes, lifetimeAvailable }: {
               <li>Cross-device progress and access to future states as they become available.</li>
             </ul>
           </div>
-          <p className="notice">State applications, official exams, required training, commissions, and government fees are separate.</p>
           <section className="card pricing-policy-card" id="lifetime-refund-policy" aria-labelledby="lifetime-guarantee-heading">
             <h3 id="lifetime-guarantee-heading">Lifetime Pro Exam Guarantee</h3>
             <LifetimeGuaranteeTerms />

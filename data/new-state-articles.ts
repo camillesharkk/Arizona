@@ -9,7 +9,7 @@ const outlines = {
       "lede": "Build your preparation around the official application sequence. A commercial practice result is useful feedback, but the state system controls admission to its course and examination.",
       "paragraphs": [
         "Start by collecting the documents named in the current new-system FAQ. Check that each document identifies the same applicant. A bond bought by an employer still needs the correct individual as principal. Keep clear copies so an upload problem does not force you to reconstruct the application.",
-        "Applicant Hub and Learner Hub have different purposes. Submit the application through the applicant workflow and wait for the state’s course-access instructions. Finding a commercial quiz or finishing this site’s questions does not open an official course or create a commission.",
+        "Applicant Hub and Learner Hub have different purposes. Submit the application through the applicant workflow and wait for the state’s course-access instructions.",
         "For example, an applicant finishes Quick 10 before receiving the state’s approval email. The next step is to check the official application status and follow the state’s instructions, rather than treating the practice score as permission to notarize. Save the source links with your application checklist."
       ]
     },
@@ -30,7 +30,7 @@ const outlines = {
       "topic": "commission",
       "lede": "A practice score can guide study decisions. It cannot replace the course, examination or commission approval administered by the Indiana Secretary of State.",
       "paragraphs": [
-        "The official new-system FAQ describes a 30-question examination with 24 correct required. This site’s 30-question mock uses original questions and its own presentation. Matching the question count does not mean that a practice sitting reproduces the official examination.",
+        "The official new-system FAQ describes a 30-question examination with 24 correct required. The 30-question mock gives you four choices per question and has no timer.",
         "After a low practice score, review the decisions behind the missed answers. Separate identity questions from certificate errors and employer-pressure scenarios. Repeating the same answer letter without reading the explanation is less useful than explaining why each alternative fails.",
         "After a strong score, follow the official course and application workflow rather than assuming the practice result grants authority. Check the official account for completion and commission status. A downloaded practice result is a study record, not a state appointment certificate."
       ]

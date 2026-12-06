@@ -51,7 +51,7 @@ export const caCards: CaCard[] = [
   {
     id: "ca-card-score", study: "education-exam", title: "Scaled 70",
     front: "Is 70 percent the official passing score?", rule: "No. The official exam needs a scaled score of at least 70.", boundary: "A scaled score is not the number correct divided by 45 or by 40.",
-    mixup: "The practice site's 8-of-10 suggestion is a study signal, not that official scale.", source: "CPS HR notary exam information, checked 2026-11-05", sourceUrl: "https://cpshr.us/services/california-notary-exam-2/notary-exam-information/",
+    mixup: "The scaled score is calculated from the 40 scored items.", source: "CPS HR notary exam information, checked 2026-11-05", sourceUrl: "https://cpshr.us/services/california-notary-exam-2/notary-exam-information/",
   },
   {
     id: "ca-card-age", study: "qualification", title: "Age and residence",

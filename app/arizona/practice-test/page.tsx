@@ -15,7 +15,7 @@ const publicSampleIds = ["az-001", "az-007", "az-012", "az-016", "az-024", "az-0
 
 export const metadata = pageMeta({
   title: `${examConfig.state} Notary Practice Test | Free Quick 10 & Full ${examConfig.questionCount}`,
-  description: `Prepare for the Arizona notary exam with independent questions and explanations. Use ${freeQuestions.length} free questions for Quick 10 and topic practice, or try the timed Full ${examConfig.questionCount}.`,
+  description: `Prepare for the Arizona notary exam with practice questions and explanations. Use ${freeQuestions.length} free questions for Quick 10 and topic practice, or try the timed Full ${examConfig.questionCount}.`,
   path: paths.practice,
 });
 
@@ -35,7 +35,7 @@ export default function PracticeTestPage() {
       </p>
       <PracticeOverview>
           Full {examConfig.questionCount} gives you {examConfig.timeLimitMinutes} minutes. Our practice target is {examConfig.passingScorePercent}%.
-          Each practice set uses independently written questions. After submitting, review the explanations for the questions you missed.{" "}
+          After submitting, review the explanations for the questions you missed.{" "}
           <a href={officialExam.noticeUrl}>Arizona Secretary of State exam notice</a>, checked November 27, 2026.
       </PracticeOverview>
       <Suspense fallback={<p className="notice">Loading exam…</p>}>

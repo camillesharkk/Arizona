@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "New York Notary Exam Practice",
-  description: "203 New York practice questions, 50 independent study cards and a free 10-question check.",
+  description: "203 New York practice questions, 50 study cards and a free 10-question check.",
   path: "/new-york/",
   index: true,
 });

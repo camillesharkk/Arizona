@@ -965,7 +965,7 @@ export const fullStateGuides: Partial<Record<FreeStateCode, Record<string, PrepG
         },
         {
           "heading": "Use the official examination instructions",
-          "body": "The SOS application page applies an 80% passing grade, requires the pass no more than six months before application and imposes a three-month wait after three failures. Save the issued examination certificate and the education certificates for the online filing. The practice site's session length does not establish an official question count or time limit."
+          "body": "The SOS application page applies an 80% passing grade, requires the pass no more than six months before application and imposes a three-month wait after three failures. Save the issued examination certificate and the education certificates for the online filing."
         }
       ],
       "example": {
@@ -1581,7 +1581,7 @@ export const fullStateGuides: Partial<Record<FreeStateCode, Record<string, PrepG
         },
         {
           "heading": "Verified assessment scope",
-          "body": "The Nevada Secretary of State’s traditional exam instructions require a passing score of at least 80%. Its public instructions reviewed here give no question count or time limit. Separately, remote signer identity rules require 80% correct within two minutes on the five-question KBA test. A practice score cannot establish official completion."
+          "body": "The Nevada Secretary of State’s traditional exam instructions require a passing score of at least 80%. Its public instructions reviewed here give no question count or time limit. Separately, remote signer identity rules require 80% correct within two minutes on the five-question KBA test."
         }
       ],
       "example": {
@@ -3095,7 +3095,7 @@ export const fullStateGuides: Partial<Record<FreeStateCode, Record<string, PrepG
       "sections": [
         {
           "heading": "Complete the right official course",
-          "body": "The adopted rules apply to appointment and reappointment applications submitted on or after January 1, 2026. Initial applicants complete the SOS education requirement before applying, and returning notaries complete continuing education before applying for reappointment. Traditional and online subject matter are addressed separately. Government Code §406.023 reserves the required hours to a course established and offered by the Secretary of State. This site supplies independent Practice Questions and Course Review. Its study activity does not supply the statutory education hours or an official completion credential."
+          "body": "The adopted rules apply to appointment and reappointment applications submitted on or after January 1, 2026. Initial applicants complete the SOS education requirement before applying, and returning notaries complete continuing education before applying for reappointment. Traditional and online subject matter are addressed separately. Government Code §406.023 reserves the required hours to a course established and offered by the Secretary of State."
         },
         {
           "heading": "Track the three time measures",

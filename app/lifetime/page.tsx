@@ -50,10 +50,6 @@ export default async function LifetimePage() {
           One account covers all {LIVE_STATES.length} available states,
           including future states as they become available.
         </p>
-        <p>
-          Independent exam preparation. State applications, official exams,
-          required training, commissions and government fees are separate.
-        </p>
       </section>
       <p>
         <Link href="/pricing/#lifetime-checkout">Compare both Pro checkouts</Link>

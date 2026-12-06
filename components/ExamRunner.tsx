@@ -931,14 +931,12 @@ export function ExamRunner({
     const scoredTotal = onCa ? CA_EXAM.scoredCount : questions.length - unscored.size;
     const scoreLabel = splitScore ? `${scoredCorrect} of ${scoredTotal} scored` : `${correct} of ${questions.length} correct`;
     const scoredNote = splitScore
-      ? `${unscored.size} unscored items are marked below. The raw practice score is separate from the official scaled score.`
+      ? `${unscored.size} unscored items are marked below. Your score counts correct answers on the scored items.`
       : stateCode === "AZ" && mode === "full"
       ? `${pct}% in this practice. The Arizona SOS notice checked ${officialExam.checkedOn} lists ${officialExam.passingScorePercent}% for the official exam.`
       : stateCode === "IN" && mode === "full"
-      ? "Indiana’s official exam uses a 24/30 reference line. This practice is separate from the official course and exam."
-      : pack?.practiceNotice?.body && mode === "full" ? pack.practiceNotice.body
+      ? "Indiana’s official exam uses a 24/30 reference line."
       : stateCode === "NY" && mode === "full" ? pack?.fullDetail
-      : onHi && mode === "full" ? HI_EXAM.practiceNote
       : "";
     return (
       <div className="grid" data-quick-result={showQuickActions ? "" : undefined}>

@@ -31,7 +31,7 @@ export const hiCards: HiCard[] = [
   {
     id: "hi-card-006", study: "application-exam", title: "Eighty percent",
     front: "What score passes?", rule: "Eighty percent, under HAR §5-11-32.", boundary: "The rule does not mention unscored items or a scaled score.",
-    mixup: "A practice percentage on this site is not the official notice.", source: "HAR §5-11-32", sourceUrl: "https://ag.hawaii.gov/wp-content/uploads/2022/03/HAR-Ch-5-11.pdf",
+    mixup: "The written exam result is issued within 30 days.", source: "HAR §5-11-32", sourceUrl: "https://ag.hawaii.gov/wp-content/uploads/2022/03/HAR-Ch-5-11.pdf",
   },
   {
     id: "hi-card-007", study: "application-exam", title: "Missed exam",

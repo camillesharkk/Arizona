@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Louisiana Notary Exam Practice",
-  description: "203 Louisiana practice questions, 54 independent study cards and a free 10-question check.",
+  description: "203 Louisiana practice questions, 54 study cards and a free 10-question check.",
   path: "/louisiana/",
   index: true,
 });

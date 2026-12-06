@@ -35,7 +35,7 @@ export const hiArticles: StateArticle[] = [
       },
       {
         heading: "What the score does not tell you",
-        body: "HAR §5-11-32 sets an 80 percent minimum and written results within 30 days. It does not publish the number of questions, the time limit, or topic weights. A 50-question set on this site is practice. It is not the official form, and 80 percent on that set is not an official result.",
+        body: "HAR §5-11-32 sets an 80 percent minimum and written results within 30 days. It does not publish the number of questions, the time limit, or topic weights. Comprehensive Practice uses 50 questions and an 80 percent review target.",
         link: { href: `${hiPaths.study}#application-exam`, label: "Application and exam chapter", placement: "section", targetMode: "guide" },
       },
     ],
@@ -68,7 +68,7 @@ export const hiArticles: StateArticle[] = [
       },
       {
         heading: "Do not import another state’s format",
-        body: "Hawaii has not published an official question count, time limit, or item type. This site’s Comprehensive Practice uses 50 questions and no countdown because that is a practice setting. Calling those 50 questions the official exam would be false. Quick 10 shows the explanation after each item so a closed-book miss can be corrected immediately.",
+        body: "Hawaii has not published an official question count, time limit, or item type. This site’s Comprehensive Practice uses 50 questions and no countdown. Quick 10 shows the explanation after each item so a closed-book miss can be corrected immediately.",
         link: { href: hiPaths.examGuide, label: "What is and is not published", placement: "section", targetMode: "guide" },
       },
     ],
@@ -99,7 +99,7 @@ export const hiArticles: StateArticle[] = [
           "An incomplete document the signer plans to finish later is a reason to refuse. Disagreement with the purpose of a completed lawful document is not.",
           "Remote online notarization requires separate qualification for active notaries. Published first-exam instructions do not assign a question count to the remote chapter.",
         ],
-        body: "Eight of ten on Quick 10 only picks the next study step. It is not the official 80 percent. Comprehensive Practice also uses an 80 percent target, on its own 50-question set, and that result is practice feedback.",
+        body: "Eight of ten on Quick 10 only picks the next study step. Comprehensive Practice also uses an 80 percent target, on its own 50-question set, and that result is practice feedback.",
       },
       {
         heading: "A readiness sequence",
@@ -119,7 +119,7 @@ export const hiArticles: StateArticle[] = [
     keyword: "hawaii notary exam study plan",
     intent: "A seven-day Hawaii study order tied to the manual and practice.",
     title: "Hawaii Notary Exam Study Plan: 7 Days",
-    description: "Seven days of Hawaii notary study: the manual and the current statute, then closed-book practice. The 50-question set is this site’s practice, not the official exam.",
+    description: "Seven days of Hawaii notary study: the manual and the current statute, then closed-book practice. Finish with a 50-question practice set and review the explanations.",
     h1: "Hawaii Notary Exam Study Plan: A 7-Day Schedule",
     kicker: "7-day plan",
     lede: "Spend seven days on the rules an approved applicant has to recall closed-book. Read the current statute or rule when the 2023 manual is older. This plan does not guess the official question count, because none is published.",
@@ -147,7 +147,7 @@ export const hiArticles: StateArticle[] = [
       },
       {
         heading: "Day 7: one comprehensive set",
-        body: "Take the 50-question Comprehensive Practice. There is no countdown. Read the misses. Do not treat 40 correct as an official pass. Hawaii’s official minimum is 80 percent of the official exam, and the length of that exam is unpublished.",
+        body: "Take the 50-question Comprehensive Practice. There is no countdown. Read the misses. Hawaii’s official minimum is 80 percent of the official exam, and the length of that exam is unpublished.",
       },
     ],
     endCta: { href: `${hiPaths.practice}?mode=full`, label: "Start Comprehensive Practice", placement: "end", targetMode: "full" },
@@ -165,7 +165,7 @@ export const hiArticles: StateArticle[] = [
     description: "A Hawaii notary cram sheet: closed book, 80 percent, $1,000 bond, $5 act fees, and the statute-versus-rule commission fees.",
     h1: "Hawaii Notary Exam Cram Sheet: Rules and Common Mistakes",
     kicker: "Cram sheet",
-    lede: "Use this after you have studied, not instead of the manual. Every line below is a rule that is easy to swap with a neighboring rule. The official exam’s length and time are still unpublished.",
+    lede: "After reading the manual, use this checklist to review commonly confused rules. Every line below is a rule that is easy to swap with a neighboring rule. The official exam’s length and time are still unpublished.",
     checked: "Attorney General page, HRS §§456-1, 456-1.6, 456-5, 456-9, and 456-17, and HAR §§5-11-32 and 5-11-46, checked November 7, 2026.",
     ledeCta: { href: `${hiPaths.practice}?mode=full`, label: "Take Comprehensive Practice", placement: "lede", targetMode: "full" },
     sections: [
@@ -177,7 +177,7 @@ export const hiArticles: StateArticle[] = [
           "Exam fee $10. Application fee $20, not refundable. No-show $25. Reschedule $15 if more than 48 hours ahead, $20 if less.",
           "First failure: one reexamination without a new application, inside 14 days of the notice. Second failure: 90 days, then a new application.",
           "Term: four years. Bond: $1,000, State is the obligee, filed with the circuit clerk after a judge approves it.",
-          "This site’s 50-question set is practice. It is not the official form.",
+          "Comprehensive Practice gives you 50 questions with no countdown.",
         ],
         body: "The character letter is not written by the employer or a relative. The justification letter is written by the employer, or by a self-employed applicant.",
       },

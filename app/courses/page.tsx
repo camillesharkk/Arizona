@@ -5,19 +5,18 @@ import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { JsonLd, faqJson } from "@/components/JsonLd";
-import { site } from "@/lib/site";
 
 export const metadata = pageMeta({
   title: "Best Arizona Notary Courses & Exam Prep 2026",
   description:
-    "Compare Arizona notary training options including NNA, Notary.net, and bond issuers. Independent exam prep vs official SOS requirements.",
+    "Compare Arizona notary training, memberships, and bond options from NNA, Notary.net, and bond issuers.",
   path: paths.courses,
   keywords: "Arizona notary courses, Arizona notary training, Arizona notary exam prep",
 });
 
 const faqs = [
-  { q: "Does a paid course replace the Arizona SOS exam?", a: "No. Only the official Arizona process commissions you. Courses are optional study aids." },
-  { q: "What should I buy first?", a: "Pass the exam with free practice here, then shop the required bond. Optional E&O and national memberships come later." },
+  { q: "Does Arizona require a paid course?", a: "Arizona requires the state exam. A prep course is optional." },
+  { q: "What should I buy first?", a: "Start with free practice, then shop for the required bond after passing the state exam. Optional E&O and national memberships come later." },
 ];
 
 export default function CoursesPage() {
@@ -28,7 +27,7 @@ export default function CoursesPage() {
       <p className="kicker">Affiliate comparison</p>
       <h1>Best Arizona notary courses and exam prep</h1>
       <p className="lede">
-        We rank tools by how clearly they separate Arizona SOS requirements from national marketing. {site.independent}
+        Compare video courses, association memberships, and bond quotes against Arizona’s commissioning checklist.
       </p>
       <p>
         <Link href={paths.affiliate}>Affiliate disclosure</Link>

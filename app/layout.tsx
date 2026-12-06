@@ -38,17 +38,17 @@ export async function generateMetadata(): Promise<Metadata> {
       default: preview ? `${title} preview` : title,
       template: "%s",
     },
-    description: state === "IN" ? "Original Indiana notary practice, independent study cards and first-application guidance with official references." : state === "NY"
-      ? "New York notary practice questions and study cards from Department of State sources. Independent of the New York Department of State."
+    description: state === "IN" ? "Original Indiana notary practice, study cards and first-application guidance with official references." : state === "NY"
+      ? "New York notary practice questions and study cards from Department of State sources."
       : state === "PA"
-      ? "Pennsylvania notary practice questions from Department of State and Pearson VUE sources. Independent of the Pennsylvania Department of State."
+      ? "Pennsylvania notary practice questions from Department of State and Pearson VUE sources."
       : state === "LA"
-      ? "Louisiana statute-based notary scenarios and study cards. Supplement the official 2026 study guide with independent practice."
+      ? "Louisiana statute-based notary scenarios and study cards. Practice applying rules from the official 2026 study guide."
       : hawaii
-      ? "Hawaii notary practice questions and study cards from published official sources. Independent of the Hawaii Department of the Attorney General."
+      ? "Hawaii notary practice questions and study cards from published official sources."
       : california
-      ? "California notary practice questions and study cards from published official sources. Independent of the California Secretary of State."
-      : "Free Arizona notary practice test, exam questions, and study guide with official-source citations. Independent of the Arizona Secretary of State.",
+      ? "California notary practice questions and study cards from published official sources."
+      : "Free Arizona notary practice test, exam questions, and study guide with official-source citations.",
     applicationName: publicBrand,
     robots: preview ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {

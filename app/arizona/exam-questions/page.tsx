@@ -13,7 +13,7 @@ const questionFreeCount = questionPool.filter((q) => q.is_free).length;
 
 export const metadata = pageMeta({
   title: "Arizona Notary Exam Questions and Answers 2026",
-  description: `${questionPool.length} practice questions, ${questionFreeCount} free. Pro includes all ${questionPool.length}. Each Full 45 draws ${examConfig.questionCount}. Not official exam questions.`,
+  description: `${questionPool.length} practice questions, ${questionFreeCount} free. Pro includes all ${questionPool.length}. Each Full 45 draws ${examConfig.questionCount}.`,
   path: paths.questions,
   keywords: "Arizona notary exam questions and answers, Arizona notary practice questions",
 });

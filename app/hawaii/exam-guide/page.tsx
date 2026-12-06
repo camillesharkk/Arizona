@@ -19,7 +19,7 @@ export default function Page() {
       <div className="card">
         <p>The Attorney General page says an approved first-time applicant takes a written closed-book exam on the notary laws, rules, and practices. HAR §5-11-32 requires a minimum of 80 percent. Checked {HI_EXAM.checkedOn}.</p>
         <p>The official materials do not state the number of questions, the time limit, the item type, whether any items are unscored, or how topics are weighted. Those fields stay unknown here. They are not copied from another state.</p>
-        <p>{HI_EXAM.practiceName} on this site is {HI_EXAM.practiceQuestionCount} unique questions with no countdown. {HI_EXAM.practiceNote} The topic counts below are this site's draw, not an official blueprint.</p>
+        <p>{HI_EXAM.practiceName} on this site is {HI_EXAM.practiceQuestionCount} unique questions with no countdown.</p>
         <ul>
           {HI_PRACTICE_QUOTAS.map((quota) => (
             <li key={quota.id}>{hiStudyLabel(quota.id)}: {quota.count} on Comprehensive Practice</li>

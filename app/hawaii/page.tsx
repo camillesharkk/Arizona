@@ -32,7 +32,7 @@ export default function Page() {
       <div className="wrap home-main">
         <HomeStudy cards={previewCards} stateCode="HI" />
         <p className="notice">
-          Official written exam, checked {HI_EXAM.checkedOn}: closed book, at least {HI_EXAM.officialPassingPercent}% (HAR §5-11-32). Question count, time limit, item type, and topic weights are not published. {HI_EXAM.practiceNote} Scores on this site are not an official result.
+          Official written exam, checked {HI_EXAM.checkedOn}: closed book, at least {HI_EXAM.officialPassingPercent}% (HAR §5-11-32). Question count, time limit, item type, and topic weights are not published.
         </p>
       </div>
     </main>

@@ -10,7 +10,7 @@ export function IndianaGuide({ resources = false, study = false, children }: { r
  const applicationGuide = !resources && !study;
  return <main className="wrap hero">
   <h1>{study ? "Indiana Notary Study Guide" : resources ? "Indiana official resources" : "How to Become a Notary in Indiana"}</h1>
-  <p>For first-time traditional notary applicants. Independent exam practice on this site does not replace the state course, exam or application.</p>
+  <p>For first-time traditional notary applicants.</p>
   <p className="notice">Guide review November 13, 2026. The Applicant Hub and Learner Hub steps follow the <a href={faq}>Secretary of State’s May 4, 2026 FAQ</a>, rechecked November 27, 2026.</p>
   {applicationGuide && <nav aria-label="Indiana application steps"><ol><li><a href="#prepare">Prepare materials</a></li><li><a href="#apply">Apply and pay</a></li><li><a href="#course-exam">Take the state course and exam</a></li><li><a href="#appointment">Confirm your commission</a></li></ol></nav>}
   <section className="card" id="prepare"><h2>1. Prepare your materials</h2>
@@ -31,11 +31,11 @@ export function IndianaGuide({ resources = false, study = false, children }: { r
   <section className="card" id="course-exam"><h2>3. Complete the official course and exam</h2>
    <p>After your application is submitted and approved, wait for the email saying your education course is ready. Use the top-right menu to open Learner Hub and start the assigned course. <a href={app}>Open the official notary system</a>{" · "}<a href={`${faq}#page=6`}>Official course and exam instructions</a></p>
    <p>The formal exam has 30 questions. You need at least 24 correct (80%). If you do not pass, wait 24 hours; the FAQ permits unlimited attempts and says an email arrives when the exam reopens. <a href={`${faq}#page=8`}>Official passing score</a>{" · "}<a href={`${faq}#page=6`}>Official retake policy</a></p>
-   <p>Check the Enrolled Courses and Exams tabs in Learner Hub for completion status. The new-system FAQ does not instruct first-time applicants to separately upload exam scores. Follow any instructions shown in your official account; do not send this site's practice score as proof. <a href={`${faq}#page=7`}>Check course and exam status</a></p>
+   <p>Check the Enrolled Courses and Exams tabs in Learner Hub for completion status. The new-system FAQ does not instruct first-time applicants to separately upload exam scores. <a href={`${faq}#page=7`}>Check course and exam status</a></p>
    {applicationGuide && <p><Link className="btn btn-primary" href={`${inPaths.practice}?mode=quick`}>Try Indiana Quick 10 for free</Link></p>}
   </section>
   <section className="card" id="appointment"><h2>4. Check your appointment</h2>
-   <p>Once the state has approved your commission, open Learner Hub → My Commission to view and download the active commission certificate. Course access or a practice result is not commission approval. <a href={`${faq}#page=8`}>Official certificate instructions</a>{" · "}<a href="https://search.notary.sos.in.gov/">Official commission search</a></p>
+   <p>Once the state has approved your commission, open Learner Hub → My Commission to view and download the active commission certificate. <a href={`${faq}#page=8`}>Official certificate instructions</a>{" · "}<a href="https://search.notary.sos.in.gov/">Official commission search</a></p>
    <p>Keep your certificate and application records for your own reference. The FAQ does not give a separate first-applicant record-retention period or promise an immediate download after passing. Check your active commission and effective dates before performing acts.</p>
   </section>
   {resources ? <section className="card"><h2>Official reference library</h2><ul>

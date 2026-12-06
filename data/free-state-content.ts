@@ -6000,7 +6000,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
       "passing": "80% knowledge-assessment target",
       "credential": null
     },
-    "difference": "Comprehensive Practice is a site study setting. The official assessment target does not establish a published official exam length, timing rule, or a commission. Rhode Island law includes a 30-day holdover and distinct digital authorization.",
+    "difference": "The Department of State does not publish a question count or time limit in its Knowledge Assessment instructions. Rhode Island law includes a 30-day holdover and distinct digital authorization.",
     "topics": [
       {
         "id": "appointment",
@@ -6274,7 +6274,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
     "processKind": "SOS education course and assessment before application",
     "summary": "Texas applications and renewals submitted from January 1, 2026 require education established and offered by the Secretary of State. Review original practice questions on current duties, then complete the official course and application in SOSPortal.",
     "training": "Complete the appropriate SOS traditional education or continuing education course before applying. The course cannot exceed two hours. The nonrefundable course fee is $20 for each attempt. Online appointment or renewal adds the applicable online subject-matter course. Proof of successful completion must be within the one year preceding application submission under the adopted application rules.",
-    "assessment": "The adopted rules require at least 70% correct during the SOS course. Official portal guides give 30 minutes for the assessment and require final submission. The public official item count was not verified. This site provides independent Practice Questions and Course Review.",
+    "assessment": "The adopted rules require at least 70% correct during the SOS course. Official portal guides give 30 minutes for the assessment and require final submission. The public official item count was not verified.",
     "steps": [
       "Confirm Texas residency, age 18 or older and eligibility under Government Code §406.004.",
       "Create or sign into SOSPortal. A previously commissioned applicant should find the existing notary profile before completing education.",
@@ -6380,7 +6380,7 @@ export const freeStateContent: Partial<Record<FreeStateCode, FreeStateContent>> 
       "passing": "70% correct in the SOS course assessment",
       "credential": null
     },
-    "difference": "Texas uses SOS-offered education with an assessment for 2026 applications and renewals. The 30-minute assessment differs from the course length of up to two hours. Independent practice does not fulfill the official education requirement.",
+    "difference": "Texas uses SOS-offered education with an assessment for 2026 applications and renewals. The 30-minute assessment differs from the course length of up to two hours.",
     "topics": [
       {
         "id": "education",

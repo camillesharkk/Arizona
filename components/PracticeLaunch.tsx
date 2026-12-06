@@ -239,7 +239,7 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
             full: pack
               ? [pack.fullTitle, pack.practiceNotice ? `${fullCount} questions, ${fullMinutes} minutes. Results show after you submit.` : pack.fullDetail]
               : onHi
-              ? ["Comprehensive Practice", `${fullCount} questions. No time limit. This count is this site's practice setting.`]
+              ? ["Comprehensive Practice", `${fullCount} questions. No time limit.`]
               : ["Full " + fullCount, `${fullCount} questions, ${fullMinutes ?? examConfig.timeLimitMinutes} minutes. Results show after you submit.`],
             weak: [stateCode === "CT" ? "Topic Practice" : "Weak Areas", stateCode === "CT" ? "Choose a Connecticut topic from the list below." : "Questions you missed. The longer set is part of Pro."],
           }[id];

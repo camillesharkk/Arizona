@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Louisiana Notary Study Cards",
-  description: "Review 54 independent Louisiana notary study cards with official references.",
+  description: "Review 54 Louisiana notary study cards with official references.",
   path: "/louisiana/study-cards/",
   index: true,
 });

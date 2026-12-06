@@ -50,7 +50,7 @@ export function CaliforniaHome({ questionCount, cardCount }: { questionCount: nu
       </section>
       <div className="home-copy">
         <p className="home-lead">
-          Practice the California notary exam with {questionCount} published questions and {cardCount} study cards. The check uses your answers to suggest a next step. It is not an official score.
+          Practice the California notary exam with {questionCount} published questions and {cardCount} study cards. The check uses your answers to suggest a next step.
         </p>
         <p className="home-diagnostic">
           A full practice exam is 45 questions and 60 minutes. Forty items are scored. Five are unscored. The official exam needs a scaled score of at least 70, which is not a percent.

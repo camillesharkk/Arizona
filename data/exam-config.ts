@@ -20,8 +20,6 @@ export const examConfig = {
   examFeeUsd: 35,
   examFeeNote:
     "Checked 2026-10-19: the SOS exam notice lists $35 for every proctored exam. The SOS notary filing page lists a $43 standard application fee. The $5,000 figure is the surety bond amount in A.R.S. § 41-269(D), not a fee paid to the state.",
-  disclaimer:
-    "Study material on this site is independently written for exam practice. Fees, passing scores, and procedures can change. Always verify against the Arizona Secretary of State before you apply or notarize.",
 };
 
 /** Figures read from current official pages. Not this site's practice settings. */

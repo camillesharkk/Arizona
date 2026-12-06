@@ -15,7 +15,7 @@ export default function Page() {
       </section>
       <section className="card"><h2>Use the official course result</h2>
         <p>Obtain the instructor’s certification on the initial commission application and follow the application deadline in the official instructions. A score from this site is for study and cannot certify the course or exam.</p>
-        <p><a href={ncOfficial.application}>Initial application and certification instructions</a> · <Link href={ncPaths.practice}>Independent North Carolina practice</Link></p>
+        <p><a href={ncOfficial.application}>Initial application and certification instructions</a> · <Link href={ncPaths.practice}>North Carolina practice questions</Link></p>
       </section>
     </main>
   );
