@@ -1,14 +1,13 @@
 /** Real Chrome + actual analytics modules, isolated local fixture, no GA/Paddle requests. */
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync, mkdtempSync } from "node:fs";
+import { existsSync, readFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import ts from "typescript";
 
 const root = resolve(import.meta.dirname, "..");
-const allowed = new Set(["/lib/analytics.ts", "/lib/paths.ts", "/lib/analytics-upgrades.ts", "/lib/analytics-recovery.ts"]);
 let confirmedOrders = [];
 let accessRequests = 0;
 const server = createServer((req, res) => {
@@ -19,7 +18,7 @@ const server = createServer((req, res) => {
     res.end(JSON.stringify({ orders: confirmedOrders }));
     return;
   }
-  if (allowed.has(path)) {
+  if (/^\/(?:lib|data)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.ts$/.test(path) && existsSync(join(root, path))) {
     res.setHeader("Content-Type", "text/javascript");
     res.end(ts.transpileModule(readFileSync(join(root, path), "utf8"), {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -67,8 +66,10 @@ try {
   await new Promise((r) => socket.addEventListener("open", r, { once: true }));
   let sequence = 0;
   const pending = new Map();
+  let pageError;
   socket.addEventListener("message", ({ data }) => {
     const message = JSON.parse(data);
+    if (message.method === "Runtime.exceptionThrown") pageError = message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text;
     if (!pending.has(message.id)) return;
     const { resolve, reject, timer } = pending.get(message.id);
     pending.delete(message.id);
@@ -88,8 +89,9 @@ try {
   };
   const until = async (expression) => {
     for (let i = 0; i < 60; i++) { if (await evaluate(expression)) return; await wait(100); }
-    throw new Error(`Timed out: ${expression}`);
+    throw new Error(`Timed out: ${expression}${pageError ? " (" + pageError + ")" : ""}`);
   };
+  await send("Runtime.enable");
   await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
   await until("!!window.analytics");
   const events = () => evaluate("window.dataLayer.filter(x=>x[0]==='event').map(x=>({name:x[1],params:x[2]}))");
@@ -116,11 +118,15 @@ try {
   assert.equal(rows.filter((r) => r.name === "purchase").length, 1);
   assert.equal(rows.filter((r) => r.name === "entitlement_granted").length, 1);
   assert.equal(rows.every((r) => r.params.traffic_type === "internal"), true);
-  // A mounted observer with no pending transaction must wake up on a later checkout.
-  confirmedOrders = [{providerOrderId:'txn_samepage',status:'paid',amountCents:2221,entitlementId:'ent_samepage'}];
+  // Preparing checkout must not poll for a purchase before Paddle reports completion.
+  const atCheckoutCreation = accessRequests;
   await evaluate("analytics.trackBeginCheckout({finalPriceCents:2221},'txn_samepage')");
+  await wait(250);
+  assert.equal(accessRequests, atCheckoutCreation, "creating a transaction must not poll for payment");
+  confirmedOrders = [{providerOrderId:'txn_samepage',status:'paid',amountCents:2221,entitlementId:'ent_samepage'}];
+  await evaluate("analytics.notifyCheckoutChange()");
   await until("window.dataLayer.some(x=>x[1]==='purchase'&&x[2].transaction_id==='txn_samepage')");
-  assert.ok(accessRequests > 0, "mounted recovery never fetched the newly started checkout");
+  assert.ok(accessRequests > atCheckoutCreation, "payment completion must wake same-page recovery");
   await evaluate("stopRecovery()");
   await evaluate("stopTracking();document.querySelector('#result a').click()");
   assert.equal((await events()).filter((r) => r.name === "upgrade_click").length, 1);

@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { testLoader } from "./pack-test-utils.mjs";
+const load = testLoader();
+const { pageViewKey, isAuthEmailLinkPath, analyticsLocation } = load("lib/analytics.ts");
+const { safeAuthReturn } = load("lib/auth-return.ts");
+const { sameOrigin } = load("lib/durable-limit.ts");
+const base = "https://www.rekaexam.com";
+assert.equal(pageViewKey("/verify-email/", "token=synthetic&next=%2Fdashboard%2F&utm_source=qa"), "/verify-email/?utm_source=qa");
+assert.equal(pageViewKey("/dashboard/", "checkout=success&txn=txn_fixture"), "/dashboard/?checkout=success");
+assert.equal(analyticsLocation("/pricing/?migration_check=fixture", base), base + "/pricing/?migration_check=fixture");
+assert.equal(analyticsLocation(base + "/reset-password/?token=synthetic#private", base), base + "/reset-password/");
+assert.equal(isAuthEmailLinkPath("/verify-email/"), true);
+assert.equal(isAuthEmailLinkPath("/reset-password/"), true);
+assert.equal(isAuthEmailLinkPath("/register/"), false);
+assert.equal(safeAuthReturn("/california/practice/?mode=quick#sample"), "/california/practice/?mode=quick#sample");
+assert.equal(safeAuthReturn("https://example.invalid/"), null);
+const practice = base + "/api/practice/feedback/";
+const headers = { host: "www.rekaexam.com", "x-forwarded-proto": "https" };
+assert.equal(sameOrigin(new Request(practice, { headers: { ...headers, origin: base } })), true);
+assert.equal(sameOrigin(new Request(practice, { headers: { ...headers, origin: "https://arizonanotaryprep.com" } })), false);
+assert.equal(sameOrigin(new Request(practice, { headers: { ...headers, origin: "http://www.rekaexam.com" } })), false);
+assert.equal(sameOrigin(new Request("http://localhost:3012/api/practice/feedback/", {headers:{host:"localhost:3012",origin:"http://localhost:3012"}})), true);
+console.log("Migration analytics URL and origin checks passed.");
+

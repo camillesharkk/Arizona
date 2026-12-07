@@ -41,6 +41,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/:emailLink(verify-email|reset-password)/",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/api/auth/verify/",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },

@@ -140,18 +140,30 @@ export function isSensitiveAnalyticsPath(pathname: string) {
   return prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
-export function pageViewKey(pathname: string, search = "") {
-  let query = search.replace(/^\?/, "");
+export function isAuthEmailLinkPath(pathname: string) {
   const path = pathname.replace(/\/+$/, "");
-  const params = new URLSearchParams(query);
-  if (path === "/reviews" && params.has("resume")) {
-    params.delete("resume");
-    query = params.toString();
-  } else if (["/login", "/register", "/verify-email"].includes(path) && params.get("next")?.startsWith("/reviews/")) {
-    params.delete("next");
-    query = params.toString();
+  return path === "/verify-email" || path === "/reset-password";
+}
+
+const privateUrlParameter = /^(?:token|access_token|refresh_token|reset_token|verify_token|password|secret|email|session|session_id|resume|next|returnto|return_to|txn|_ptxn|attempt|ref)$/i;
+
+export function pageViewKey(pathname: string, search = "") {
+  const params = new URLSearchParams(search);
+  for (const [key, value] of [...params]) {
+    if (privateUrlParameter.test(key) || value.includes("@")) params.delete(key);
   }
-  return query ? `${pathname}?${query}` : pathname;
+  const query = params.toString();
+  return query ? pathname + "?" + query : pathname;
+}
+
+export function analyticsLocation(location: string, origin: string) {
+  try {
+    const url = new URL(location, origin);
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return undefined;
+    return url.origin + pageViewKey(url.pathname, url.search);
+  } catch {
+    return undefined;
+  }
 }
 
 export function viewEventForPath(pathname: string): "landing_view" | "practice_view" | "register_view" | null {
@@ -303,7 +315,13 @@ export function applyCommonParams(params?: Record<string, string | number | bool
   Object.assign(out, readAttribution(), readUpgradeSource(), readArticleEntry(params?.state || state), params || {});
   const { debug, probe, acceptance, internal } = browserTrafficFlags();
   if (debug) out.debug_mode = true;
-  if (internal) out.traffic_type = "internal";
+  if (internal) {
+    out.traffic_type = "internal";
+    if (typeof window !== "undefined") {
+      const marker = new URLSearchParams(window.location.search).get("migration_check");
+      if (marker && /^migration_check_[a-z0-9_-]{1,48}$/i.test(marker)) out.migration_check = marker;
+    }
+  }
   return applyOpsAcceptance(applyOpsProbe(out, probe), acceptance);
 }
 
@@ -614,7 +632,7 @@ export function trackAnalyticsEvent(name: string, params?: Record<string, unknow
 
 /** Standard Google command queue; safe before the remote script loads or React effects run. */
 export function initializeGa() {
-  if (typeof window === "undefined" || !shouldLoadGa({ hostname: window.location.hostname })) return false;
+  if (typeof window === "undefined" || isAuthEmailLinkPath(window.location.pathname) || !shouldLoadGa({ hostname: window.location.hostname })) return false;
   const id = parseGaMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID)!;
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
@@ -732,10 +750,22 @@ export function trackPurchase(opts: { transactionId: string; valueCents: number;
   }
 }
 
+function browserReferrer() {
+  try { return document.referrer || ""; } catch { return ""; }
+}
+
 function sendGa(name: string, params?: Record<string, unknown>) {
   const event = String(name || "").trim();
   if (!event || !initializeGa()) return false;
-  window.gtag!("event", event, { ...params, send_to: window.azGaMeasurementId });
+  const origin = window.location.origin;
+  const page = typeof params?.page_location === "string" ? params.page_location : window.location.href;
+  const referrer = typeof params?.page_referrer === "string" ? params.page_referrer : browserReferrer();
+  window.gtag!("event", event, {
+    ...params,
+    page_location: analyticsLocation(page, origin),
+    page_referrer: referrer ? analyticsLocation(referrer, origin) ?? "" : "",
+    send_to: window.azGaMeasurementId,
+  });
   return true;
 }
 
@@ -869,13 +899,30 @@ function posthogBrowserConfig() {
   return { key, host };
 }
 
+function scrubPosthogUrls(properties: Record<string, unknown>, origin: string): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(properties).map(([key, value]) => {
+    if ((key === "$set" || key === "$set_once") && value && typeof value === "object" && !Array.isArray(value)) {
+      return [key, scrubPosthogUrls(value as Record<string, unknown>, origin)];
+    }
+    if (/(?:^|_)(?:url|referrer|location)$/i.test(key) && typeof value === "string" &&
+        (value.startsWith("https://") || value.startsWith("http://"))) {
+      return [key, analyticsLocation(value, origin)];
+    }
+    return [key, value];
+  }));
+}
+
 function loadPosthog(): Promise<PosthogLike | null> {
-  if (typeof window === "undefined") return Promise.resolve(null);
+  if (typeof window === "undefined" || isAuthEmailLinkPath(window.location.pathname)) return Promise.resolve(null);
   const cfg = posthogBrowserConfig();
   if (!cfg) return Promise.resolve(null);
   if (!posthogPromise) {
     posthogPromise = import("posthog-js")
       .then((mod) => {
+        if (isAuthEmailLinkPath(window.location.pathname)) {
+          posthogPromise = null;
+          return null;
+        }
         const posthog = mod.default as PosthogLike;
         if (!posthog.__loaded) {
           posthog.init(cfg.key, {
@@ -889,6 +936,12 @@ function loadPosthog(): Promise<PosthogLike | null> {
             advanced_disable_feature_flags: true,
             persistence: "localStorage+cookie",
             debug: false,
+            before_send: (event: { properties?: Record<string, unknown> } | null) => {
+              if (!event || isAuthEmailLinkPath(window.location.pathname)) return null;
+              return event.properties
+                ? { ...event, properties: scrubPosthogUrls(event.properties, window.location.origin) }
+                : event;
+            },
           });
         }
         return posthog;
@@ -899,9 +952,10 @@ function loadPosthog(): Promise<PosthogLike | null> {
 }
 
 async function sendPosthog(name: string, params: Record<string, string | number | boolean>) {
+  if (typeof window === "undefined" || isAuthEmailLinkPath(window.location.pathname)) return;
   try {
     const posthog = await loadPosthog();
-    posthog?.capture(name, params);
+    if (!isAuthEmailLinkPath(window.location.pathname)) posthog?.capture(name, params);
   } catch {
     /* PostHog must not affect GA or the page */
   }
@@ -910,6 +964,7 @@ async function sendPosthog(name: string, params: Record<string, string | number 
 const IDENTIFIED_FLAG = "az_ph_user";
 
 export async function syncAnalyticsIdentity(user: { id?: string | null; plan?: string | null } | null) {
+  if (typeof window === "undefined" || isAuthEmailLinkPath(window.location.pathname)) return;
   try {
     const id = String(user?.id || "");
     if (isInternalUserId(id)) {

@@ -84,7 +84,13 @@ export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
   if (!host || !origin) return false;
   try {
-    return new URL(origin).host === host;
+    const scheme = req.headers.get("x-forwarded-proto") || new URL(req.url).protocol.slice(0, -1);
+    if (scheme !== "https" && scheme !== "http") return false;
+    const requestOrigin = new URL(scheme + "://" + host);
+    const caller = new URL(origin);
+    return !requestOrigin.username && !requestOrigin.password &&
+      !caller.username && !caller.password && caller.pathname === "/" && !caller.search && !caller.hash &&
+      caller.origin === requestOrigin.origin;
   } catch {
     return false;
   }

@@ -84,7 +84,7 @@ import {
 } from "../lib/operations/observation.ts";
 import { calculatedRate, metricWindow } from "../lib/operations/metrics.ts";
 import { instantInClosedReports, liveCheckWindow, phoenixDate, phoenixReportDate, reportWindows, windowsOverlap } from "../lib/operations/windows.ts";
-import { redirectWithSearch } from "../lib/paths.ts";
+import { applyOpsProbe, rememberOpsProbe } from "../lib/analytics.ts";
 
 const july = phoenixDate(new Date("2026-07-15T06:30:00.000Z"));
 const march = phoenixDate(new Date("2026-03-08T07:00:00.000Z"));
@@ -458,16 +458,40 @@ if (!recollectSource.includes("operationsAccess") || !recollectSource.includes("
 else ok("recollect stays admin-only on production and records an audit");
 
 const probeRoute = readFileSync(path.join(process.cwd(), "app/admin/operations/probe/route.ts"), "utf8");
-const homeSource = readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf8");
+
 if (!probeRoute.includes("operationsAccess") || !probeRoute.includes("production_only") || !probeRoute.includes("queryLiveCohort") || !probeRoute.includes("liveCheckWindow") || !probeRoute.includes("posthogAcceptanceFilter")) {
   fail("live probe check is missing an admin or production guard");
 } else if (probeRoute.includes("collectAndStoreSummaryReport") || probeRoute.includes("6 * 60 * 60") || /退款|补单|重放|发放权益|执行 SQL/.test(probeRoute)) {
   fail("live probe check rewrites the report");
 } else if (!pageSource.includes("检查探测") || !pageSource.includes("查询区间") || !pageSource.includes("管理员验收") || !pageSource.includes("真实访客") || pageSource.includes("最近 6 小时")) fail("report page cannot separate probe, acceptance, and visitors");
 else if (pageSource.includes("尚未验证")) fail("report page still uses one unverified label");
-else if (!homeSource.includes("redirectWithSearch")) fail("home redirect drops the probe query");
-else if (redirectWithSearch("/arizona-notary-exam/", { ops_probe: "1" }) !== "/arizona-notary-exam/?ops_probe=1") fail("probe query was not kept on the home redirect");
-else ok("live probe check is separate from the daily report, and the home redirect keeps ops_probe");
+else {
+  const home = new URL("/?ops_probe=1", "https://www.rekaexam.com");
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
+  };
+  const marked = applyOpsProbe({}, rememberOpsProbe(home.search, storage));
+  if (marked.ops_probe !== "1" || !rememberOpsProbe("", storage) || rememberOpsProbe("?ops_probe=0", storage)) {
+    fail("homepage probe flag must persist through navigation and clear on opt-out");
+  } else ok("national homepage probe stays separate from business traffic");
+}
+
+const opsHomeBase = process.env.OPS_VERIFY_HOME_BASE;
+if (opsHomeBase) {
+  try {
+    const target = new URL("/?ops_probe=1&keep=first&keep=second", opsHomeBase);
+    const res = await fetch(target, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    const html = await res.text();
+    if (res.status !== 200 || res.url !== target.href || res.headers.has("location") || !html.includes('id="home-title"')) {
+      fail("national homepage must accept the marked URL with its query intact");
+    } else ok("production-shaped national homepage serves the probe URL without dropping parameters");
+  } catch {
+    fail("national homepage HTTP probe failed");
+  }
+}
 
 const apiKey = "pdl_live_apikey_TEST_NOT_REAL";
 const cronSecret = "cron_secret_TEST_NOT_REAL";

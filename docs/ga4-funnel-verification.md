@@ -48,7 +48,7 @@ GA 命令队列在第一个事件时同步初始化，`js`、`config` 先于事�
 
 ## 购买恢复的边界
 
-- 待核验交易在同一浏览器 localStorage 保存，最长 72 小时。创建交易、Paddle 完成通知、窗口返回焦点和站内页面切换会触发检查；每轮最多 20 次，每 3 秒一次。
+- 待核验交易在同一浏览器 localStorage 保存，最长 72 小时。Paddle 完成通知、窗口返回焦点和站内页面切换会触发检查。创建交易仅保存待核验交易；每轮最多 20 次，每 3 秒一次。
 - `/api/billing/access/` 使用现有登录鉴权，只返回该用户的订单。只匹配该 pending Paddle transaction ID，不能靠 URL 的 checkout=success 或旧权益判断新交易完成。
 - 每笔 purchase 在入队成功后才标记。已标记仅代表浏览器队列接受；跨设备、清除存储、广告拦截等仍须对账。
 - Paddle webhook 的 PostHog 事件带同一交易 ID，发送有超时且失败不影响权益发放；GA4 未配置服务端 Measurement Protocol，此次没有伪称 webhook 直接写入 GA4。

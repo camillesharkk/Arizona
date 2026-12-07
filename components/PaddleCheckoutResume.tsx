@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { appendLearningReturn, learningReturn, type LearningReturn } from "@/lib/learning-upgrade";
 import { paths } from "@/lib/paths";
-import { pauseClarityRecording, pendingAnalyticsCheckout, rememberPendingCheckout, trackAnalyticsEvent } from "@/lib/analytics";
+import { isAuthEmailLinkPath, pauseClarityRecording, pendingAnalyticsCheckout, rememberPendingCheckout, trackAnalyticsEvent } from "@/lib/analytics";
 import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
 import { CHECKOUT_TIMEOUT_MS, untilCheckoutAbort } from "@/lib/billing/checkout-progress";
 
@@ -18,6 +18,7 @@ export function PaddleCheckoutResume({ successOrigin }: { successOrigin: string 
   const [learning, setLearning] = useState<LearningReturn | null>(null);
 
   useEffect(() => {
+    if (isAuthEmailLinkPath(window.location.pathname)) return;
     const params = new URLSearchParams(window.location.search);
     const id = params.get("_ptxn") || "";
     if (!/^txn_[a-z0-9]+$/i.test(id) || opened.has(id)) return;
