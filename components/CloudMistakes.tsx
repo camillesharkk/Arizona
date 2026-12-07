@@ -9,7 +9,7 @@ import { fetchAccount } from "@/lib/client-account";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ExamRunner } from "@/components/ExamRunner";
+import dynamic from "next/dynamic";
 import { TutorPanel } from "@/components/TutorPanel";
 import { caPaths } from "@/lib/ca-site";
 import { topics } from "@/data/exam-config";
@@ -19,7 +19,8 @@ import { hiStudyLabel, hiStudyTopics } from "@/lib/hi-topics";
 import { MistakeActions, mistakeTargets } from "@/components/MistakeActions";
 import { publishReviewSave } from "@/components/SaveForReview";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { LoadingNote } from "@/components/QuizChrome";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { READ_TIMEOUT_MS } from "@/lib/loading-policy";
 import { topicLabel } from "@/lib/quiz-ui";
 import { paths } from "@/lib/paths";
 import { readCaAttempt, latestCaQuick, type CaQuickAttempt } from "@/lib/ca-attempts";
@@ -30,6 +31,10 @@ import { savedInNotebook } from "@/lib/review-save";
 import { syncCaAttempts } from "@/lib/ca-sync";
 import type { Question, StateCode } from "@/lib/types";
 import type { QuestionStat } from "@/lib/store/types";
+
+const ExamRunner = dynamic(() => import("@/components/ExamRunner").then(module => module.ExamRunner), {
+  loading: () => <LoadingFeedback pending label="Loading practice questions…" variant="panel" />,
+});
 
 function dueNow(stat: QuestionStat) {
   return Boolean(stat.nextReviewAt) && Date.parse(stat.nextReviewAt as string) <= Date.now();
@@ -70,8 +75,11 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
   const [needAuth, setNeedAuth] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [practiceError, setPracticeError] = useState("");
-  const [ready, setReady] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const scopeKey = [stateCode, attemptId, showFavorites].join(":");
+  const [readyScope, setReadyScope] = useState("");
+  const ready = readyScope === scopeKey;
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [syncMessage, setSyncMessage] = useState("");
   const [collection, setCollection] = useState<"all" | "incorrect" | "saved">("all");
   const source = showFavorites ? "favorites" : collection;
@@ -84,6 +92,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
     router.push(site.mistakes + (suffix ? "?" + suffix : ""), { scroll: false });
   }
   const requestId = useRef(0);
+  const readController = useRef<AbortController | null>(null);
   const pendingIds = useRef(new Set<string>());
   const [pending, setPending] = useState<Record<string, string>>({});
   const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
@@ -101,62 +110,109 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
   const userIdRef = useRef("");
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  async function load() {
-    if (pendingIds.current.size) return;
-    const id = ++requestId.current;
-    setLoadError(false);
-    setReady(false);
+  function clearNotebook() {
+    userIdRef.current = "";
+    setReadyScope("");
     setStats([]);
     setPrompts({});
     setDeliveryToken("");
     setScopeIds(null);
     setScopeSummary("");
     setScopeNote("");
-    try {
-      const meResponse = await fetchAccount({ cache: "no-store", signal: AbortSignal.timeout(30000) });
-      if (id !== requestId.current || pendingIds.current.size) return;
-      if (!meResponse.ok) throw new Error("account");
-      const me = await meResponse.json();
-      if (id !== requestId.current || pendingIds.current.size) return;
-      if (!me.user) {
-        userIdRef.current = "";
-        setNeedAuth(true);
-        setReady(true);
-        return;
-      }
-      setNeedAuth(false);
-      const sync = await syncCaAttempts(stateCode, me.user.id);
-      if (id !== requestId.current) return;
-      setSyncMessage(sync.message || "");
-      userIdRef.current = me.user.id;
-      setSeen(readMistakePrompts(window.localStorage, me.user.id));
-      setIsPro(clientStatePro(me.user, stateCode));
+    setSyncMessage("");
+    setQueue(null);
+    setPrompt(null);
+    setShowUpgrade(false);
+    setImportOpen(false);
+    setImportAttempt(null);
+    setImportMessage("");
+    setImportError("");
+    setActionErrors({});
+    setActionMessage("");
+  }
+
+  async function load({ sync = true }: { sync?: boolean } = {}) {
+    if (pendingIds.current.size) return;
+    const id = ++requestId.current;
+    readController.current?.abort();
+    const controller = new AbortController();
+    readController.current = controller;
+    setLoadError("");
+    setLoading(true);
+    setNeedAuth(false);
+
+    async function read(owner: string) {
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Phoenix";
       const day = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-      const response = await fetch(`/api/mistakes/?state=${stateCode}&timeZone=${encodeURIComponent(zone)}&day=${day}&account=${encodeURIComponent(me.user.id)}${showFavorites ? "&view=favorites" : ""}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
-      if (id !== requestId.current || pendingIds.current.size) return;
+      const params = new URLSearchParams({ state: stateCode, timeZone: zone, day, account: owner });
+      if (showFavorites) params.set("view", "favorites");
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(READ_TIMEOUT_MS)]);
+      const [response, scope] = await Promise.all([
+        fetch("/api/mistakes/?" + params, { cache: "no-store", signal }),
+        resolveScope(owner, attemptId, signal),
+      ]);
+      if (id !== requestId.current || pendingIds.current.size) return false;
+      if (response.status === 401 || response.status === 409) {
+        clearNotebook();
+        setNeedAuth(response.status === 401);
+        if (response.status === 409) setLoadError("Your account changed. Reload your saved questions.");
+        return false;
+      }
       if (!response.ok) throw new Error("mistakes");
       const data = await response.json();
-      if (id !== requestId.current || pendingIds.current.size) return;
+      if (id !== requestId.current || pendingIds.current.size) return false;
       const records = showFavorites ? data.favorites : data.mistakes;
-      if (data.state !== stateCode || data.accountId !== me.user.id || !Array.isArray(records)) throw new Error("mistakes");
+      if (data.state !== stateCode || data.accountId !== owner || !Array.isArray(records)) throw new Error("mistakes");
       setPrompts(Object.fromEntries((Array.isArray(data.prompts) ? data.prompts : []).map((item: Prompt) => [item.questionId, item])));
       setDeliveryToken(typeof data.deliveryToken === "string" ? data.deliveryToken : "");
-      const scope = await resolveScope(me.user.id, attemptId);
-      if (id !== requestId.current) return;
       setScopeIds(scope.ids);
       setScopeSummary(scope.summary);
       setScopeNote(scope.note);
       setStats(records);
-      setReady(true);
-    } catch {
+      setReadyScope(scopeKey);
+      return true;
+    }
+
+    let owner: string | undefined;
+    try {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(READ_TIMEOUT_MS)]);
+      const me = await (await fetchAccount({ signal })).json();
       if (id !== requestId.current || pendingIds.current.size) return;
-      setLoadError(true);
-      setReady(true);
+      if (!me.user) {
+        clearNotebook();
+        setNeedAuth(true);
+        return;
+      }
+      owner = me.user.id as string;
+      if (userIdRef.current && userIdRef.current !== owner) clearNotebook();
+      userIdRef.current = owner;
+      setSeen(readMistakePrompts(window.localStorage, owner));
+      setIsPro(clientStatePro(me.user, stateCode));
+      if (!await read(owner)) return;
+    } catch (error) {
+      if (id === requestId.current) setLoadError(error instanceof DOMException && error.name === "TimeoutError"
+        ? "Loading your saved questions timed out." : "Could not load your questions.");
+      return;
+    } finally {
+      if (id === requestId.current) setLoading(false);
+    }
+    if (!sync || id !== requestId.current) return;
+    try {
+      const result = await syncCaAttempts(stateCode, owner);
+      if (id !== requestId.current || userIdRef.current !== owner || pendingIds.current.size) return;
+      setSyncMessage(result.message || "");
+      if (result.imported) {
+        setLoading(true);
+        await read(owner);
+      }
+    } catch {
+      if (id === requestId.current) setSyncMessage("Could not refresh synced practice. Your saved questions are still visible.");
+    } finally {
+      if (id === requestId.current) setLoading(false);
     }
   }
 
-  async function resolveScope(userId: string, requested: string) {
+  async function resolveScope(userId: string, requested: string, signal: AbortSignal) {
     if (!requested) return { ids: null as string[] | null, summary: "", note: "" };
     const local = readCaAttempt(userId, requested, practiceState);
     if (local && local.owner === userId) {
@@ -166,8 +222,9 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
         note: "",
       };
     }
-    const scope = await fetch(`/api/mistakes/?state=${practiceState}&attempt=${encodeURIComponent(requested)}`, { cache: "no-store" }).catch(() => null);
-    const body = scope?.ok ? await scope.json().catch(() => null) : null;
+    const scope = await fetch(`/api/mistakes/?state=${practiceState}&attempt=${encodeURIComponent(requested)}`, { cache: "no-store", signal }).catch(() => null);
+    if (!scope?.ok) return { ids: null, summary: "", note: "Could not check that practice. Showing all saved records for this state." };
+    const body = await scope.json().catch(() => null);
     const row = Array.isArray(body?.recent) ? body.recent.find((item: { id?: string }) => item.id === requested) : null;
     if (row && body?.state === (practiceState)) {
       const wrongIds = Array.isArray(row.wrongIds) ? row.wrongIds.filter((item: unknown) => typeof item === "string") : [];
@@ -190,6 +247,8 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
     setActionMessage("");
     // An earlier refresh must not overwrite a successful mutation.
     ++requestId.current;
+    readController.current?.abort();
+    setLoading(false);
     try {
       const patch = action === "save"
         ? { saveForReview: includeNotebook !== undefined || !stat.savedForReview, includeNotebook }
@@ -201,8 +260,10 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
         body: JSON.stringify({ questionId, accountId, ...patch }),
         signal: AbortSignal.timeout(30000),
       });
-      if (response.status === 401) {
-        setNeedAuth(true);
+      if (response.status === 401 || response.status === 409) {
+        clearNotebook();
+        setNeedAuth(response.status === 401);
+        if (response.status === 409) setLoadError("Your account changed. Reload your saved questions.");
         return;
       }
       const data = await response.json().catch(() => null);
@@ -258,15 +319,29 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
   }
 
   useEffect(() => {
-    load();
-    function onSave() {
-      load();
+    setQueue(null);
+    setPrompt(null);
+    setShowUpgrade(false);
+    void load();
+    function onSave() { void load({ sync: false }); }
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      clearNotebook();
+      pendingIds.current.clear();
+      setPending({});
+      void load();
     }
     window.addEventListener("az-review-save", onSave);
-    return () => window.removeEventListener("az-review-save", onSave);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      ++requestId.current;
+      readController.current?.abort();
+      window.removeEventListener("az-review-save", onSave);
+      window.removeEventListener("pageshow", onPageShow);
+    };
     // A new state or sitting starts a new request. Mutations keep their own refresh lock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stateCode, attemptId, showFavorites]);
+  }, [scopeKey]);
 
   useEffect(() => {
     setTopic(initialTopic && allowedTopics.has(initialTopic) ? initialTopic : "all");
@@ -302,7 +377,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
     .map((s) => s.nextReviewAt)
     .filter((value): value is string => Boolean(value))
     .sort()[0];
-  const phase = listPhase(loadError ? "error" : ready ? "ready" : "loading", filtered.length);
+  const phase = listPhase(ready && filtered.length > 0 ? "ready" : loadError ? "error" : ready && !loading ? "ready" : "loading", filtered.length);
   const returnTo = notebookHref(site.mistakes, topic, attemptId, showFavorites);
   const scopedCount = stats.filter((row) => !scopeIds || scopeIds.includes(row.questionId)).length;
 
@@ -398,7 +473,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
     );
   }
 
-  if (queue) {
+  if (queue && ready) {
     return shell(
       <div>
         <button className="btn btn-ghost" type="button" onClick={() => { setQueue(null); load(); }}>
@@ -433,15 +508,17 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       ) : null}
       {ready && onCa ? <p className="notice">Missed California questions and questions you save stay on this account.</p> : null}
       {ready && onHi ? <p className="notice">Missed Hawaii questions and questions you save stay on this account.</p> : null}
-      {scopeSummary ? (
+      {ready && scopeSummary ? (
         <p className="notice">
           {scopeSummary}{" "}
           <button className="btn btn-ghost" type="button" onClick={viewAllRecords}>View all records</button>
         </p>
       ) : null}
-      {scopeNote ? <p className="notice" role="status">{scopeNote}</p> : null}
-      {syncMessage ? <p className="notice" role="status">{syncMessage} <button className="btn btn-ghost" onClick={() => void load()}>Retry sync</button></p> : null}
-      {!ready && !loadError ? <LoadingNote text="Loading your questions…" /> : null}
+      {ready && scopeNote ? <p className="notice" role="status">{scopeNote}</p> : null}
+      {ready && syncMessage ? <p className="notice" role="status">{syncMessage} <button className="btn btn-ghost" onClick={() => void load()}>Retry sync</button></p> : null}
+      <LoadingFeedback pending={loading} label={ready ? "Refreshing your saved questions…" : "Loading your saved questions…"}
+        detail="Checking your account and loading your notebook."
+        onRetry={() => void load()} variant={ready ? "inline" : "panel"} />
       {ready ? (
       <>
       <div className="tool-row" aria-label="Review source">
@@ -462,11 +539,13 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       </div>
       <div className="row" style={{ marginTop: 12 }}>
         <Link className="btn btn-primary" href={site.daily}>Open Daily Study</Link>
-        <button className="btn btn-ghost" type="button" onClick={begin} disabled={filtered.length === 0}>Practice wrong answers</button>
+        <button className="btn btn-ghost" type="button" onClick={begin} disabled={filtered.length === 0 || !!loadError}>Practice wrong answers</button>
         {topicPractice ? <button className="btn btn-ghost" type="button" onClick={() => { setImportOpen((open) => !open); setImportError(""); const found = (attemptId && readCaAttempt(userIdRef.current, attemptId, practiceState)) || latestCaQuick(userIdRef.current, practiceState); setImportAttempt(found?.mode === "quick" ? found : latestCaQuick(userIdRef.current, practiceState)); }}>Import Mistakes</button> : null}
       </div>
       {showUpgrade && !isPro ? <LearningUpgrade feature="practice_questions" stateCode={stateCode} returnTo={returnTo} onBack={() => setShowUpgrade(false)} /> : null}
       {practiceError ? <p className="notice" role="status">{practiceError}</p> : null}
+      <LoadingFeedback pending={importBusy || Object.values(pending).some(Boolean)}
+        label="Saving your questions…" detail="Checking whether your notebook changes have been saved." />
       {importOpen && topicPractice ? (
         <div className="card import-panel">
           <h2>Import Mistakes</h2>
@@ -484,10 +563,10 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       ) : null}
       </>
       ) : null}
-      {phase === "error" ? (
+      {loadError ? (
         <div className="card">
-          <p className="form-error" role="alert">Could not load your questions.</p>
-          <button className="btn btn-primary" type="button" onClick={() => { setReady(false); load(); }}>Retry</button>
+          <p className="form-error" role="alert">{loadError}</p>
+          <button className="btn btn-primary" type="button" onClick={() => void load()}>Retry</button>
         </div>
       ) : null}
       {ready && due.length === 0 && nextReview ? <p className="notice">Next review {new Date(nextReview).toLocaleString("en-US")}.</p> : null}
@@ -515,7 +594,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       >
         {actionMessage}
       </p>
-      {filtered.map((s) => {
+      {ready && filtered.map((s) => {
         const q = prompts[s.questionId];
         if (!q?.question_text) return <article className="card" key={s.questionId} style={{ marginTop: 12 }}>
           <h3>Saved question · {s.questionId}</h3>

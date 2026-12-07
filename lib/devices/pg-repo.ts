@@ -62,7 +62,7 @@ export function createPgDeviceRepo(pool: any): DeviceRepo {
         `;
         return;
       }
-      await sql`update device_sessions set last_seen_at = ${at} where id = ${id}`;
+      await sql`update device_sessions set last_seen_at = ${at} where id = ${id} and revoked_at is null`;
     },
     async unrevokeSession(id, at) {
       const rows = await sql`

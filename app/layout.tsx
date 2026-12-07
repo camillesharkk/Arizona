@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { QuestionUpdates } from "@/components/QuestionUpdates";
+import { DeferredQuestionUpdates } from "@/components/DeferredQuestionUpdates";
+import { RouteLoadingFeedback } from "@/components/RouteLoadingFeedback";
 import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
@@ -12,7 +13,6 @@ import { JsonLd, defaultGraph } from "@/components/JsonLd";
 import { PRIMARY_SITE_ORIGIN, publicBrand, siteUrl } from "@/lib/site";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsPageViews } from "@/components/AnalyticsPageViews";
-import { AnalyticsIdentity } from "@/components/AnalyticsIdentity";
 import { AnalyticsFunnel } from "@/components/AnalyticsFunnel";
 import { PerformanceAnalytics } from "@/components/PerformanceAnalytics";
 import { MicrosoftClarity } from "@/components/MicrosoftClarity";
@@ -70,18 +70,18 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <EntryMotion />
         <GoogleAnalytics />
         <MicrosoftClarity />
-        <AnalyticsIdentity />
         <AnalyticsFunnel />
         <Suspense fallback={null}>
           <AnalyticsPageViews />
           <PerformanceAnalytics />
+          <RouteLoadingFeedback />
         </Suspense>
         <JsonLd data={defaultGraph()} />
         <SavedStateProvider value={saved}>
           <MemberCopyProvider>
             <SiteHeader savedState={saved} initialCollapsed={requestCookies.get("np_sidebar")?.value === "1"} indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
             <PaddleCheckoutResume successOrigin={siteUrl()} />
-            <QuestionUpdates />
+            <Suspense fallback={null}><DeferredQuestionUpdates /></Suspense>
             <div className="site-workspace">
               {children}
               <SiteFooter savedState={saved} />

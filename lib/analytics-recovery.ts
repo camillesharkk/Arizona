@@ -1,4 +1,5 @@
 import { hasUnconfirmedPendingPurchase, recoverPendingPurchase } from "./analytics.ts";
+import { paths } from "./paths.ts";
 
 /** Starts at mount, on checkout completion, and when the user returns. */
 export function observePendingPurchases() {
@@ -8,12 +9,13 @@ export function observePendingPurchases() {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const controller = new AbortController();
   const poll = async () => {
+    if (window.location.pathname === paths.dashboard && new URLSearchParams(window.location.search).get("checkout") === "success") return;
     if (stopped || inFlight || !hasUnconfirmedPendingPurchase()) return;
     inFlight = true;
     attempts += 1;
     let done = false;
     try {
-      const res = await fetch("/api/billing/access/", { cache: "no-store", signal: controller.signal });
+      const res = await fetch("/api/billing/access/?summary=1", { cache: "no-store", signal: controller.signal });
       if (stopped || res.status === 401) { done = true; return; }
       if (res.ok) {
         const access = await res.json();

@@ -22,6 +22,10 @@ function clearInvalidSessionCookie(jar: CookieJar) {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
+  return (await getSessionAccount())?.session ?? null;
+}
+
+export async function getSessionAccount() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -33,10 +37,11 @@ export async function getSession(): Promise<SessionUser | null> {
   const { getDeviceRepo } = await import("@/lib/devices");
   const repo = await getDeviceRepo();
   const bound = await evaluateBoundSession(repo, user);
-  if (!bound.ok || !await touchIfNeeded(repo, user.deviceSessionId!)) {
+  if (!bound.ok) {
     clearInvalidSessionCookie(jar);
     return null;
   }
+  await touchIfNeeded(repo, bound.device);
   const { getStore } = await import("@/lib/store");
   const store = await getStore();
   const row = await store.getUserById(user.id);
@@ -44,7 +49,7 @@ export async function getSession(): Promise<SessionUser | null> {
     clearInvalidSessionCookie(jar);
     return null;
   }
-  return user;
+  return { session: user, account: row };
 }
 
 export async function setSessionCookie(user: SessionUser) {

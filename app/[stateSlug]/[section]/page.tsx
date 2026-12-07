@@ -1,3 +1,4 @@
+import { AccessLoading } from "@/components/AccessLoading";
 import { MemberCopy } from "@/components/MemberCopy";
 import { PrepStudyGuide } from '@/components/PrepStudyGuide';
 import { StudyCardsPageContent } from '@/components/StudyCardsPageContent';
@@ -103,14 +104,14 @@ export default async function Page({ params, searchParams }: {
       <p>Ohio’s initial non-attorney commission requires education and a test through an approved provider. For training, testing and separate renewal or remote-online requirements, see the <a href={ohioEducation}>Ohio Secretary of State’s education and testing page</a>, checked November 27, 2026.</p>
       <p><Link href="#sample-questions">Read Ohio sample questions and explanations</Link>{' · '}<Link href={site.become}>Ohio application steps</Link></p>
     </section>
-    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
+    <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
     <PracticeQuestionContent code={code} />
   </main>;
   if (section === 'practice') return <main className="wrap hero" data-public-practice><h1>{state[1]} Notary Practice Test</h1>
     <p><MemberCopy member={<>Quick 10 gives ten original questions with explanations and official sources.</>}>Quick 10 gives ten free original questions with explanations and official sources.</MemberCopy></p>
     {full ? <><p>{counts.published} published questions · {counts.free}<MemberCopy member={<> starter · </>}> free · </MemberCopy>{counts.pro} Pro</p><p>{pack.fullDetail}</p>
       <div className="tool-row"><Link className="chip" href={site.study}>Study Guide</Link><Link className="chip" href={site.studyCards}>Study Cards</Link>{pack.purchaseEnabled !== false ? <Link className="chip" href={site.pricing}>60-Day Pro</Link> : null}</div></> : null}
-    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
+    <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}><StatePracticeLaunch key={code} stateCode={code} /></Suspense>
     <PracticeQuestionContent code={code} />
   </main>;
   if (section === 'wrong-answers') {

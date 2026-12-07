@@ -25,6 +25,7 @@ type TestState = {
   user: { id: string; emailVerified: boolean; deletedAt: string | null } | null;
   repoError: Error | null;
   touched: string | null;
+  deviceReads: number;
 };
 
 let failures = 0;
@@ -66,6 +67,7 @@ function reset(mode: Mode) {
     user: { id: "user-1", emailVerified: true, deletedAt: null },
     repoError: null,
     touched: null,
+    deviceReads: 0,
   } satisfies TestState;
 }
 
@@ -135,7 +137,8 @@ async function run() {
   if (!session || session.id !== "user-1" || session.deviceSessionId !== "device-1") fail("valid session was dropped");
   else if (testState().deletes.length !== 0) fail("valid session cleared its cookie");
   else if (!testState().touched) fail("valid session skipped lastSeenAt");
-  else ok("valid session stays bound and updates lastSeenAt");
+  else if (testState().deviceReads !== 1) fail("authenticated request read the same device more than once");
+  else ok("valid session stays bound with one device lookup and updates lastSeenAt");
 
   reset("ok");
   testState().token = await validToken();

@@ -7,7 +7,8 @@ import { editorialUpdateByQuestion, editorialUpdates } from "@/data/question-edi
 import { listCaAttempts, localMistakeIds } from "@/lib/ca-attempts";
 import { loadProgress } from "@/lib/storage";
 import { stateByCode } from "@/lib/states";
-import { questionUpdatesEvent } from "@/lib/open-question-updates";
+import { ACCOUNT_PROFILE_CHANGED } from "@/lib/client-account";
+import { isQuestionUpdatesPage, questionUpdatesEvent, takeQuestionUpdatesRequest } from "@/lib/open-question-updates";
 import { addUpdateReference, mergeUpdateReceipt, needsUpdatedReview, relatedUpdates, type RelatedUpdate, type UpdateReceipts, type UpdateRelation } from "@/lib/editorial-updates";
 
 const guestKey = "notary-editorial-guest";
@@ -93,14 +94,16 @@ export function QuestionUpdates() {
   const inflight = useRef<AbortController | null>(null);
   const memoryReceipts = useRef<UpdateReceipts>({});
   const lastAccount = useRef<string | null | undefined>(undefined);
-  const isLearningPage = pathname === "/" || /account|practice|study|questions|wrong-answers/.test(pathname);
+  const isLearningPage = isQuestionUpdatesPage(pathname);
+  const lastRead = useRef(-Infinity);
   useEffect(() => {
     if (!isLearningPage) setDialog(current => current?.kind === "notice" ? null : current);
   }, [isLearningPage]);
 
   const refresh = useCallback(async (requested = false) => {
     if ((!isLearningPage && !requested) || !editorialUpdates.length) return;
-    inflight.current?.abort();
+    if (inflight.current || (!requested && performance.now() - lastRead.current < 20_000)) return;
+    lastRead.current = performance.now();
     const controller = new AbortController();
     inflight.current = controller;
     try {
@@ -134,29 +137,45 @@ export function QuestionUpdates() {
         }
       }
     } catch { if (!controller.signal.aborted) setUnavailable(true); }
+    finally { if (inflight.current === controller) inflight.current = null; }
   }, [isLearningPage]);
 
   useEffect(() => {
     void refresh();
     const visible = () => { if (!document.hidden) void refresh(); };
+    const accountChanged = () => {
+      inflight.current?.abort();
+      inflight.current = null;
+      lastRead.current = -Infinity;
+      lastAccount.current = undefined;
+      memoryReceipts.current = {};
+      setView(null);
+      setDialog(null);
+      visible();
+    };
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) accountChanged(); };
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("online", visible);
-    window.addEventListener("pageshow", visible);
+    window.addEventListener("pageshow", restored);
+    window.addEventListener(ACCOUNT_PROFILE_CHANGED, accountChanged);
     return () => {
       inflight.current?.abort();
+      inflight.current = null;
       document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("online", visible);
-      window.removeEventListener("pageshow", visible);
+      window.removeEventListener("pageshow", restored);
+      window.removeEventListener(ACCOUNT_PROFILE_CHANGED, accountChanged);
     };
-  }, [pathname, refresh]);
+  }, [refresh]);
 
   useEffect(() => {
     function open(id?: string) {
       setDialog(id ? { kind: "detail", id } : { kind: "list" });
       void refresh(true);
     }
-    const requested = (event: Event) => open((event as CustomEvent<string | undefined>).detail);
+    const requested = () => { const request = takeQuestionUpdatesRequest(); if (request) open(request.id); };
     window.addEventListener(questionUpdatesEvent, requested);
+    requested();
     const url = new URL(window.location.href);
     const legacy = url.searchParams.get("question-update");
     if (legacy) {

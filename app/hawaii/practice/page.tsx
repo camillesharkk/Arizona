@@ -1,3 +1,4 @@
+import { AccessLoading } from "@/components/AccessLoading";
 import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
@@ -49,7 +50,7 @@ export default function Page() {
         Quick 10 is free and shows each explanation immediately. The official exam is closed book, and Hawaii has not published its question count.
       </MemberCopy></p>
       <PracticeOverview>Comprehensive Practice uses an 80% review target and shows explanations after you submit. Hawaii has not published its official exam time limit.</PracticeOverview>
-      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
+      <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}>
         <StatePracticeLaunch stateCode="HI" />
       </Suspense>
       <PracticeQuestionContent code="HI"

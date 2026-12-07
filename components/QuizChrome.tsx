@@ -1,3 +1,6 @@
+"use client";
+
+import { LoadingFeedback, useWaitingPhase } from "@/components/LoadingFeedback";
 import { MessageDialog } from "@/components/MessageDialog";
 
 export function RestartPracticeDialog({ onClose }: { onClose: (restart: boolean) => void }) {
@@ -30,13 +33,12 @@ export function FlagIcon() {
 }
 
 export function LoadingNote({ text = "Loading your questions…", inline = false }: { text?: string; inline?: boolean }) {
-  const Tag = inline ? "span" : "p";
-  return (
-    <Tag className="loading-row" role="status">
-      <span className="spinner" aria-hidden="true" />
-      {text}
-    </Tag>
-  );
+  const phase = useWaitingPhase(inline);
+  if (!inline) return <LoadingFeedback pending label={text} detail="Still waiting for the requested information." onBack={() => history.back()} />;
+  return <span className="loading-row" role="status">
+    {phase !== "initial" && phase !== "long" && <span className="spinner wait-spinner" aria-hidden="true" />}
+    {phase === "long" ? "Still working…" : text}
+  </span>;
 }
 
 export function QuestionJump({

@@ -1,11 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { LoadingFeedback, useWaitingPhase } from "@/components/LoadingFeedback";
+import { ACCOUNT_PROFILE_CHANGED, fetchAccount, invalidateAccountRead, notifyAccountProfileChanged } from "@/lib/client-account";
+import { READ_TIMEOUT_MS } from "@/lib/loading-policy";
 import { EnglishForm } from "@/components/EnglishForm";
-import { ProfilePhotoSettings } from "@/components/ProfilePhotoSettings";
 import { PERSONAL_USE_NOTICE } from "@/lib/pricing/copy";
 import { paths } from "@/lib/paths";
+
+const ProfilePhotoSettings = dynamic(() => import("./ProfilePhotoSettings").then(module => module.ProfilePhotoSettings));
 
 type Device = {
   id: string;
@@ -30,77 +35,112 @@ export function AccountSettings() {
   const [password, setPassword] = useState("");
   const [prefMsg, setPrefMsg] = useState("");
   const [passMsg, setPassMsg] = useState("");
-  const [devices, setDevices] = useState<Device[]>([]);
+  const [devices, setDevices] = useState<Device[] | null>(null);
   const [deviceMsg, setDeviceMsg] = useState("");
+  const [deviceLoading, setDeviceLoading] = useState(false);
+  const [deviceError, setDeviceError] = useState(false);
+  const [account, setAccount] = useState<"loading" | "ready" | "guest" | "error">("loading");
+  const [accountRevision, setAccountRevision] = useState(0);
+  const [writing, setWriting] = useState<"profile" | "password" | "devices" | null>(null);
+  const writeLock = useRef(false);
+  const deviceRequest = useRef<AbortController>(null);
+  const writePhase = useWaitingPhase(Boolean(writing));
 
   const loadDevices = useCallback(async () => {
-    const d = await fetch("/api/account/devices/").then((r) => r.json()).catch(() => null);
-    if (d?.devices) setDevices(d.devices);
+    deviceRequest.current?.abort();
+    const controller = new AbortController();
+    deviceRequest.current = controller;
+    setDeviceLoading(true);
+    setDeviceError(false);
+    try {
+      const response = await fetch("/api/account/devices/", { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(READ_TIMEOUT_MS)]) });
+      if (response.status === 401) { if (!controller.signal.aborted) setAccount("guest"); return; }
+      if (!response.ok) throw new Error("Could not load devices");
+      const data = await response.json();
+      if (!Array.isArray(data.devices)) throw new Error("Invalid device response");
+      if (!controller.signal.aborted) setDevices(data.devices);
+    } catch {
+      if (!controller.signal.aborted) setDeviceError(true);
+    } finally {
+      if (!controller.signal.aborted) setDeviceLoading(false);
+    }
+  }, []);
+
+  const reloadAccount = useCallback(() => {
+    deviceRequest.current?.abort();
+    setDevices(null);
+    setCurrent("");
+    setPassword("");
+    setAccount("loading");
+    setAccountRevision(version => version + 1);
   }, []);
 
   useEffect(() => {
-    fetch("/api/progress/")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.user) {
-          setDaily(!!d.user.emailDaily);
-          setWeekly(!!d.user.emailWeekly);
-          setExam(!!d.user.emailExam);
-          setExamDate(d.user.examDate || "");
-          setName(d.user.name || "");
-        }
-      });
-    loadDevices();
-  }, [loadDevices]);
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) { invalidateAccountRead(); reloadAccount(); } };
+    window.addEventListener("pageshow", restore);
+    const refresh = () => { if (!writeLock.current) reloadAccount(); };
+    window.addEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
+      deviceRequest.current?.abort();
+    };
+  }, [reloadAccount]);
 
-  async function savePrefs(e: React.FormEvent) {
-    e.preventDefault();
-    await fetch("/api/account/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, emailDaily: daily, emailWeekly: weekly, emailExam: exam, examDate }),
-    });
-    setPrefMsg("Preferences saved");
-    setPassMsg("");
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAccount({ signal: controller.signal }).then(response => response.json()).then(data => {
+      if (controller.signal.aborted) return;
+      if (!data.user) { setAccount("guest"); return; }
+      setDaily(Boolean(data.user.emailDaily));
+      setWeekly(Boolean(data.user.emailWeekly));
+      setExam(Boolean(data.user.emailExam));
+      setExamDate(data.user.examDate || "");
+      setName(data.user.name || "");
+      setAccount("ready");
+      void loadDevices();
+    }).catch(() => { if (!controller.signal.aborted) setAccount("error"); });
+    return () => controller.abort();
+  }, [accountRevision, loadDevices]);
+
+  async function submit(kind: "profile" | "password" | "devices", url: string, data: object, setMessage: (message: string) => void, success: string) {
+    if (writeLock.current) return;
+    writeLock.current = true;
+    setWriting(kind);
+    setMessage("");
+    try {
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(READ_TIMEOUT_MS), body: JSON.stringify(data) });
+      if (response.status === 401) { setAccount("guest"); return; }
+      if (!response.ok) { setMessage("Could not save this change. Please try again."); return; }
+      setMessage(success);
+      if (kind === "profile") notifyAccountProfileChanged();
+      else {
+        if (kind === "password") { setCurrent(""); setPassword(""); }
+        void loadDevices();
+      }
+    } catch {
+      setMessage("Could not confirm this change. Check your account before trying again.");
+      if (kind === "devices") void loadDevices();
+    } finally {
+      writeLock.current = false;
+      setWriting(null);
+    }
   }
 
-  async function changePass(e: React.FormEvent) {
-    e.preventDefault();
-    const res = await fetch("/api/auth/reset/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPassword, password }),
-    });
-    setPassMsg(res.ok ? "Password updated. Other devices have been signed out." : "Could not update password");
-    setPrefMsg("");
-    if (res.ok) await loadDevices();
-  }
-
-  async function signOutDevice(id: string) {
-    const res = await fetch("/api/account/devices/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "revoke", deviceId: id }),
-    });
-    setDeviceMsg(res.ok ? "Device signed out." : "Could not sign out that device.");
-    await loadDevices();
-  }
-
-  async function signOutOthers() {
-    const res = await fetch("/api/account/devices/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "sign-out-others" }),
-    });
-    setDeviceMsg(res.ok ? "Other devices signed out." : "Could not sign out other devices.");
-    await loadDevices();
-  }
+  if (account === "loading") return <LoadingFeedback pending label="Checking your access…" detail="Checking your account before loading settings."
+    variant="panel" onRetry={() => location.reload()} onBack={() => history.back()} />;
+  if (account === "guest") return <div className="card"><p>Sign in to manage your account settings.</p>
+    <Link className="btn btn-primary" href={paths.login + "?next=" + encodeURIComponent(paths.account)}>Sign in</Link></div>;
+  if (account === "error") return <div className="card"><p className="form-error" role="alert">Could not load your account.</p>
+    <button className="btn btn-ghost" type="button" onClick={reloadAccount}>Try again</button></div>;
 
   return (
     <>
+    <LoadingFeedback pending={Boolean(writing)} label="Saving your account changes…" detail="Waiting for confirmation. Check the result before retrying." onBack={() => history.back()} />
     <div className="grid grid-2">
       <div className="grid" style={{ alignContent: "start" }}>
-      <EnglishForm className="card" onSubmit={savePrefs}>
+      <EnglishForm className="card" onSubmit={e => { e.preventDefault(); void submit("profile", "/api/account/", { name, emailDaily: daily, emailWeekly: weekly, emailExam: exam, examDate }, setPrefMsg, "Preferences saved"); }}>
         <h2>Profile</h2>
         <label className="field">
           Name
@@ -116,25 +156,27 @@ export function AccountSettings() {
           My exam date
           <input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} />
         </label>
-        <button className="btn btn-primary" type="submit">Save</button>
+        <button className="btn btn-primary" type="submit" disabled={Boolean(writing)}>{writing === "profile" && writePhase !== "initial" ? "Saving…" : "Save"}</button>
         {prefMsg && <p className="notice">{prefMsg}</p>}
       </EnglishForm>
       <ProfilePhotoSettings />
       </div>
       <div className="grid">
-        <EnglishForm className="card" onSubmit={changePass}>
+        <EnglishForm className="card" onSubmit={e => { e.preventDefault(); void submit("password", "/api/auth/reset/", { currentPassword, password }, setPassMsg, "Password updated. Other devices have been signed out."); }}>
           <h2>Security</h2>
           <p className="lede" style={{ fontSize: "1rem" }}>Change password</p>
           <label className="field">Current<input type="password" value={currentPassword} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" /></label>
           <label className="field">New<input type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
-          <button className="btn btn-primary" type="submit">Update password</button>
+          <button className="btn btn-primary" type="submit" disabled={Boolean(writing)}>{writing === "password" && writePhase !== "initial" ? "Updating password…" : "Update password"}</button>
           {passMsg && <p className="notice">{passMsg}</p>}
         </EnglishForm>
         <section className="card">
           <h2>Devices</h2>
-          <p>Active devices {devices.length}</p>
+          {devices && <p>Active devices {devices.length}</p>}
+          <LoadingFeedback pending={deviceLoading} label="Loading your devices…" detail="Checking which devices have active sessions." onRetry={loadDevices} />
+          {deviceError && <p role="alert">Could not load your devices. <button className="btn btn-ghost" type="button" onClick={loadDevices}>Try again</button></p>}
           <p className="notice">{PERSONAL_USE_NOTICE}</p>
-          {devices.map((d) => (
+          {devices?.map((d) => (
             <div key={d.id} className="row" style={{ justifyContent: "space-between", marginTop: 8 }}>
               <p>
                 <strong>{d.deviceLabel}</strong>
@@ -143,13 +185,13 @@ export function AccountSettings() {
                 <span className="notice">Last active: {new Date(d.lastSeenAt).toLocaleString("en-US")}</span>
               </p>
               {!d.current && (
-                <button className="btn btn-ghost" type="button" onClick={() => signOutDevice(d.id)}>
+                <button className="btn btn-ghost" type="button" disabled={Boolean(writing)} onClick={() => submit("devices", "/api/account/devices/", { action: "revoke", deviceId: d.id }, setDeviceMsg, "Device signed out.")}>
                   Sign out
                 </button>
               )}
             </div>
           ))}
-          <button className="btn btn-ghost" type="button" onClick={signOutOthers} style={{ marginTop: 12 }}>
+          <button className="btn btn-ghost" type="button" disabled={Boolean(writing) || !devices} onClick={() => submit("devices", "/api/account/devices/", { action: "sign-out-others" }, setDeviceMsg, "Other devices signed out.")} style={{ marginTop: 12 }}>
             Sign out of all other devices
           </button>
           {deviceMsg && <p className="notice">{deviceMsg}</p>}

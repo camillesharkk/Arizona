@@ -1,3 +1,4 @@
+import { AccessLoading } from "@/components/AccessLoading";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ state: string
           <Link href={pack.paths.resources}>Official Pennsylvania sources</Link>
         </div>
       </section>}
-      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
+      <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}>
         <StatePracticeLaunch stateCode={code} />
       </Suspense>
       <PracticeQuestionContent code={code} links={code === "NC" ? [

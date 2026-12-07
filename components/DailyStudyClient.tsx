@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MissedStateGallery, ScheduledReviewGallery, type MissedState, type ScheduledReviewItem } from "@/components/DailyStudyGalleries";
-import { ExamRunner } from "@/components/ExamRunner";
+import dynamic from "next/dynamic";
 import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MessageDialog } from "@/components/MessageDialog";
 import { StudyCardBody, type StudyCardView } from "@/components/StudyCardBody";
 import { StudyPager } from "@/components/StudyPager";
-import { LoadingNote } from "@/components/QuizChrome";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { READ_TIMEOUT_MS } from "@/lib/loading-policy";
 import { caPaths } from "@/lib/ca-site";
 import { hiPaths } from "@/lib/hi-site";
 import { hiStudyLabel } from "@/lib/hi-topics";
@@ -18,6 +19,10 @@ import { isFreeState } from "@/lib/free-state-catalog";
 import { packFor } from "@/lib/client-pack";
 import type { Question, StateCode } from "@/lib/types";
 import "@/app/daily-study-galleries.css";
+
+const ExamRunner = dynamic(() => import("@/components/ExamRunner").then(module => module.ExamRunner), {
+  loading: () => <LoadingFeedback pending label="Loading practice questions…" variant="panel" />,
+});
 
 const guideSteps = [
   {
@@ -77,7 +82,13 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
   const pack = packFor(stateCode);
   const site = pack ? pack.paths : stateCode === "HI" ? hiPaths : stateCode === "CA" ? caPaths : paths;
   const [view, setView] = useState<View | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [syncMessage, setSyncMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const mutation = useRef(false);
+  const accountId = useRef<string | null>(null);
+  const readController = useRef<AbortController | null>(null);
   const [accessStatus, setAccessStatus] = useState<"signed-out" | "pro-required" | null>(null);
   const [loading, setLoading] = useState(true);
   const [guideStep, setGuideStep] = useState<number | null>(null);
@@ -126,86 +137,153 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
     if (guideStep != null && guideStep > 0) guideHeading.current?.focus();
   }, [guideStep]);
 
-  async function load() {
+  async function load({ sync = true, clearSaveError = false }: { sync?: boolean; clearSaveError?: boolean } = {}) {
     const id = ++loadId.current;
+    readController.current?.abort();
+    const controller = new AbortController();
+    readController.current = controller;
     setLoading(true);
-    setLoadError(false);
+    setLoadError("");
     setAccessStatus(null);
-    try {
-      await syncCaAttempts(stateCode);
-      if (id !== loadId.current) return;
-      const response = await fetch(`/api/daily-study/?${query}`, { cache: "no-store" });
-      if (id !== loadId.current) return;
+
+    async function read() {
+      const response = await fetch("/api/daily-study/?" + query, {
+        cache: "no-store",
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(READ_TIMEOUT_MS)]),
+      });
+      if (id !== loadId.current) return null;
       if (response.status === 401 || response.status === 402) {
+        accountId.current = null;
         setView(null);
+        setGuideStep(null);
         setAccessStatus(response.status === 401 ? "signed-out" : "pro-required");
-        return;
+        return null;
       }
       if (!response.ok) throw new Error("daily");
-      const data = await response.json();
-      if (data.error) throw new Error("daily");
-      if (stateCode !== "AZ" && data.state !== stateCode) throw new Error("state");
+      const data = await response.json() as View & { state?: string; error?: string };
+      if (id !== loadId.current) return null;
+      if (data.error || !data.accountId || (stateCode !== "AZ" && data.state !== stateCode)) throw new Error("daily");
+      if (accountId.current && accountId.current !== data.accountId) setGuideStep(null);
+      accountId.current = data.accountId;
+      if (clearSaveError) setSaveError("");
       setView(data);
+      return data;
+    }
+
+    let owner: string | undefined;
+    try {
+      owner = (await read())?.accountId;
+    } catch (error) {
+      if (id === loadId.current) setLoadError(error instanceof DOMException && error.name === "TimeoutError"
+        ? "Loading your study plan timed out." : "Could not load today’s plan.");
+    } finally {
+      if (id === loadId.current) setLoading(false);
+    }
+    if (!sync || !owner || id !== loadId.current) return;
+    try {
+      const result = await syncCaAttempts(stateCode, owner);
+      if (id !== loadId.current || accountId.current !== owner || mutation.current) return;
+      setSyncMessage(result.message ?? "");
+      if (result.imported) {
+        setLoading(true);
+        await read();
+      }
     } catch {
-      if (id === loadId.current) setLoadError(true);
+      if (id === loadId.current) setSyncMessage("Could not refresh synced practice. Your saved plan is still visible.");
     } finally {
       if (id === loadId.current) setLoading(false);
     }
   }
 
   useEffect(() => {
-    load();
+    void load();
     function onVisibility() {
       if (document.visibilityState === "hidden") flushVisible();
       else visibleStart.current = Date.now();
     }
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      accountId.current = null;
+      setView(null);
+      setGuideStep(null);
+      setSyncMessage("");
+      setSaveError("");
+      void load();
+    }
     visibleStart.current = Date.now();
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
+      ++loadId.current;
+      readController.current?.abort();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pageshow", onPageShow);
       flushVisible();
     };
-    // The timer is tied to this page, not to each refresh.
+    // The timer is tied to this state and timezone, not to each refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zone]);
+  }, [zone, stateCode]);
 
   function flushVisible() {
-    if (visibleStart.current == null) return;
+    if (visibleStart.current == null || !accountId.current) return;
     const seconds = Math.round((Date.now() - visibleStart.current) / 1000);
     visibleStart.current = document.visibilityState === "visible" ? Date.now() : null;
     if (seconds < 5) return;
     fetch(`/api/daily-study/?${query}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "visible", seconds: Math.min(seconds, 120), attemptId: crypto.randomUUID() }),
+      body: JSON.stringify({ action: "visible", accountId: accountId.current, seconds: Math.min(seconds, 120), attemptId: crypto.randomUUID() }),
     }).catch(() => undefined);
   }
 
-  async function mark(cardId: string, action: "studied" | "remembered" | "need-review") {
-    const data = await fetch(`/api/daily-study/?${query}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, cardId, attemptId: crypto.randomUUID() }),
-    }).then((response) => {
-      if (response.status === 401 || response.status === 402) void load();
-      return response.json();
-    });
-    if (!data.error) setView(data);
-    setFlipped(null);
+  async function save(action: "studied" | "remembered" | "need-review" | "more", cardId?: string) {
+    const owner = accountId.current;
+    if (mutation.current || !owner) return;
+    mutation.current = true;
+    setSaving(true);
+    setSaveError("");
+    ++loadId.current;
+    readController.current?.abort();
+    setLoading(false);
+    try {
+      const response = await fetch("/api/daily-study/?" + query, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({ action, cardId, accountId: owner, attemptId: crypto.randomUUID() }),
+      });
+      if (accountId.current !== owner) return;
+      if ([401, 402, 409].includes(response.status)) {
+        accountId.current = null;
+        setView(null);
+        setGuideStep(null);
+        void load({ sync: false });
+        return;
+      }
+      const data = await response.json() as View & { error?: string };
+      if (!response.ok || data.error || data.accountId !== owner) throw new Error("study update");
+      if (accountId.current !== owner) return;
+      setView(data);
+      setFlipped(null);
+    } catch {
+      if (accountId.current === owner) setSaveError("Could not confirm that the change was saved. Refresh your plan before trying again.");
+    } finally {
+      mutation.current = false;
+      setSaving(false);
+    }
   }
 
+  const feedback = <LoadingFeedback pending={loading}
+    label={view ? "Updating your study plan…" : "Checking your access…"}
+    detail="Loading today’s cards and scheduled reviews."
+    onRetry={() => void load()} variant={view ? "inline" : "panel"} />;
   if (accessStatus) return <LearningUpgrade feature="daily_study" stateCode={stateCode} signedOut={accessStatus === "signed-out"}
     returnTo={site.daily} onBack={() => void load()} backLabel="Check access again" />;
-  if (!view && loading) return <LoadingNote text="Loading your study plan…" />;
-  if (loadError && !view) {
-    return (
-      <div className="card">
-        <p className="form-error" role="alert">Could not load today’s plan.</p>
-        <button className="btn btn-primary" type="button" onClick={() => load()}>Retry</button>
-      </div>
-    );
-  }
-  if (!view) return <LoadingNote text="Loading your study plan…" />;
+  const failure = loadError && <div className="card">
+    <p className="form-error" role="alert">{loadError}</p>
+    <button className="btn btn-primary" type="button" onClick={() => void load()}>Retry</button>
+  </div>;
+  if (!view) return failure || feedback;
   const pending = (kind: string) => new Set(view.taskStatus.filter((task) => task.kind === kind && task.status === "pending").map((task) => task.key));
   const practiceCards = view.practiceCards.filter((card) => pending("new-card").has(`card:${card.id}`));
   const reviewCards = view.reviewCards.filter((card) => pending("review-card").has(`card:${card.id}`));
@@ -221,6 +299,16 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
 
   return (
     <>
+      {feedback}
+      {failure}
+      {syncMessage && <p className="notice" role="status">{syncMessage}{" "}
+        <button type="button" className="btn btn-ghost" disabled={loading || saving} onClick={() => void load()}>Retry sync</button>
+      </p>}
+      <LoadingFeedback pending={saving} label="Saving your study plan…" detail="Checking whether your change has been saved." />
+      {saveError && <div className="card">
+        <p className="form-error" role="alert">{saveError}</p>
+        <button type="button" className="btn btn-ghost" disabled={loading} onClick={() => void load({ sync: false, clearSaveError: true })}>Refresh plan</button>
+      </div>}
       <div className="daily-meta">
         <span>Day {view.dayNumber}</span>
         <span>{view.done} / {view.goal} today</span>
@@ -268,7 +356,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
                 }}>{flipped === "practice" ? "Show prompt" : "Show answer"}</button>
               </div>
               <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn btn-primary" type="button" onClick={() => mark(practiceCard.id, "studied")}>Mark studied</button>
+                <button className="btn btn-primary" type="button" disabled={saving || !!saveError} onClick={() => void save("studied", practiceCard.id)}>Mark studied</button>
               </div>
               <StudyPager
                 index={Math.min(practiceIndex, practiceCards.length - 1)}
@@ -303,8 +391,8 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
                 }}>{flipped === "review" ? "Show prompt" : "Show answer"}</button>
               </div>
               <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn btn-primary" type="button" onClick={() => mark(reviewCard.id, "remembered")}>Mark reviewed</button>
-                <button className="btn btn-ghost" type="button" onClick={() => mark(reviewCard.id, "need-review")}>Need review</button>
+                <button className="btn btn-primary" type="button" disabled={saving || !!saveError} onClick={() => void save("remembered", reviewCard.id)}>Mark reviewed</button>
+                <button className="btn btn-ghost" type="button" disabled={saving || !!saveError} onClick={() => void save("need-review", reviewCard.id)}>Need review</button>
               </div>
               <StudyPager
                 index={Math.min(reviewIndex, reviewCards.length - 1)}
@@ -319,7 +407,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
         </section>
         {practiceIds.length ? (
           <div className="daily-practice-quiz">
-            <ExamRunner mode="practice" practice isPro={(stateCode === "CT" || stateCode === "NC" || stateCode === "IN" || isFreeState(stateCode)) && view.freeOnly === false} preset={practiceIds.map(stub)} deliveryToken={view.deliveryToken} questionReason={() => "You haven’t answered this question yet. It counts toward today’s practice goal."} onRecorded={load} sittingMode={`daily-practice-${view.today}`} stateCode={stateCode} />
+            <ExamRunner mode="practice" practice isPro={(stateCode === "CT" || stateCode === "NC" || stateCode === "IN" || isFreeState(stateCode)) && view.freeOnly === false} preset={practiceIds.map(stub)} deliveryToken={view.deliveryToken} questionReason={() => "You haven’t answered this question yet. It counts toward today’s practice goal."} onRecorded={() => load({ sync: false })} sittingMode={`daily-practice-${view.today}`} stateCode={stateCode} />
           </div>
         ) : null}
         {reviewIds.length ? (
@@ -329,22 +417,12 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
               if (item?.wrongCount) return "You previously missed this question, and it’s due for review.";
               if (item?.saved) return "You added this question to Daily Study, and it’s due for review.";
               return "This question has reached its scheduled review time.";
-            }} onRecorded={load} sittingMode={`daily-review-${view.today}`} stateCode={stateCode} />
+            }} onRecorded={() => load({ sync: false })} sittingMode={`daily-review-${view.today}`} stateCode={stateCode} />
           </div>
         ) : null}
       </div>
       <p style={{ marginTop: 16 }}>
-        <button className="btn btn-ghost" type="button" onClick={async () => {
-          const data = await fetch(`/api/daily-study/?${query}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "more", attemptId: crypto.randomUUID() }),
-          }).then((response) => {
-            if (response.status === 401 || response.status === 402) void load();
-            return response.json();
-          });
-          if (!data.error) setView(data);
-        }}>Keep studying</button>
+        <button className="btn btn-ghost" type="button" disabled={saving || !!saveError} onClick={() => void save("more")}>Keep studying</button>
       </p>
       {view.recent && view.recent.length > 0 ? (
         <section className="card" style={{ marginTop: 16 }}>

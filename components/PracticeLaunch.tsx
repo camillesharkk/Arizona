@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MemberCopy } from "@/components/MemberCopy";
 import { clientStatePro } from "@/lib/state-pro";
@@ -227,7 +228,8 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
   }
 
   if (mode !== "pick" && (!authReady || !gateReady)) {
-    return <p className="notice" role="status">Loading exam…</p>;
+    return <LoadingFeedback pending label="Checking your access…" detail="Checking which practice set your account can open." variant="panel"
+      onRetry={() => location.reload()} onBack={leaveExam} />;
   }
 
   if (mode === "pick") {
@@ -273,11 +275,12 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
           );
         })}
       </div>
+      <LoadingFeedback pending={Boolean(pendingStart) && !authReady} label="Checking your access…" detail="Verifying access before starting the practice." onRetry={() => location.reload()} />
       <TopicPracticeCards
         sectionId={topicSectionId}
         summary={topicSummary}
         practiceHref={site.practice}
-        isPro={isPro}
+        isPro={isPro} accessPending={!authReady}
       />
       {restartMode && (
         <RestartPracticeDialog onClose={(restart) => {

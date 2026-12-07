@@ -12,7 +12,8 @@ import type { StateCode, TopicId } from "@/lib/types";
 import { readinessScore } from "@/lib/stats";
 import type { ExamRow, QuestionStat, UserRow } from "@/lib/store/types";
 import { ProAccessNote, formatProUntil } from "@/components/ProAccessNote";
-import { LoadingNote } from "@/components/QuizChrome";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { READ_TIMEOUT_MS } from "@/lib/loading-policy";
 import { useResolvedState, useSavedState } from "@/components/SavedState";
 import { WrongAnswersLink } from "@/components/WrongAnswersLink";
 import { caPaths } from "@/lib/ca-site";
@@ -30,6 +31,8 @@ import { clientStatePro } from "@/lib/state-pro";
 
 const ACCESS_POLL_MS = 1000;
 const ACCESS_POLL_MAX = 10;
+const ACCESS_POLL_WINDOW_MS = 20000;
+const ACCESS_REQUEST_MS = 6000;
 
 type ProgressPayload = {
   stats: QuestionStat[];
@@ -50,6 +53,7 @@ type ProgressPayload = {
 type CheckoutPhase = "boot" | "off" | "activating" | "activated" | "timeout" | "session";
 
 type AccessPayload = {
+  accountId?: string;
   lifetimePro?: boolean;
   ncPro?: boolean;
   connecticutPro?: boolean;
@@ -106,6 +110,9 @@ export function DashboardClient() {
   const historyStates = [...new Set([state, ...latestStates])];
   const site = packFor(state)?.paths || (state === "HI" ? hiPaths : state === "CA" ? caPaths : paths);
   const [loaded, setLoaded] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(true);
+  const [progressRetry, setProgressRetry] = useState(0);
+  const [progressTimedOut, setProgressTimedOut] = useState(false);
   const [failed, setFailed] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
   const [checkEmail, setCheckEmail] = useState(false);
@@ -121,6 +128,7 @@ export function DashboardClient() {
     setActivatedLifetime(access.lifetimePro === true);
     trackPaidAccess(access);
     setData((prev) => {
+      if (access.accountId && prev?.user?.id !== access.accountId) return null;
       if (!prev?.user) {
         return prev ? { ...prev, arizonaPro: true, lifetimePro: access.lifetimePro === true } : prev;
       }
@@ -145,20 +153,13 @@ export function DashboardClient() {
     setCheckEmail(params.get("checkEmail") === "1");
     const pending = params.get("checkout") === "success";
     const learning = (pending || params.get("upgraded") === "1") ? learningReturn(params) ?? readLearningReturn() : null;
-    const lifetimeCheckout = pending && params.get("plan") === "lifetime";
-    setCheckingLifetime(lifetimeCheckout);
-    const returnedId = lifetimeCheckout ? lifetimeReturnTransaction(params) : null;
-    const pendingLifetime = returnedId ? { transactionId: returnedId }
-      : lifetimeCheckout ? pendingAnalyticsCheckout(LIFETIME_PRO_PRODUCT_CODE) : null;
-    if (pending) {
-      const returnUrl = new URL(appendLearningReturn(paddleSuccessUrl(window.location.origin, lifetimeCheckout, returnedId ?? undefined), learning));
-      setSignInReturn(returnUrl.pathname + returnUrl.search);
-    }
-
     let cancelled = false;
+    const controller = new AbortController();
+    setLoadingProgress(true);
+    setProgressTimedOut(false);
 
     async function readProgress() {
-      const response = await fetch("/api/progress/", { cache: "no-store", signal: AbortSignal.timeout(30000) });
+      const response = await fetch("/api/progress/", { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(READ_TIMEOUT_MS)]) });
       if (response.status === 401) return null;
       const progress = await response.json().catch(() => null) as ProgressPayload | null;
       if (!response.ok || !progress?.user || !Array.isArray(progress.stats) || !Array.isArray(progress.exams)) throw new Error("progress");
@@ -183,10 +184,16 @@ export function DashboardClient() {
         }
         setData({ ...progress, arizonaPro: pending && grantedRef.current ? true : progress.arizonaPro });
         setFailed(false);
-      } catch {
-        if (!cancelled) { setData(null); setFailed(true); }
+      } catch (error) {
+        if (!cancelled) {
+          setFailed(true);
+          setProgressTimedOut(error instanceof DOMException && error.name === "TimeoutError");
+        }
       } finally {
-        if (!cancelled) setLoaded(true);
+        if (!cancelled) {
+          setLoaded(true);
+          setLoadingProgress(false);
+        }
       }
       if (!owner || cancelled) return;
       try {
@@ -202,23 +209,45 @@ export function DashboardClient() {
       }
     }
 
+    void loadProgress();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [progressRetry]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") !== "success") {
+      setCheckoutPhase(previous => previous === "boot" ? "off" : previous);
+      return;
+    }
+    const learning = learningReturn(params) ?? readLearningReturn();
+    const lifetimeCheckout = params.get("plan") === "lifetime";
+    setCheckingLifetime(lifetimeCheckout);
+    const returnedId = lifetimeCheckout ? lifetimeReturnTransaction(params) : null;
+    const pendingLifetime = returnedId ? { transactionId: returnedId }
+      : lifetimeCheckout ? pendingAnalyticsCheckout(LIFETIME_PRO_PRODUCT_CODE) : null;
+    const returnUrl = new URL(appendLearningReturn(paddleSuccessUrl(window.location.origin, lifetimeCheckout, returnedId ?? undefined), learning));
+    setSignInReturn(returnUrl.pathname + returnUrl.search);
+
+    const controller = new AbortController();
+    const windowSignal = AbortSignal.any([controller.signal, AbortSignal.timeout(ACCESS_POLL_WINDOW_MS)]);
+    let delay: number | undefined;
+    let stopDelay: (() => void) | undefined;
     async function pollAccess() {
-      for (let attempt = 0; attempt < ACCESS_POLL_MAX; attempt += 1) {
-        if (cancelled) return;
-        const res = await fetch("/api/billing/access/").catch(() => null);
-        if (cancelled) return;
-        if (!res) {
-          if (attempt < ACCESS_POLL_MAX - 1) {
-            await new Promise((resolve) => window.setTimeout(resolve, ACCESS_POLL_MS));
-          }
-          continue;
-        }
-        if (res.status === 401) {
+      for (let attempt = 0; attempt < ACCESS_POLL_MAX && !windowSignal.aborted; attempt += 1) {
+        const res = await fetch("/api/billing/access/?summary=1", {
+          cache: "no-store",
+          signal: AbortSignal.any([windowSignal, AbortSignal.timeout(ACCESS_REQUEST_MS)]),
+        }).catch(() => null);
+        if (windowSignal.aborted) break;
+        if (res?.status === 401) {
           setCheckoutPhase("session");
           return;
         }
-        const access = await readAccess(res);
-        if (cancelled) return;
+        const access = res?.ok ? await readAccess(res) : null;
+        if (windowSignal.aborted) break;
         const confirmed = lifetimeCheckout
           ? Boolean(access && isLifetimePurchaseConfirmed(pendingLifetime, access.orders ?? [], access.lifetimePro === true))
           : Boolean(access && proForState(access, learning?.state ?? "AZ"));
@@ -231,27 +260,44 @@ export function DashboardClient() {
           return;
         }
         if (attempt < ACCESS_POLL_MAX - 1) {
-          await new Promise((resolve) => window.setTimeout(resolve, ACCESS_POLL_MS));
+          await new Promise<void>(resolve => {
+            stopDelay = resolve;
+            delay = window.setTimeout(resolve, ACCESS_POLL_MS);
+          });
         }
       }
-      if (!cancelled) setCheckoutPhase("timeout");
-    }
-
-    loadProgress();
-    if (!pending) {
-      setCheckoutPhase("off");
-      return () => {
-        cancelled = true;
-      };
+      if (!controller.signal.aborted) setCheckoutPhase("timeout");
     }
 
     setCheckoutPhase("activating");
     void pollAccess();
     return () => {
-      cancelled = true;
+      controller.abort();
+      if (delay !== undefined) window.clearTimeout(delay);
+      stopDelay?.();
     };
   }, [accessRetry, applyProAccess]);
 
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      grantedRef.current = false;
+      setActivatedLifetime(false);
+      setCheckoutPhase("off");
+      setData(null);
+      setLoaded(false);
+      setSyncMessage("");
+      setProgressRetry(n => n + 1);
+      setAccessRetry(n => n + 1);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  const retryProgress = () => {
+    setFailed(false);
+    setProgressRetry(n => n + 1);
+  };
   const retryAccess = () => {
     setCheckoutPhase("activating");
     setAccessRetry((n) => n + 1);
@@ -266,22 +312,14 @@ export function DashboardClient() {
       body: JSON.stringify({ featureCode: 'advanced_analytics', state }) }).catch(() => undefined);
   }, [loaded, data?.user?.id, isAzPro, state]);
 
-  if (!loaded || checkoutPhase === "boot") {
-    return (
-      <div className="loading-stage">
-        <LoadingNote text="Loading your dashboard…" />
-      </div>
-    );
-  }
-
-  if (failed && !data?.user) {
-    return (
-      <div className="card">
-        <p className="form-error" role="alert">Could not load this dashboard.</p>
-        <button className="btn btn-primary" type="button" onClick={() => { setLoaded(false); setFailed(false); setAccessRetry((n) => n + 1); }}>Retry</button>
-      </div>
-    );
-  }
+  const progressFeedback = <LoadingFeedback pending={loadingProgress}
+    label={data?.user ? "Updating your progress…" : "Loading your progress…"}
+    detail="Loading your saved attempts and scores."
+    onRetry={retryProgress} variant={data?.user ? "inline" : "panel"} />;
+  const progressFailure = failed && <div className="card">
+    <p className="form-error" role="alert">{progressTimedOut ? "Loading your progress timed out." : "Could not load this dashboard."}</p>
+    <button className="btn btn-primary" type="button" onClick={retryProgress}>Retry</button>
+  </div>;
 
   if (checkoutPhase === "session") {
     return (
@@ -298,6 +336,9 @@ export function DashboardClient() {
   if (activating && !data?.user) {
     return <CheckoutStatus phase={checkoutPhase} lifetime={checkingLifetime} onRefresh={retryAccess} />;
   }
+
+  if (!loaded || checkoutPhase === "boot") return progressFeedback;
+  if (failed && !data?.user) return progressFailure;
 
   if (checkoutPhase === "activated" && !data?.user) {
     return (
@@ -346,7 +387,9 @@ export function DashboardClient() {
 
   return (
     <div className="grid">
-      {syncMessage && <p className="notice" role="status">{syncMessage} <button type="button" className="link-button" onClick={() => { setLoaded(false); setAccessRetry(n => n + 1); }}>Retry sync</button></p>}
+      {progressFeedback}
+      {progressFailure}
+      {syncMessage && <p className="notice" role="status">{syncMessage} <button type="button" className="link-button" onClick={retryProgress}>Retry sync</button></p>}
       {checkEmail && <p className="notice">Check your inbox for a verification email, then click the link.</p>}
       {checkoutPhase === "activated" && <p className="notice" role="status">{activatedLifetime ? "Lifetime Pro is now active." : "Pro activated successfully."}</p>}
       {activating && <CheckoutStatus phase={checkoutPhase} lifetime={checkingLifetime} onRefresh={retryAccess} />}
@@ -405,16 +448,14 @@ export function DashboardClient() {
 }
 
 function CheckoutStatus({ phase, lifetime, onRefresh }: { phase: CheckoutPhase; lifetime: boolean; onRefresh: () => void }) {
-  const timedOut = phase === "timeout";
+  if (phase !== "timeout") return <LoadingFeedback pending label="Confirming your upgrade…"
+    detail={lifetime ? "Checking your Lifetime Pro access. No payment will be retried." : "Checking your Pro access. No payment will be retried."}
+    onRetry={onRefresh} variant="panel" />;
   return (
     <div className="card">
-      <p role="status">{timedOut ? "We're still waiting for confirmation from Paddle." : `Checking your ${lifetime ? "Lifetime Pro" : "Pro"} purchase…`}</p>
-      {timedOut && <>
-        <p>If Paddle sent a receipt, keep it and check your access again. <Link href={paths.contact}>Contact support</Link> if you need help.</p>
-        <button className="btn btn-primary" type="button" onClick={onRefresh}>
-          Refresh access
-        </button>
-      </>}
+      <p role="status">Confirmation is taking longer than usual.</p>
+      <p>If Paddle sent a receipt, keep it and check your access again. <Link href={paths.contact}>Contact support</Link> if you need help.</p>
+      <button className="btn btn-primary" type="button" onClick={onRefresh}>Check access again</button>
     </div>
   );
 }

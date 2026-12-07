@@ -1,3 +1,4 @@
+import { AccessLoading } from "@/components/AccessLoading";
 import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
@@ -50,7 +51,7 @@ export default function Page() {
         Quick 10 is free and shows each explanation immediately. CPS HR administers the closed-book exam.
       </MemberCopy></p>
       <PracticeOverview>Quick 10 uses {CA_EXAM.studyCutoff} of 10 to recommend the next study step. Full 45 shows explanations after you submit.</PracticeOverview>
-      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
+      <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}>
         <StatePracticeLaunch stateCode="CA" />
       </Suspense>
       {counts.free === counts.published && <p>

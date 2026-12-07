@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { addVisibleTime, dailyStudyView, markDailyCard, studyMore } from "@/lib/daily-study";
-import { caDailyView } from "@/lib/ca-daily";
 import { getStore } from "@/lib/store";
 import { dailyStudyJson, requireDailyStudyAccess } from "@/lib/daily-study-access";
 import { isFreeState } from "@/lib/free-state-catalog";
@@ -17,16 +16,17 @@ async function deliver(sessionId: string, state: string, view: { practiceQuestio
 export async function GET(req: Request) {
   const access = await requireDailyStudyAccess(req);
   if (access.response) return access.response;
-  const { session, state } = access;
-  const url = new URL(req.url);
-  if (isFreeState(state) || state === "NY" || state === "PA" || state === "LA" || state === "CT" || state === "NC" || state === "IN") return deliver(session.id, state, await (await getStore()).learningTransaction(session.id, () => dailyStudyView(session.id, url.searchParams.get("timeZone") || undefined, undefined, state)));
-  if (state === "CA") return deliver(session.id, "CA", await caDailyView(session.id, url.searchParams.get("timeZone") || undefined));
-  if (state === "HI") return deliver(session.id, "HI", await dailyStudyView(session.id, url.searchParams.get("timeZone") || undefined, undefined, state));
-  const timeZone = url.searchParams.get("timeZone") || undefined;
-  return deliver(session.id, "AZ", await dailyStudyView(session.id, timeZone));
+  const { session, state, entitlement } = access;
+  const timeZone = new URL(req.url).searchParams.get("timeZone") || undefined;
+  const read = () => dailyStudyView(session.id, timeZone, undefined, state, entitlement);
+  const view = (isFreeState(state) || ["NY", "PA", "LA", "CT", "NC", "IN"].includes(state))
+    ? await (await getStore()).learningTransaction(session.id, read)
+    : await read();
+  return deliver(session.id, state, view);
 }
 
 const bodySchema = z.object({
+  accountId: z.string().min(1).optional(),
   action: z.enum(["studied", "remembered", "need-review", "visible", "more"]),
   cardId: z.string().optional(),
   attemptId: z.string().min(8).max(80),
@@ -36,12 +36,16 @@ const bodySchema = z.object({
 export async function POST(req: Request) {
   const access = await requireDailyStudyAccess(req);
   if (access.response) return access.response;
-  const { session, state } = access;
+  const { session, state, entitlement } = access;
   const body = bodySchema.safeParse(await req.json().catch(() => null));
   if (!body.success) return dailyStudyJson({ error: "Invalid" }, 400);
+  if (body.data.accountId && body.data.accountId !== session.id) {
+    return dailyStudyJson({ error: "Account changed. Reload Daily Study before trying again." }, 409);
+  }
   const update = async () => {
     if (body.data.action === "visible") {
       await addVisibleTime(session.id, body.data.seconds || 0, body.data.attemptId, state);
+      if (body.data.accountId) return dailyStudyJson({ ok: true });
     } else if (body.data.action === "more") {
       await studyMore(session.id, state);
     } else if (body.data.cardId) {
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
       return dailyStudyJson({ error: "Invalid" }, 400);
     }
     const timeZone = new URL(req.url).searchParams.get("timeZone") || undefined;
-    return deliver(session.id, state, await dailyStudyView(session.id, timeZone, undefined, state));
+    return deliver(session.id, state, await dailyStudyView(session.id, timeZone, undefined, state, entitlement));
   };
   try {
     return (isFreeState(state) || ["NY", "PA", "LA", "CT", "NC", "IN"].includes(state)) ? await (await getStore()).learningTransaction(session.id, update) : await update();

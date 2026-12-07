@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSession } from "@/lib/session";
+import { getSession, getSessionAccount } from "@/lib/session";
 import { canAccessQuestion, getArizonaEntitlement, hasStatePro, indianaEntitlement } from "@/lib/entitlements";
 import { recordProUsage } from "@/lib/commerce/usage";
 import { historicalAzQuestions } from "@/data/questions";
@@ -149,13 +149,13 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   if (productionStateBlocked(new URL(req.url).searchParams.get("state"))) return NextResponse.json({ error: "State not available" }, { status: 404 });
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const authenticated = await getSessionAccount();
+  if (!authenticated) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  const { session, account: user } = authenticated;
   const store = await getStore();
-  const [stats, exams, user, entitlements] = await Promise.all([
+  const [stats, exams, entitlements] = await Promise.all([
     store.listStats(session.id),
     store.listExams(session.id),
-    store.getUserById(session.id),
     store.listEntitlements(session.id),
   ]);
   const arizonaPro = stateProCovers(entitlements, "AZ");
@@ -165,7 +165,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     stats: stats.filter(stat => !productionStateBlocked(stat.state)).map(toClientStat),
     exams: exams.filter(exam => !productionStateBlocked(exam.mode.split("-")[0].toUpperCase())).map(toClientExam),
-    user: user ? toClientUser(user, arizonaPro, lifetimePro ? null : (expiry?.toISOString() ?? user.planExpiresAt)) : null,
+    user: toClientUser(user, arizonaPro, lifetimePro ? null : (expiry?.toISOString() ?? user.planExpiresAt)),
     lifetimePro,
     arizonaPro,
     californiaPro: arizonaPro,
@@ -177,7 +177,7 @@ export async function GET(req: Request) {
     indianaPro: Boolean(indianaEntitlement(entitlements)),
     indianaProExpiresAt: indianaEntitlement(entitlements)?.expiresAt ?? null,
     advancedAnalytics: arizonaPro,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 function toClientUser(user: UserRow, arizonaPro: boolean, planExpiresAt: string | null) {

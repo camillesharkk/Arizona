@@ -52,26 +52,23 @@ export async function evaluateBoundSession(
   repo: DeviceRepo,
   user: Pick<SessionUser, "id" | "deviceSessionId">,
   now = new Date()
-): Promise<{ ok: true } | { ok: false; reason: BoundSessionFail }> {
+): Promise<{ ok: true; device: DeviceSessionRow } | { ok: false; reason: BoundSessionFail }> {
   if (!user.deviceSessionId) return { ok: false, reason: "legacy" };
   const row = await repo.getSession(user.deviceSessionId);
   if (!row) return { ok: false, reason: "missing" };
   if (row.userId !== user.id) return { ok: false, reason: "mismatch" };
   if (row.revokedAt) return { ok: false, reason: "revoked" };
   if (!isDeviceActive(row, now)) return { ok: false, reason: "inactive" };
-  return { ok: true };
+  return { ok: true, device: row };
 }
 
 export async function touchIfNeeded(
   repo: DeviceRepo,
-  deviceSessionId: string,
+  device: DeviceSessionRow,
   now = new Date()
 ) {
-  const row = await repo.getSession(deviceSessionId);
-  if (!row || row.revokedAt) return false;
-  if (now.getTime() - new Date(row.lastSeenAt).getTime() < DEVICE_TOUCH_MIN_MS) return true;
-  await repo.touchSession(deviceSessionId, now.toISOString());
-  return true;
+  if (now.getTime() - new Date(device.lastSeenAt).getTime() < DEVICE_TOUCH_MIN_MS) return;
+  await repo.touchSession(device.id, now.toISOString());
 }
 
 export async function activateDevice(

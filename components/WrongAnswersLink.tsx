@@ -38,7 +38,7 @@ export function WrongAnswersLink({
             return;
           }
           const query = `state=${stateCode}&timeZone=${encodeURIComponent(zone)}&day=${day}&account=${encodeURIComponent(me.user.id)}`;
-          const data = await fetch(`/api/mistakes/?${query}`, { cache: "no-store" }).then((r) => r.json());
+          const data = await fetch(`/api/mistakes/?summary=1&${query}`, { cache: "no-store" }).then((r) => r.json());
           if (cancel || id !== requestId.current || data.state !== stateCode || data.accountId !== me.user.id) return;
           const due = Number(data.dueCount || 0);
           setText(due > 0 ? `${label} · ${due} due` : label);

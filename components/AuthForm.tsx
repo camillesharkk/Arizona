@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EnglishForm } from "@/components/EnglishForm";
 import { paths } from "@/lib/paths";
-import { invalidateAccountRead } from "@/lib/client-account";
+import { notifyAccountSessionChanged } from "@/lib/client-account";
 import { PasswordField } from "@/components/PasswordField";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { READ_TIMEOUT_MS } from "@/lib/loading-policy";
 import { LoadingNote } from "@/components/QuizChrome";
 import { AUTH_RETURN_COOKIE, safeAuthReturn } from '@/lib/auth-return';
 
@@ -84,9 +86,11 @@ export function AuthForm({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, next: returnTo ?? undefined }),
-    });
-    const data = await res.json().catch(() => ({}));
+      signal: AbortSignal.timeout(READ_TIMEOUT_MS),
+    }).catch(() => null);
     setResendBusy(false);
+    if (!res) { setError("Could not confirm whether the email was sent. Check your inbox before trying again."); return; }
+    const data = await res.json().catch(() => ({}));
     if (res.status === 429) {
       setError(data.error || "Please wait before requesting another email.");
       return;
@@ -131,7 +135,7 @@ export function AuthForm({
     let res: Response;
     let data: { error?: string; code?: string; message?: string; verifyToken?: string; resetToken?: string };
     try {
-      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
       data = await res.json().catch(() => ({}));
     } catch {
       setBusy(false);
@@ -172,7 +176,7 @@ export function AuthForm({
       setInfo("If that email is registered, a reset link is on the way. If you don't see the email, check your spam or junk folder.");
     }
     if (mode === "login") {
-      invalidateAccountRead();
+      notifyAccountSessionChanged();
       const next = safeAuthReturn(new URLSearchParams(window.location.search).get('next'));
       if (typeof document !== 'undefined') document.cookie = `${AUTH_RETURN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
       window.location.href = next || paths.dashboard;
@@ -265,7 +269,9 @@ export function AuthForm({
           />
         </>
       )}
-      {error && <p className="form-error">{error}</p>}
+      <LoadingFeedback pending={busy || resendBusy} label={mode === "login" ? "Checking your access…" : "Processing your request…"}
+        detail={mode === "login" ? "Checking your sign-in information." : "Waiting for the server to confirm your request."} onBack={() => history.back()} />
+      {error && <p className="form-error" role="alert">{error}</p> }
       {info && <p className="notice">{info}</p>}
       {registerBlock === "email-failed" && (
         <p className="notice">Do not create another account. Try sending the verification email again.</p>

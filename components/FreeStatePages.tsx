@@ -35,8 +35,8 @@ export function FreeStateHome({ code }: { code: FreeStateCode }) {
     {officialFirst && handbook ? <p><a href={handbook.url}>Read the official handbook</a></p> : null}
     <p><MemberCopy member={pack.freeLaunch ? 'Ten original questions with explanations and official references.' : `${counts.published} original questions with explanations and official references. ${counts.free} starter questions and ${counts.pro} Pro questions.`}>{pack.freeLaunch ? 'Ten free original questions with explanations and official references.' : `${counts.published} original questions with explanations and official references. ${counts.free} free questions and ${counts.pro} Pro questions.`}</MemberCopy></p>
     {pack.fullReady ? <section className="card"><h2>{pack.fullTitle}</h2><p>{pack.fullDetail}</p><div className="tool-row">
-      <Link className="btn btn-primary" href={`${site.practice}?mode=full`}>Start Comprehensive Practice</Link>
-      {pack.purchaseEnabled !== false ? <Link className="btn btn-ghost" href={site.pricing}>Get 60-Day Pro</Link> : null}</div></section> : null}
+      <Link prefetch={false} className="btn btn-primary" href={`${site.practice}?mode=full`}>Start Comprehensive Practice</Link>
+      {pack.purchaseEnabled !== false ? <Link prefetch={false} className="btn btn-ghost" href={site.pricing}>Get 60-Day Pro</Link> : null}</div></section> : null}
     <section className="card"><h2>First-time application</h2><p>{content.training}</p><p>{content.assessment}</p>
       {commissionGuides[code] ? <ul>
         <li><Link href={site.become}>{content.name} first-time notary application and filing steps</Link></li>
@@ -45,7 +45,7 @@ export function FreeStateHome({ code }: { code: FreeStateCode }) {
     </section>
     <section><h2>Study and review</h2><div className="tool-row">
       <Link className="btn btn-ghost" href={site.study}>Study Guide</Link>
-      <Link className="btn btn-ghost" href={site.mistakes}>Wrong Answers</Link>
+      <Link prefetch={false} className="btn btn-ghost" href={site.mistakes}>Wrong Answers</Link>
       <Link className="btn btn-ghost" href={site.resources}>Official resources</Link>
       {!pack.freeLaunch ? <><Link className="btn btn-ghost" href={site.studyCards}>Study Cards</Link><Link className="btn btn-ghost" href={site.daily}>Daily Study</Link></> : null}
     </div></section>

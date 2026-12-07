@@ -1,5 +1,6 @@
 import "server-only";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { AccessLoading } from "@/components/AccessLoading";
 import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 import { StudyCardsClient } from "@/components/StudyCardsClient";
 import { caCards } from "@/data/ca-cards";
@@ -11,7 +12,7 @@ import { fixedStudyCardSample, toPublicRuleCards } from "@/lib/study-card-access
 import { publicStudyCards } from "@/lib/study-cards";
 import type { StateCode } from "@/lib/types";
 
-export async function StudyCardsPageContent({ stateCode, title, topics, paths, query, memberIntroduction, guideBaseHref }: {
+type StudyCardsProps = {
   stateCode: StateCode;
   title: string;
   topics?: readonly { id: string; label: string }[];
@@ -19,12 +20,29 @@ export async function StudyCardsPageContent({ stateCode, title, topics, paths, q
   query: { topic?: string; card?: string };
   memberIntroduction?: ReactNode;
   guideBaseHref?: string;
-}) {
+};
+
+export function StudyCardsPageContent(props: StudyCardsProps) {
+  return <main className="wrap hero public-learning-page">
+    <h1>{props.title}</h1>
+    <Suspense fallback={<AccessLoading detail="Checking access before opening the card deck." />}>
+      <StudyDeck {...props} />
+    </Suspense>
+  </main>;
+}
+
+const decks = new Map<StateCode, ReturnType<typeof publicStudyCards>>();
+
+async function StudyDeck({ stateCode, topics, paths, query, memberIntroduction, guideBaseHref }: StudyCardsProps) {
   const session = await getSession();
   const pro = await hasStatePro(session?.id, stateCode);
-  const cards = stateCode === "AZ" ? publicStudyCards(true) : toPublicRuleCards(
-    stateCode === "CA" ? caCards : stateCode === "HI" ? hiCards : prepPacks[stateCode].cards,
-  );
+  let cards = decks.get(stateCode);
+  if (!cards) {
+    cards = stateCode === "AZ" ? publicStudyCards(true) : toPublicRuleCards(
+      stateCode === "CA" ? caCards : stateCode === "HI" ? hiCards : prepPacks[stateCode].cards,
+    );
+    decks.set(stateCode, cards);
+  }
   const sample = fixedStudyCardSample(stateCode, cards.filter(card => !card.pending && !card.locked));
   const availableCards = pro ? cards : sample;
   const requestedCard = availableCards.find(card => card.id === query.card);
@@ -33,8 +51,7 @@ export async function StudyCardsPageContent({ stateCode, title, topics, paths, q
   const topic = requestedCard && requestedCard.topic !== requestedTopic ? "all" : requestedTopic;
 
   return (
-    <main className="wrap hero public-learning-page">
-      <h1>{title}</h1>
+    <>
       <p className="lede">{pro
         ? "Flip each card to review the rule and its official source. Use Previous and Next to move through the deck."
         : "Flip all " + sample.length + " free sample cards to see the rule and official source. Pro and Lifetime Pro unlock the full deck."}</p>
@@ -54,6 +71,6 @@ export async function StudyCardsPageContent({ stateCode, title, topics, paths, q
         signedOut={!session}
       />
       <PublicStudyCardExamples state={stateCode} cards={sample} />
-    </main>
+    </>
   );
 }

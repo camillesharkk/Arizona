@@ -16,7 +16,7 @@ const load = testLoader({
   '@/components/WrongAnswersLink':{WrongAnswersLink:'a'},
   '@/components/MemberCopy':{MemberCopy:'span'},
   '@/lib/ca-sync':{syncGuestProgress:(id)=>{assert.equal(id,"one");return imported;}},
-}, {window:{location:{search:''}},fetch:async()=>{
+}, {window:{location:{search:''},addEventListener(){},removeEventListener(){}},DOMException,fetch:async()=>{
   reads++;
   return status === 200
     ? Response.json({user:{id:'one',streakDays:1},stats:[{state:'CA',topic:'identity',rightCount:6,wrongCount:1,lastAt:'2026-12-01T00:00:00Z'},{state:'AZ',topic:'identity',rightCount:2,wrongCount:0,lastAt:'2026-11-01T00:00:00Z'}],exams:[]})

@@ -8,35 +8,50 @@ import { getStore } from "@/lib/store";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers: privateHeaders });
   const repo = await getCommerceRepo();
   const store = await getStore();
-  await releaseMatureRewards(repo);
-  const [orders, requests, entitlements] = await Promise.all([
-    repo.listOrders(session.id), repo.listRefundRequests(session.id), store.listEntitlements(session.id),
+  const summary = new URL(request.url).searchParams.get("summary") === "1";
+  if (!summary) await releaseMatureRewards(repo);
+  const [orders, entitlements, requests] = await Promise.all([
+    repo.listOrders(session.id), store.listEntitlements(session.id), summary ? [] : repo.listRefundRequests(session.id),
   ]);
   const now = new Date();
   const entitlement = await getArizonaEntitlement(session.id, entitlements, now);
   const pro = Boolean(entitlement);
   const lifetimePro = Boolean(entitlement && entitlement.expiresAt === null);
   const expiresAt = entitlement?.expiresAt ?? null;
+  const access = {
+    lifetimePro,
+    arizonaPro: pro,
+    californiaPro: pro,
+    hawaiiPro: pro,
+    planExpiresAt: expiresAt,
+    californiaPlanExpiresAt: expiresAt,
+    hawaiiPlanExpiresAt: expiresAt,
+  };
+  const activeEntitlementIds = new Set(entitlements.filter(row => row.status === "active" &&
+    Date.parse(row.startsAt) <= now.getTime() && (row.expiresAt === null || Date.parse(row.expiresAt) > now.getTime())).map(row => row.id));
+  const proofs = orders.map(order => ({
+    providerOrderId: order.providerOrderId,
+    entitlementId: order.entitlementId,
+    entitlementActive: order.entitlementId !== null && activeEntitlementIds.has(order.entitlementId),
+    productCode: order.productCode,
+    status: order.status,
+    amountCents: order.amountCents,
+  }));
+  if (summary) return NextResponse.json({ ...access, accountId: session.id, orders: proofs }, { headers: privateHeaders });
+
   const items = [];
-  for (const order of orders) {
+  for (const [index, order] of orders.entries()) {
     const el = await refundEligibility(repo, { userId: session.id, orderId: order.id });
     items.push({
+      ...proofs[index],
       orderId: order.id,
-      providerOrderId: order.providerOrderId,
-      entitlementId: order.entitlementId,
-      entitlementActive: entitlements.some(row =>
-        row.id === order.entitlementId && row.status === "active" &&
-        Date.parse(row.startsAt) <= now.getTime() && (row.expiresAt === null || Date.parse(row.expiresAt) > now.getTime())),
-      productCode: order.productCode,
-      status: order.status,
       paidAt: order.paidAt,
       amount: formatUsd(order.amountCents),
-      amountCents: order.amountCents,
       promotions: {
         newcomer: order.newcomerApplied,
         referralDiscount: order.referralDiscountApplied,
@@ -50,13 +65,7 @@ export async function GET() {
     });
   }
   return NextResponse.json({
-    lifetimePro,
-    arizonaPro: pro,
-    californiaPro: pro,
-    hawaiiPro: pro,
-    planExpiresAt: expiresAt,
-    californiaPlanExpiresAt: expiresAt,
-    hawaiiPlanExpiresAt: expiresAt,
+    ...access,
     orders: items,
     refundRequests: requests.map((r) => ({
       id: r.id,

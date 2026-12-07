@@ -129,8 +129,7 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
   const sources = overview ? filterCommunitySources(communityInsights, params) : undefined;
   const insights = insight ? [insight] : sources?.results ?? [];
   const heading = insight ? `Discussion: ${insight.title}` : "Community discussions";
-  const session = await getSession();
-  const stateCode = await communityState(insightId);
+  const [session, stateCode] = await Promise.all([getSession(), communityState(insightId)]);
   const memberAccess = Boolean(session && await hasStatePro(session.id, stateCode));
   const accountScope = session ? createHash("sha256").update(session.id).digest("hex") : null;
   let member: Awaited<ReturnType<ReturnType<typeof communityStore>["member"]>> | null = null;

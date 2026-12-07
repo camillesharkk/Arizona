@@ -264,6 +264,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); width:
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+.wait-panel { min-block-size: 8rem; align-content: center; }
+.wait-skeleton[aria-busy="true"] { --skeleton-tone: color-mix(in oklab, var(--surface), var(--ink) 10%); }
+.wait-skeleton[aria-busy="true"] :is(h2, p) { background: var(--skeleton-tone); border-radius: .3rem; block-size: .65lh; margin: .35rem 0; }
+.wait-skeleton[aria-busy="true"] h2 { inline-size: min(15rem, 65%); }
+.wait-skeleton[aria-busy="true"] p { inline-size: min(23rem, 90%); margin-block-end: .65rem; }
+[data-practice-loading="launcher"] { min-block-size: clamp(22rem, 56vh, 38rem); }
+.wait-panel small, .route-wait small { display: block; margin-block-start: .35rem; color: var(--muted); }
+.wait-actions { margin-block-start: .65rem; }
+.study-settings-fields { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.route-wait { position: fixed; inset-block-start: max(.5rem, env(safe-area-inset-top)); inset-inline-end: .75rem; z-index: 60; max-inline-size: calc(100vw - 1.5rem); }
+.route-wait:has([data-wait-phase]:not([data-wait-phase="initial"])) {
+  background: var(--surface); color: var(--ink); padding: .6rem .85rem; border: 1px solid var(--line);
+  border-block-start: 3px solid var(--brand); border-radius: .7rem;
+}
+@media (prefers-reduced-motion: reduce) { .wait-spinner { animation: none; } }
 .q-jump-wrap { margin: 0 0 12px; }
 .q-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .q-num {

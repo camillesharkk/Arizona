@@ -39,12 +39,19 @@ export async function withPaddlePaymentTransaction<T>(transactionId: string, use
   }) as Promise<T>;
 }
 
-let schemaReady = false;
+let schemaCheck: Promise<void> | null = null;
 let revisionColumnsReady = false;
 let dailyStudyChoiceReady = false;
 
-async function assertSchema() {
-  if (schemaReady) return;
+function assertSchema() {
+  schemaCheck ??= checkSchema().catch(error => {
+    schemaCheck = null;
+    throw error;
+  });
+  return schemaCheck;
+}
+
+async function checkSchema() {
   const sql = db();
   try {
     const rows = await sql`select id from schema_migrations where id in ('001_init', '002_email_reminders', '003_entitlements', '004_commerce', '005_credits_devices', '006_referral_reversals', '007_account_lifecycle')`;
@@ -54,7 +61,6 @@ async function assertSchema() {
   }
   revisionColumnsReady = await hasRevisionColumns();
   dailyStudyChoiceReady = await hasDailyStudyChoice();
-  schemaReady = true;
 }
 
 async function hasDailyStudyChoice() {
@@ -414,6 +420,11 @@ export const pgStore: Store = {
         at: iso(row.at) as string,
       };
     });
+  },
+  async countExamsByMode(userId) {
+    await assertSchema();
+    const rows = await db()`select mode, count(*) as total from exams where user_id = ${userId} group by mode`;
+    return Object.fromEntries(rows.map(row => [String(row.mode), Number(row.total)]));
   },
   async aiCount(userId, day) {
     await assertSchema();

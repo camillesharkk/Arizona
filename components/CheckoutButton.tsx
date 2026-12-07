@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { READ_TIMEOUT_MS, WAIT_DETAIL_MS, WAIT_FEEDBACK_MS, WAIT_LONG_MS } from "@/lib/loading-policy";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { StateCode } from "@/lib/types";
 import { isFreeState } from '@/lib/free-state-catalog';
@@ -64,7 +66,7 @@ type Preview = {
 };
 
 const DISMISS_KEY = "az-newcomer-reminder-dismissed";
-type CheckoutPhase = "idle" | "opening" | "preparing" | "slow" | "open";
+type CheckoutPhase = "idle" | "opening" | "preparing" | "detailed" | "slow" | "open";
 type RetryQuote = { quoteId: string; applyCredit: boolean; breakdown: Breakdown };
 type CheckoutResponse = {
   transactionId?: string;
@@ -155,7 +157,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   }, []);
 
   const loadPrice = useCallback(async (credit: boolean, signal?: AbortSignal) => {
-    const deadline = AbortSignal.timeout(15_000);
+    const deadline = AbortSignal.timeout(READ_TIMEOUT_MS);
     const res = await fetch(`/api/pricing/preview/?applyCredit=${credit ? "1" : "0"}&productCode=${productCode}`, {
       cache: "no-store",
       signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
@@ -209,10 +211,11 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   }, [checkoutAvailable, checkoutClosed, ownsLifetime, signedIn]);
 
   useEffect(() => {
-    if (lifetime) return;
+    if (lifetime || !preview?.breakdown.newcomerExpiresAt || !preview.breakdown.newcomerEligible) return;
+    setNow(Date.now());
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
-  }, [lifetime]);
+  }, [lifetime, preview?.breakdown.newcomerExpiresAt, preview?.breakdown.newcomerEligible]);
 
   const remainingMs = useMemo(() => {
     const exp = preview?.breakdown.newcomerExpiresAt;
@@ -254,11 +257,13 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
     setPriceChanged(false);
     setCheckoutNote("");
     setCheckoutPrice(formatUsd(preview.breakdown.finalPriceCents));
-    const preparing = window.setTimeout(() => setPhase("preparing"), 1_000);
-    const slow = window.setTimeout(() => setPhase("slow"), 8_000);
+    const preparing = window.setTimeout(() => setPhase("preparing"), WAIT_FEEDBACK_MS);
+    const detail = window.setTimeout(() => setPhase("detailed"), WAIT_DETAIL_MS);
+    const slow = window.setTimeout(() => setPhase("slow"), WAIT_LONG_MS);
     const deadline = window.setTimeout(() => run.abort(new DOMException("Checkout took too long", "TimeoutError")), CHECKOUT_TIMEOUT_MS);
     const stopWaiting = () => {
       window.clearTimeout(preparing);
+      window.clearTimeout(detail);
       window.clearTimeout(slow);
       window.clearTimeout(deadline);
     };
@@ -439,9 +444,9 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   const isGuest = signedIn === false;
   const unavailable = lifetime && (!checkoutAvailable || checkoutClosed);
   const checkoutLabel = lifetime ? `${hasPendingLifetime ? "Continue Checkout" : "Get Lifetime Pro"} — ${ctaPrice}` : `Get 60-Day Pro — ${ctaPrice}`;
-  const showCheckoutForm = !isGuest && !unavailable && !ownsLifetime;
+  const showCheckoutForm = signedIn === true && !unavailable && !ownsLifetime;
   const priceReady = Boolean(preview && pricedCredit === applyCredit);
-  const showWait = phase === "preparing" || phase === "slow";
+  const showWait = phase === "preparing" || phase === "detailed" || phase === "slow";
   const planName = lifetime ? "Lifetime Pro" : "60-Day Pro";
   const waitingLonger = "This is taking longer than usual. Please wait a moment.";
   const savingsCents = b ? b.listPriceCents - b.finalPriceCents : 0;
@@ -552,6 +557,9 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
           </Link>
         )
       ) : null}
+      {signedIn === null && <LoadingFeedback pending={!err} label="Checking your access…" detail="Checking your account before opening checkout." onRetry={() => location.reload()} />}
+      <LoadingFeedback key={priceRevision} pending={showCheckoutForm && !priceReady && !err} label="Loading your price…"
+        detail="Checking the current price and any eligible discounts." onRetry={() => setPriceRevision(revision => revision + 1)} />
       {showCheckoutForm && (
         <EnglishForm onSubmit={go}>
           {signedIn && (
@@ -600,7 +608,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
           <div>
             <p className={styles.title}>Preparing your checkout</p>
             <p className={styles.plan}>{planName} <span>·</span> <strong>{checkoutPrice}</strong></p>
-            {phase === "slow" && <p className={styles.slow}>{waitingLonger}</p>}
+            {(phase === "detailed" || phase === "slow") && <p className={styles.slow}>{phase === "slow" ? waitingLonger : "Still preparing your order and opening checkout."}</p>}
           </div>
           <span className={styles.dots}><i /><i /><i /></span>
         </div>,

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/session";
+import { getSessionAccount } from "@/lib/session";
 import { getStore } from "@/lib/store";
-import { getArizonaEntitlement, packFullExamCounts } from "@/lib/entitlements";
+import { fullExamCounts, getArizonaEntitlement } from "@/lib/entitlements";
 import { AI_LIMIT_FREE, AI_LIMIT_PRO } from "@/lib/product";
 import { getProfileAvatar } from "@/lib/profile-avatars";
 
@@ -19,21 +19,19 @@ export async function GET() {
 }
 
 async function readAccount() {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ user: null }, { headers: privateHeaders });
+  const authenticated = await getSessionAccount();
+  if (!authenticated) return NextResponse.json({ user: null }, { headers: privateHeaders });
+  const { session, account: user } = authenticated;
   const store = await getStore();
-  const [user, entitlements, exams, profile] = await Promise.all([
-    store.getUserById(session.id),
+  const [entitlements, examCounts, profile] = await Promise.all([
     store.listEntitlements(session.id),
-    store.listExams(session.id),
+    fullExamCounts(session.id),
     getProfileAvatar(session.id).catch(() => null),
   ]);
-  if (!user) return NextResponse.json({ user: null }, { headers: privateHeaders });
   const entitlement = await getArizonaEntitlement(session.id, entitlements);
   const arizonaPro = Boolean(entitlement);
   const lifetimePro = Boolean(entitlement && entitlement.expiresAt === null);
   const expiresAt = entitlement?.expiresAt ?? null;
-  const count = (mode: string) => exams.filter(exam => exam.mode === mode).length;
   return NextResponse.json({
     lifetimePro,
     user: {
@@ -45,6 +43,10 @@ async function readAccount() {
       plan: arizonaPro ? "pro" : "free",
       planStatus: arizonaPro ? "active" : user.plan === "pro" ? "expired" : user.planStatus,
       emailVerified: user.emailVerified,
+      emailDaily: user.emailDaily,
+      emailWeekly: user.emailWeekly,
+      emailExam: user.emailExam,
+      examDate: user.examDate,
       arizonaPro,
       lifetimePro,
       connecticutPro: arizonaPro,
@@ -57,10 +59,7 @@ async function readAccount() {
       indianaPro: arizonaPro,
       indianaProExpiresAt: expiresAt,
       aiDailyLimit: arizonaPro ? AI_LIMIT_PRO : AI_LIMIT_FREE,
-      fullExamCount: count("full"),
-      caFullExamCount: count("ca-full"),
-      hiFullExamCount: count("hi-full"),
-      packFullExamCount: await packFullExamCounts(session.id, exams),
+      ...examCounts,
     },
   }, { headers: privateHeaders });
 }

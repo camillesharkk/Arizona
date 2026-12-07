@@ -1,0 +1,41 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+
+export function RouteLoadingFeedback() {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const [destination, setDestination] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDestination(null);
+  }, [pathname, query]);
+
+  useEffect(() => {
+    const clear = () => setDestination(null);
+    const start = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      const url = new URL(link.href);
+      if (url.origin !== location.origin || url.pathname.startsWith("/api/") ||
+          (url.pathname === location.pathname && url.search === location.search)) return;
+      setDestination(url.pathname + url.search + url.hash);
+    };
+    document.addEventListener("click", start, true);
+    window.addEventListener("pageshow", clear);
+    window.addEventListener("popstate", clear);
+    return () => {
+      document.removeEventListener("click", start, true);
+      window.removeEventListener("pageshow", clear);
+      window.removeEventListener("popstate", clear);
+    };
+  }, []);
+
+  return <div className="route-wait">
+    <LoadingFeedback key={destination} pending={Boolean(destination)} label="Opening the page…"
+      detail="Still waiting for the requested page." onRetry={destination ? () => location.assign(destination) : undefined} />
+  </div>;
+}

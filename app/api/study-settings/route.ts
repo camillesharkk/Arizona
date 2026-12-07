@@ -18,21 +18,21 @@ const schema = z.object({
 export async function GET(req: Request) {
   const access = await requireDailyStudyAccess(req);
   if (access.response) return access.response;
-  const { session, state } = access;
+  const { session, state, entitlement } = access;
   const timeZone = new URL(req.url).searchParams.get("timeZone") || undefined;
-  const read = () => dailyStudyView(session.id, timeZone, undefined, state);
+  const read = () => dailyStudyView(session.id, timeZone, undefined, state, entitlement);
   return dailyStudyJson((isFreeState(state) || ["NY", "PA", "LA", "CT", "NC", "IN"].includes(state)) ? await (await getStore()).learningTransaction(session.id, read) : await read());
 }
 
 export async function POST(req: Request) {
   const access = await requireDailyStudyAccess(req);
   if (access.response) return access.response;
-  const { session, state } = access;
+  const { session, state, entitlement } = access;
   const body = schema.safeParse(await req.json().catch(() => null));
   if (!body.success) return dailyStudyJson({ error: "Invalid" }, 400);
   const update = async () => {
     await saveStudySettings(session.id, body.data, body.data.timeZone, state);
-    return dailyStudyJson(await dailyStudyView(session.id, body.data.timeZone, undefined, state));
+    return dailyStudyJson(await dailyStudyView(session.id, body.data.timeZone, undefined, state, entitlement));
   };
   try {
     return (isFreeState(state) || ["NY", "PA", "LA", "CT", "NC", "IN"].includes(state)) ? await (await getStore()).learningTransaction(session.id, update) : await update();

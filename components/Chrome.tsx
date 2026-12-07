@@ -1,12 +1,13 @@
 "use client";
 
-import { ACCOUNT_PROFILE_CHANGED, fetchAccount, invalidateAccountRead } from "@/lib/client-account";
+import { ACCOUNT_PROFILE_CHANGED, ACCOUNT_SESSION_STORAGE_KEY, fetchAccount, invalidateAccountRead, notifyAccountSessionChanged } from "@/lib/client-account";
 import { syncGuestProgress } from "@/lib/ca-sync";
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { resetAnalyticsUser } from "@/lib/analytics";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { resetAnalyticsUser, syncAnalyticsIdentity } from "@/lib/analytics";
 import { paths } from "@/lib/paths";
 import { caPaths } from "@/lib/ca-site";
 import { hiPaths } from "@/lib/hi-site";
@@ -77,6 +78,8 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   const [authStatus, setAuthStatus] = useState<AuthStatus>("loading");
   const [returnTo, setReturnTo] = useState(pathname);
   const [profileVersion, setProfileVersion] = useState(0);
+  const syncOwner = useRef<string | null>(null);
+  const logoutBusy = useRef(false);
 
   function retryAccount() {
     invalidateAccountRead();
@@ -85,9 +88,26 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   }
 
   useEffect(() => {
-    const refresh = () => setProfileVersion((version) => version + 1);
+    const refresh = () => {
+      setMe(null);
+      setMemberCopy(false);
+      setAuthStatus("loading");
+      setProfileVersion(version => version + 1);
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) { invalidateAccountRead(); refresh(); }
+    };
     window.addEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
-    return () => window.removeEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
+    const sessionChanged = (event: StorageEvent) => {
+      if (event.key === ACCOUNT_SESSION_STORAGE_KEY) { invalidateAccountRead(); location.reload(); }
+    };
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("storage", sessionChanged);
+    return () => {
+      window.removeEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("storage", sessionChanged);
+    };
   }, []);
 
   useEffect(() => {
@@ -101,11 +121,17 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
         .then((d) => {
           if (cancelled) return;
           if (d.user) {
-            void syncGuestProgress(d.user.id);
+            if (syncOwner.current !== d.user.id) {
+              syncOwner.current = d.user.id;
+              void syncGuestProgress(d.user.id);
+            }
+            void syncAnalyticsIdentity({ id: d.user.id, plan: d.user.plan });
             setMe(d.user);
             setMemberCopy(accountTier(d.user) !== "starter");
             setAuthStatus("signed-in");
           } else {
+            syncOwner.current = null;
+            void syncAnalyticsIdentity(null);
             setMe(null);
             setMemberCopy(false);
             setAuthStatus("signed-out");
@@ -122,7 +148,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
       cancelled = true;
       window.clearTimeout(request);
     };
-  }, [pathname, profileVersion, setMemberCopy]);
+  }, [profileVersion, setMemberCopy]);
 
   useEffect(() => {
     setOpenMore(false);
@@ -154,8 +180,18 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   }, [openMore]);
 
   async function logout() {
-    await fetch("/api/auth/logout/", { method: "POST" });
-    invalidateAccountRead();
+    if (logoutBusy.current) return;
+    logoutBusy.current = true;
+    try {
+      const response = await fetch("/api/auth/logout/", { method: "POST" });
+      if (!response.ok) throw new Error("Sign-out not confirmed");
+    } catch {
+      setMe(null);
+      setAuthStatus("error");
+      logoutBusy.current = false;
+      return;
+    }
+    notifyAccountSessionChanged();
     void resetAnalyticsUser();
     setMe(null);
     setMemberCopy(false);
@@ -175,7 +211,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   if (usesStudyWorkspace(pathname)) return <>
     <StudyWorkspace pathname={pathname} state={state} nav={nav} indianaPreview={indianaPreview}
       initialCollapsed={initialCollapsed} brand={<BrandMark size={36} />} user={me}
-      loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} signInHref={signInHref} onLogout={logout}
+      loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} retryLoadingAccount={() => location.reload()} signInHref={signInHref} onLogout={logout}
       onQuestionUpdates={openQuestionUpdates} onAnnouncements={() => setAnnouncementPath(pathname)} />
     {announcement}
   </>;
@@ -227,11 +263,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
         <div className="header-right">
           {isNationalHome ? moreMenu : null}
           {isNationalHome ? <a className="editorial-state-link" href="#state-selection">Choose your state</a> : null}
-          {authStatus === "loading" && (
-            <span className="header-auth-placeholder" role="status" aria-label="Loading account">
-              <span className="spinner" aria-hidden="true" />
-            </span>
-          )}
+          {authStatus === "loading" && <LoadingFeedback pending label="Checking your access…" detail="Verifying your account session." onRetry={() => location.reload()} />}
           {authStatus === "error" && <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button>}
           {authStatus === "signed-out" && (
             <Link href={signInHref} prefetch={false} className={`header-signin ${active(pathname, paths.login) ? "active" : ""}`}>
@@ -262,22 +294,22 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
         <nav className="footer-links" aria-label="Help and legal">
           {state ? (
             <>
-              <Link href={nav.practice}>Practice Test</Link>
-              <Link href={nav.study}>Study Guide</Link>
-              <Link href={nav.guidesIndex}>Exam guides</Link>
-              <Link href={nav.passingScore}>Passing score</Link>
-              <Link href={nav.mistakes}>Wrong Answers</Link>
+              <Link prefetch={false} href={nav.practice}>Practice Test</Link>
+              <Link prefetch={false} href={nav.study}>Study Guide</Link>
+              <Link prefetch={false} href={nav.guidesIndex}>Exam guides</Link>
+              <Link prefetch={false} href={nav.passingScore}>Passing score</Link>
+              <Link prefetch={false} href={nav.mistakes}>Wrong Answers</Link>
             </>
           ) : (
-            <Link href="/">Choose another state</Link>
+            <Link prefetch={false} href="/">Choose another state</Link>
           )}
-          <Link href={paths.community}>Community Insights</Link>
-          <Link href={paths.privacy}>Privacy</Link>
-          <Link href={`${paths.cookies}#performance-analytics`} prefetch={false}>Cookie settings</Link>
-          <Link href={paths.terms}>Terms</Link>
-          <Link href={paths.refund}>Refund Policy</Link>
-          <Link href={paths.affiliate}>Affiliate Disclosure</Link>
-          <Link href={paths.contact}>Contact</Link>
+          <Link prefetch={false} href={paths.community}>Community Insights</Link>
+          <Link prefetch={false} href={paths.privacy}>Privacy</Link>
+          <Link prefetch={false} href={`${paths.cookies}#performance-analytics`}>Cookie settings</Link>
+          <Link prefetch={false} href={paths.terms}>Terms</Link>
+          <Link prefetch={false} href={paths.refund}>Refund Policy</Link>
+          <Link prefetch={false} href={paths.affiliate}>Affiliate Disclosure</Link>
+          <Link prefetch={false} href={paths.contact}>Contact</Link>
         </nav>
       </div>
     </footer>

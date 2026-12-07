@@ -8,15 +8,16 @@ let sessionLookupFailed = false;
 let resumeAccountRead;
 let accountReadStatus = 200;
 let accountReadCalls = 0;
+const billingCalls = { release: 0, refundRequests: 0, eligibility: 0, listOrders: 0 };
 const load = testLoader({
   "next/server": { NextResponse: { json: Response.json } },
-  "@/lib/session": { getSession: async () => {
+  "@/lib/session": { getSession: async () => session, getSessionAccount: async () => {
     if (sessionLookupFailed) throw new Error("test store unavailable");
-    return session;
+    return session ? { session, account: await store.getUserById(session.id) } : null;
   } },
   "@/lib/store": { getStore: async () => store },
-  "@/lib/commerce": { getCommerceRepo: async () => ({ listOrders: async () => [], listRefundRequests: async () => [] }) },
-  "@/lib/commerce/service": { releaseMatureRewards: async () => {}, refundEligibility: async () => ({ eligible: false }) },
+  "@/lib/commerce": { getCommerceRepo: async () => ({ listOrders: async () => { billingCalls.listOrders++; return [{ id: "order", providerOrderId: "txn_paid", entitlementId: null, productCode: "az_exam_pro_60d", status: "paid", amountCents: 1999 }]; }, listRefundRequests: async () => { billingCalls.refundRequests++; return []; } }) },
+  "@/lib/commerce/service": { releaseMatureRewards: async () => { billingCalls.release++; }, refundEligibility: async () => { billingCalls.eligibility++; return { eligible: false }; } },
   "@/lib/profile-avatars": { getProfileAvatar: async () => null },
 }, { DOMException, fetch: async () => {
   accountReadCalls += 1;
@@ -87,7 +88,8 @@ assert.equal(cache.planExpiresAt, null);
 console.log("Late Lifetime and 60-day grants and refunds preserve the deleted account's plan cache");
 
 const authRead = load("app/api/auth/me/route.ts").GET;
-const billingRead = load("app/api/billing/access/route.ts").GET;
+const readBilling = load("app/api/billing/access/route.ts").GET;
+const billingRead = (query = "") => readBilling(new Request("http://localhost/api/billing/access/" + query));
 assert.equal(await (await authRead()).json().then(data => data.user), null);
 assert.equal((await billingRead()).status, 401);
 
@@ -116,7 +118,21 @@ for (const kind of ["free", "timed", "lifetime", "expired"]) {
     planExpiresAt: null,
   });
   const auth = await (await authRead()).json();
+  for (const preference of ["emailDaily", "emailWeekly", "emailExam", "examDate"]) {
+    assert.equal(auth.user[preference], member[preference]);
+  }
   const billing = await (await billingRead()).json();
+  assert.equal(billing.orders[0].orderId, "order");
+  assert.ok(Array.isArray(billing.refundRequests));
+  const prior = { ...billingCalls };
+  const briefResponse = await billingRead("?summary=1");
+  assert.equal(briefResponse.headers.get("Cache-Control"), "private, no-store");
+  const brief = await briefResponse.json();
+  assert.deepEqual(brief.orders, [{ providerOrderId: "txn_paid", entitlementId: null, entitlementActive: false, productCode: "az_exam_pro_60d", status: "paid", amountCents: 1999 }]);
+  assert.equal(brief.accountId, member.id);
+  assert.equal(brief.arizonaPro, paid);
+  assert.equal(brief.lifetimePro, kind === "lifetime");
+  assert.deepEqual(billingCalls, { ...prior, listOrders: prior.listOrders + 1 }, "Checkout polling must not sweep rewards or calculate refunds");
   for (const flag of ["arizonaPro", "californiaPro", "hawaiiPro"]) {
     assert.equal(auth.user[flag], paid, `auth ${kind} ${flag}`);
     assert.equal(billing[flag], paid, `billing ${kind} ${flag}`);
@@ -154,3 +170,20 @@ resumeAccountRead(Response.json({ user: { id: "old-account" } }));
 await assert.rejects(previousAccount, error => error.name === "AbortError");
 assert.equal((await (await currentAccount).json()).user, null);
 console.log("Guest, free, timed, Lifetime, expired, shared billing expiry, and explicit failed account read passed");
+
+session = { id: user.id };
+const listEntitlements = store.listEntitlements;
+let dailyEntitlementReads = 0;
+store.listEntitlements = async id => { dailyEntitlementReads++; return listEntitlements(id); };
+const dailyStudy = load("app/api/daily-study/route.ts");
+const dailyUrl = "http://localhost/api/daily-study/?state=CA";
+const daily = await dailyStudy.GET(new Request(dailyUrl));
+assert.equal(daily.status, 200);
+const plan = await daily.json();
+assert.equal(plan.accountId, user.id);
+assert.equal(dailyEntitlementReads, 1, "Opening Daily Study must reuse authorization within the request");
+const reportVisibility = (accountId) => dailyStudy.POST(new Request(dailyUrl, { method: "POST", body: JSON.stringify({ accountId, action: "visible", seconds: 7, attemptId: randomUUID() }) }));
+assert.equal((await reportVisibility("other")).status, 409);
+assert.deepEqual(await (await reportVisibility(user.id)).json(), { ok: true });
+assert.equal(dailyEntitlementReads, 3, "Visibility must not reload the whole plan after recording time");
+console.log("Daily Study uses one entitlement lookup, preserves authorization and returns compact visibility receipts");

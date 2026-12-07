@@ -8,7 +8,7 @@ let store, session = null;
 const usage = [];
 const load = testLoader({
   '@/lib/store': { getStore: async () => store },
-  '@/lib/session': { getSession: async () => session },
+  '@/lib/session': { getSession: async () => session, getSessionAccount: async () => session ? { session, account: await store.getUserById(session.id) } : null },
   '@/lib/commerce/usage': { recordProUsage: async (...args) => usage.push(args) },
 });
 store = load('lib/store/memory-store.ts').createMemoryStore();

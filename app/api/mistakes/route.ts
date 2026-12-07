@@ -95,18 +95,23 @@ export async function GET(req: Request) {
   const zone = url.searchParams.get("timeZone");
   const timeZone = zone && zone.length < 80 ? zone : DEFAULT_STUDY_TIME_ZONE;
   const store = await getStore();
-  const stats = (await store.listStats(session.id)).filter(stat => stat.state === state);
+  const statsForState = async () => (await store.listStats(session.id)).filter(stat => stat.state === state);
   const attempt = url.searchParams.get("attempt");
   if (attempt) {
-    const [exams, plan] = await Promise.all([store.listExams(session.id), store.getStudyPlan(session.id, state)]);
+    const [stats, exams, plan] = await Promise.all([statsForState(), store.listExams(session.id), store.getStudyPlan(session.id, state)]);
     const recent = recentCaExams(exams, savedPracticeChecks(plan?.document), stats, state).find(item => item.id === attempt);
     return NextResponse.json({ state, recent: recent ? [recent] : [] }, { headers: { "Cache-Control": "private, no-store" } });
   }
+  const stats = await statsForState();
   const now = Date.now();
-  const mistakes = stats
-    .filter((s) => (!s.mastered && (s.wrongCount > 0 || savedInNotebook(s))) ||
-      ((s.wrongCount > 0 || savedInNotebook(s) || s.favorited) && needsReview(s)))
-    .sort((a, b) => compareMistakes(a, b, now));
+  const mistakes = stats.filter((s) => (!s.mastered && (s.wrongCount > 0 || savedInNotebook(s))) ||
+    ((s.wrongCount > 0 || savedInNotebook(s) || s.favorited) && needsReview(s)));
+  const summary = { state, accountId: session.id, studyDay: localDate(new Date(now).toISOString(), timeZone),
+    dueCount: mistakes.filter((s) => isDue(s, now)).length };
+  if (url.searchParams.get("summary") === "1") {
+    return NextResponse.json(summary, { headers: { "Cache-Control": "private, no-store" } });
+  }
+  mistakes.sort((a, b) => compareMistakes(a, b, now));
   const favorites = stats.filter((stat) => stat.favorited).sort((a, b) => compareMistakes(a, b, now));
   const records = url.searchParams.get("view") === "favorites" ? favorites : mistakes;
   const promptQuestions = records.slice(0, 80).flatMap((stat) => {
@@ -130,14 +135,11 @@ export async function GET(req: Request) {
     ? await signPractice({ sub: session.id, state, ids: deliverable.map((item) => item.questionId), seed: 0, pv: 2, practice: true, revealed: false, purpose: "delivery" })
     : "";
   return NextResponse.json({
-    state,
-    accountId: session.id,
-    studyDay: localDate(new Date().toISOString(), timeZone),
+    ...summary,
     mistakes: mistakes.map(toClientStat),
     prompts,
     deliveryToken,
     savedReviewIds: stats.filter(stat => stat.savedForReview && !stat.mastered).map(stat => stat.questionId),
-    dueCount: mistakes.filter((s) => isDue(s, now)).length,
     truncated: records.length > prompts.length,
     favorites: favorites.map(toClientStat),
   }, { headers: { "Cache-Control": "private, no-store" } });

@@ -21,11 +21,12 @@ function questions(count: number) {
   return `${count} ${count === 1 ? "question" : "questions"}`;
 }
 
-export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro }: {
+export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro, accessPending = false }: {
   sectionId: string;
   summary: ReturnType<typeof topicPracticeSummary>;
   practiceHref: string;
   isPro: boolean;
+  accessPending?: boolean;
 }) {
   if (!summary.topics.length) return null;
   const hardAvailable = isPro ? summary.hard.total : summary.hard.free;
@@ -51,7 +52,7 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro }: 
               </span>
               <h3>{topic.label}</h3>
               <span className={styles.count}>{questions(topic.total)} · {topic.free} free</span>
-              <span className={styles.action}>{available ? "Practice topic" : "View topic access"} <span aria-hidden="true">→</span></span>
+              <span className={styles.action}>{available || accessPending ? "Practice topic" : "View topic access"} <span aria-hidden="true">→</span></span>
             </>
           );
           const href = practiceHref + "?mode=practice&area=" + encodeURIComponent(topic.id);

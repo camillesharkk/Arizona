@@ -192,6 +192,13 @@ export function createMemoryStore(): Store {
     async listExams(userId) {
       return db.exams.filter((e) => e.userId === userId);
     },
+    async countExamsByMode(userId) {
+      const counts = new Map<string, number>();
+      for (const exam of db.exams) {
+        if (exam.userId === userId) counts.set(exam.mode, (counts.get(exam.mode) ?? 0) + 1);
+      }
+      return Object.fromEntries(counts);
+    },
     async aiCount(userId, day) {
       return db.ai.find((a) => a.userId === userId && a.day === day)?.n ?? 0;
     },

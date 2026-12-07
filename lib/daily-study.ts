@@ -40,7 +40,7 @@ import { packFor } from "@/lib/prep-pack";
 import { LIVE_STATES } from "@/lib/ca-site";
 import { productionStateBlocked } from "@/lib/state-release";
 import { getStore } from "@/lib/store";
-import type { QuestionStat } from "@/lib/store/types";
+import type { EntitlementRow, QuestionStat } from "@/lib/store/types";
 import type { Question, StateCode, TopicId } from "@/lib/types";
 
 export type StudyState = StateCode;
@@ -156,18 +156,34 @@ async function saveDocument(store: Awaited<ReturnType<typeof getStore>>, userId:
   await store.saveStudyPlan({ userId, state, document: checks ? { ...doc, checks } : doc });
 }
 
-export async function dailyStudyView(userId: string, timeZoneHint?: string, now = new Date().toISOString(), state: StudyState = "AZ") {
-  const storeForExpiry = await getStore();
-  const account = await storeForExpiry.listEntitlements(userId);
-  const indiana = state === "IN" ? indianaEntitlement(account, new Date(now)) : null;
-  const pro = state === "IN" ? Boolean(indiana) : state === "CT" ? ctProCovers(account) : stateProCovers(account, state);
-  const expires = state === "IN" ? (indiana?.expiresAt ? new Date(indiana.expiresAt) : null) : state === "CT" ? accountProExpiry(account, new Date(now), "CT") : stateProExpiry(account, state, new Date(now));
-  const loaded = await loadDocument(userId, state, localDate(now, timeZoneHint || DEFAULT_STUDY_TIME_ZONE), timeZoneHint);
+export async function dailyStudyView(
+  userId: string,
+  timeZoneHint?: string,
+  now = new Date().toISOString(),
+  state: StudyState = "AZ",
+  authorized?: Pick<EntitlementRow, "expiresAt">,
+) {
+  const readStore = await getStore();
+  const [loaded, stats, exams, account] = await Promise.all([
+    loadDocument(userId, state, localDate(now, timeZoneHint || DEFAULT_STUDY_TIME_ZONE), timeZoneHint),
+    readStore.listStats(userId),
+    readStore.listExams(userId),
+    authorized ? [] : readStore.listEntitlements(userId),
+  ]);
+  const when = new Date(now);
+  const indiana = state === "IN" && !authorized ? indianaEntitlement(account, when) : null;
+  const pro = Boolean(authorized) || (state === "IN" ? Boolean(indiana) : state === "CT" ? ctProCovers(account) : stateProCovers(account, state));
+  const expires = authorized ? (authorized.expiresAt ? new Date(authorized.expiresAt) : null)
+    : state === "IN" ? (indiana?.expiresAt ? new Date(indiana.expiresAt) : null)
+    : state === "CT" ? accountProExpiry(account, when, "CT") : stateProExpiry(account, state, when);
   let doc = loaded.doc;
   const { store, checks } = loaded;
   const timeZone = doc.settings.timeZone || DEFAULT_STUDY_TIME_ZONE;
   const today = localDate(now, timeZone);
-  const { questions, cards, cardsByQuestion } = pool(state, pro);
+  const availablePool = pool(state, pro);
+  const freePool = pro ? pool(state, false) : availablePool;
+  const fullPool = pro ? availablePool : pool(state, true);
+  const { questions, cards, cardsByQuestion } = availablePool;
   const existingDay = doc.days[today];
   if (existingDay) {
     const activeIds = new Set(questions.map((question) => question.question_id));
@@ -175,7 +191,6 @@ export async function dailyStudyView(userId: string, timeZoneHint?: string, now 
       activeIds.has(task.key.slice(9)) || !(state === "CA" || questionDrawHold(task.key.slice(9))));
     if (tasks.length !== existingDay.tasks.length) doc = { ...doc, days: { ...doc.days, [today]: { ...existingDay, tasks } } };
   }
-  const stats = await store.listStats(userId);
   const stateStats = stats.filter((item) => item.state === state).map((stat) => {
     const updated = editorialUpdateByQuestion.get(stat.questionId);
     if (updated && !updated.replacementId && needsUpdatedReview(updated, stat) &&
@@ -268,10 +283,10 @@ export async function dailyStudyView(userId: string, timeZoneHint?: string, now 
     projectReason: projection.reason,
     entitlementExpiresAt: expires ? expires.toISOString() : null,
     freeOnly: (state === "AZ" || state === "CT" || state === "NC" || state === "IN" || isFreeState(state)) && !pro,
-    freeQuestionCount: pool(state, false).questions.length,
-    questionCount: pool(state, true).questions.length,
-    freeCardCount: pool(state, false).cards.length,
-    cardCount: pool(state, true).cards.length,
+    freeQuestionCount: freePool.questions.length,
+    questionCount: fullPool.questions.length,
+    freeCardCount: freePool.cards.length,
+    cardCount: fullPool.cards.length,
     quotas: built.quotas,
     recommended: { newCards: base.newCards, newQuestions: base.newQuestions, reviews: base.reviews },
     reason: built.reason,
@@ -284,7 +299,7 @@ export async function dailyStudyView(userId: string, timeZoneHint?: string, now 
     unmappedQuestionIds: built.unmappedQuestionIds,
     nextReviewAt: nextReview,
     taskStatus: built.tasks,
-    ...reviewHistory(reviewBank(state, pro, questions), stateStats, await store.listExams(userId), checks, state, now),
+    ...reviewHistory(reviewBank(state, pro, questions), stateStats, exams, checks, state, now),
   };
 }
 

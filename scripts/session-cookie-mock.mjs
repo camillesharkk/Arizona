@@ -43,6 +43,7 @@ export async function getDeviceRepo() {
   if (current.repoError) throw current.repoError;
   return {
     async getSession() {
+      current.deviceReads = (current.deviceReads ?? 0) + 1;
       return current.device;
     },
     async touchSession(_id, at) {

@@ -1,3 +1,4 @@
+import { AccessLoading } from "@/components/AccessLoading";
 import { MemberCopy } from "@/components/MemberCopy";
 import { Suspense } from 'react';
 import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
@@ -10,7 +11,7 @@ export default function Page() {
   const counts = ctQuestionCounts();
   return <main className="wrap hero" data-public-practice><h1>Connecticut Notary Practice Test</h1>
     <p>{counts.published} original questions, {counts.free}<MemberCopy member={<> in the starter set and </>}> free and </MemberCopy>{counts.pro} Pro. Comprehensive Practice draws {ctExam.practiceQuestionCount} questions with no time limit.</p>
-    <Suspense fallback={<p role="status" data-practice-loading>Loading practice…</p>}><StatePracticeLaunch stateCode="CT" /></Suspense>
+    <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}><StatePracticeLaunch stateCode="CT" /></Suspense>
     <PracticeQuestionContent code="CT" />
   </main>;
 }

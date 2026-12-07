@@ -1,3 +1,4 @@
+import { AccessLoading } from "@/components/AccessLoading";
 import { MemberCopy } from "@/components/MemberCopy";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -49,7 +50,7 @@ export default function PracticeTestPage() {
           After submitting, review the explanations for the questions you missed.{" "}
           <a href={officialExam.noticeUrl}>Arizona Secretary of State exam notice</a>, checked November 27, 2026.
       </PracticeOverview>
-      <Suspense fallback={<p className="notice" data-practice-loading>Loading exam…</p>}>
+      <Suspense fallback={<div data-practice-loading="launcher"><AccessLoading detail="Checking access before opening practice." /></div>}>
         <StatePracticeLaunch />
       </Suspense>
       <PracticeQuestionContent code="AZ" samples={samples}>

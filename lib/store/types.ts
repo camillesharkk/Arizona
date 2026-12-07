@@ -139,6 +139,7 @@ export type Store = {
   listStats(userId: string): Promise<QuestionStat[]>;
   addExam(row: ExamRow): Promise<boolean>;
   listExams(userId: string): Promise<ExamRow[]>;
+  countExamsByMode(userId: string): Promise<Record<string, number>>;
   aiCount(userId: string, day: string): Promise<number>;
   bumpAi(userId: string, day: string): Promise<number>;
   consumeAiQuota(

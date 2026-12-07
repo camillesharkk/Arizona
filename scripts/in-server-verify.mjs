@@ -16,7 +16,7 @@ delete process.env.DATABASE_URL;
 let store, session = null, cookieValues = new Map();
 const load = testLoader({
   '@/lib/store': { getStore: async () => store },
-  '@/lib/session': { getSession: async () => session },
+  '@/lib/session': { getSession: async () => session, getSessionAccount: async () => session ? { session, account: await store.getUserById(session.id) } : null },
   'next/headers': { cookies: async () => ({ get: key => cookieValues.has(key) ? {value:cookieValues.get(key)} : undefined, set: (key,value) => cookieValues.set(key,value) }) },
 }, {Error});
 const request = (url,body) => new Request('http://localhost'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
