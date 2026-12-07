@@ -42,6 +42,7 @@ type Props = {
   user: HeaderUser | null;
   loading: boolean;
   signInHref: string;
+  retryAccount?: () => void;
   onLogout: () => void;
   onQuestionUpdates: () => void;
   onAnnouncements: () => void;
@@ -77,7 +78,7 @@ function Group({ label, icon, initialOpen, children }: { label: string; icon: Ic
 }
 
 export function StudyWorkspace(props: Props) {
-  const { pathname, state, nav, indianaPreview, brand, user, loading, signInHref } = props;
+  const { pathname, state, nav, indianaPreview, brand, user, loading, signInHref, retryAccount } = props;
   const params = useSearchParams();
   const [collapsed, setCollapsed] = useState(props.initialCollapsed);
   const [open, setOpen] = useState(false);
@@ -133,7 +134,7 @@ export function StudyWorkspace(props: Props) {
   }
 
   function link(item: Item, selected = matches(pathname, item.href), href = item.href) {
-    const offer = item.pro && !loading && tier === "starter";
+    const offer = item.pro && !loading && !retryAccount && tier === "starter";
     const label = offer ? item.label + " (Pro, free sample available)" : item.label;
     return <Link key={item.href} className="study-item" href={href} prefetch={false} title={label}
       aria-current={selected ? "page" : undefined} aria-label={label}>
@@ -142,7 +143,7 @@ export function StudyWorkspace(props: Props) {
     </Link>;
   }
 
-  const reviewHref = (href: string) => !loading && !user && !inNotebook ? paths.login + "?next=" + encodeURIComponent(href) : href;
+  const reviewHref = (href: string) => !loading && !retryAccount && !user && !inNotebook ? paths.login + "?next=" + encodeURIComponent(href) : href;
 
   function sidebar(mobile: boolean) {
     return <>
@@ -155,7 +156,7 @@ export function StudyWorkspace(props: Props) {
       </div>
       <nav className="study-menu-list" aria-label="Study navigation" onClick={mobile ? event => {
         const anchor = (event.target as Element).closest("a[href]");
-        if (anchor && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
+        if (anchor && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
       } : undefined}>
         {learning.map(item => link(item))}
         {state && <div className="study-nav-section">
@@ -175,7 +176,7 @@ export function StudyWorkspace(props: Props) {
         if ((event.target as Element).closest("a[href]") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
       } : undefined}>
         {link(plan)}
-        {loading ? <span className="study-account-loading" role="status"><span className="spinner" aria-hidden="true" /><span className="study-label">Loading account</span></span> : link(account, !matches(pathname, planHref) && matches(pathname, account.href))}
+        {loading ? <span className="study-account-loading" role="status"><span className="spinner" aria-hidden="true" /><span className="study-label">Loading account</span></span> : retryAccount ? <button className="study-item" type="button" onClick={retryAccount}><Icon name="account" /><span className="study-label">Retry account access</span></button> : link(account, !matches(pathname, planHref) && matches(pathname, account.href))}
         {user && !mobile && <button className="study-item" type="button" title="Sign out" onClick={props.onLogout}><Icon name="account" /><span className="study-label">Sign out</span></button>}
         {link(contact)}
         {!mobile && <button type="button" className="study-item study-collapse" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleSidebar}><Icon name="collapse" /><span className="study-label">Collapse sidebar</span></button>}
@@ -189,7 +190,7 @@ export function StudyWorkspace(props: Props) {
       <button type="button" ref={trigger} className="study-icon-button" aria-label="Open study navigation" aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={open}
         onClick={() => { if (!drawer.current?.open) { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("[data-drawer-close]")?.focus(); setOpen(true); } }}><Icon name="menu" /></button>
       <div className="study-mobile-context"><strong>{current}</strong><span>{stateName ?? "Notary Exam Prep"}</span></div>
-      {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <span role="status" aria-label="Loading account" className="spinner" /> : <Link className="header-signin" href={signInHref} prefetch={false}>Sign in</Link>}
+      {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <span role="status" aria-label="Loading account" className="spinner" /> : retryAccount ? <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button> : <Link className="header-signin" href={signInHref} prefetch={false}>Sign in</Link>}
     </header>
     <dialog ref={drawer} id={drawerId} aria-label="Study navigation" className="study-drawer"
       onClose={() => { setOpen(false); if (trigger.current?.getClientRects().length) trigger.current.focus({ preventScroll: true }); }}

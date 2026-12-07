@@ -1,16 +1,20 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { appendLearningReturn, upgradeLearningContext } from "@/lib/learning-upgrade";
+import type { StateCode } from "@/lib/types";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { LIFETIME_PRO_PRODUCT_CODE, SITE_PRO_PRODUCT_CODE } from "@/lib/pro-products";
 import { PRO_DURATION_DAYS } from "@/lib/pricing/catalog";
 import type { PracticeDiagnosis, PracticeResultOffer } from "@/lib/practice-result";
 import styles from "./PracticeResultNext.module.css";
 
-export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics, showReviewAction = true, children }: {
+export function PracticeResultNext({ diagnosis, guide, pricing, practice, stateCode, offer, analytics, showReviewAction = true, children }: {
   diagnosis: PracticeDiagnosis;
   guide: string;
   pricing: string;
+  practice: string;
+  stateCode: StateCode;
   offer: PracticeResultOffer | null;
   analytics: Record<string, string | number | boolean>;
   showReviewAction?: boolean;
@@ -20,6 +24,7 @@ export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics
   const membership = useId();
   const highlight = diagnosis.topics.find(topic => topic.missed > 0);
   const target = diagnosis.firstMissedId ? `#review-${diagnosis.firstMissedId}` : guide;
+  const upgrade = upgradeLearningContext("practice_questions", stateCode, practice + "?mode=practice" + (highlight ? "&area=" + encodeURIComponent(highlight.id) : ""));
   const pending = diagnosis.status === "pending" || diagnosis.status === "unavailable";
 
   return <>
@@ -49,14 +54,14 @@ export function PracticeResultNext({ diagnosis, guide, pricing, offer, analytics
     </section>
     {offer && <section className={styles.panel} aria-labelledby={membership}>
       <h3 id={membership}>Keep practicing with Pro</h3>
-      <p>{PRO_DURATION_DAYS}-Day Pro opens {offer.extraQuestions} more questions in this state. {highlight ? "Use the full bank to revisit the rules that came up in this set." : "Use the full bank to practice more scenarios."}</p>
+      <p>{PRO_DURATION_DAYS}-Day Pro opens {offer.extraQuestions} more questions in this state. Full access requires Pro or Lifetime Pro. {highlight ? "Use the full bank to revisit the rules that came up in this set." : "Use the full bank to practice more scenarios."}</p>
       <div className="result-next">
-        <a className="btn btn-ghost" href={`${pricing}#pro-checkout`}
+        <a className="btn btn-ghost" href={appendLearningReturn(pricing + "#pro-checkout", upgrade)}
           data-upgrade-source="result_60_day" data-upgrade-product={SITE_PRO_PRODUCT_CODE}
           data-upgrade-mode={analytics.mode} data-upgrade-question-count={analytics.question_count} data-upgrade-state={analytics.state}>
-          See {PRO_DURATION_DAYS}-Day Pro
+          Upgrade to Pro
         </a>
-        <a href={`${pricing}#lifetime-checkout`}
+        <a href={appendLearningReturn(pricing + "#lifetime-checkout", upgrade)}
           data-upgrade-source="result_lifetime" data-upgrade-product={LIFETIME_PRO_PRODUCT_CODE}
           data-upgrade-mode={analytics.mode} data-upgrade-question-count={analytics.question_count} data-upgrade-state={analytics.state}>
           Compare Lifetime Pro

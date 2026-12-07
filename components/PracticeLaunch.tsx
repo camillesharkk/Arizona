@@ -1,5 +1,6 @@
 "use client";
 
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MemberCopy } from "@/components/MemberCopy";
 import { clientStatePro } from "@/lib/state-pro";
 import { fetchAccount } from "@/lib/client-account";
@@ -79,7 +80,7 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
     }
     setGateReady(true);
     fetchAccount({ signal: controller.signal, cache: "no-store" })
-      .then((r) => r.json())
+      .then(response => response.json())
       .then((d) => {
         if (cancel) return;
         setIsPro(clientStatePro(d.user, stateCode));
@@ -211,10 +212,10 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
   }, [authReady, authError, pendingStart]);
 
   useEffect(() => {
-    if (pack?.fullReady === false || !authReady || !gateReady || mode !== "full" || isPro || signedIn || anonFullThisVisit.current) return;
+    if (pack?.fullReady === false || authError || !authReady || !gateReady || mode !== "full" || isPro || signedIn || anonFullThisVisit.current) return;
     if (anonFullUsed) return;
     consumeAnonFull();
-  }, [authReady, gateReady, mode, isPro, signedIn, anonFullUsed, pack?.fullReady]);
+  }, [authError, authReady, gateReady, mode, isPro, signedIn, anonFullUsed, pack?.fullReady]);
 
   if (authError) {
     return (
@@ -288,43 +289,21 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
     );
   }
 
+  const restrictedTopic = mode === "practice" && !isPro && topicSummary.topics.find(topic => topic.id === focusArea && topic.free === 0);
+  if (restrictedTopic) return <LearningUpgrade feature="practice_questions" stateCode={stateCode} signedOut={!signedIn}
+    title={restrictedTopic.label + " practice"} returnTo={site.practice + "?mode=practice&area=" + encodeURIComponent(focusArea)} onBack={leaveExam} />;
+
   if (mode === "full" && pack && !pack.fullReady) {
     return <div className="card"><p><MemberCopy member={<>Choose a starter practice below.</>}>Choose a free practice below.</MemberCopy></p><button className="btn btn-primary" onClick={() => enter("quick")}><MemberCopy member={<>Start Member Quick 10</>}>Start Free Quick 10</MemberCopy></button></div>;
   }
 
   if (mode === "full" && fullLocked) {
-    return (
-      <div className="card">
-        <h2><MemberCopy member={pack ? `Introductory ${pack.fullTitle} already used` : onHi ? "Starter Comprehensive Practice already used" : "Starter Full 45 already used"}>{pack ? `Free ${pack.fullTitle} already used` : onHi ? "Free Comprehensive Practice already used" : "Free Full 45 already used"}</MemberCopy></h2>
-        <p>
-          <MemberCopy member={pack ? `This ${signedIn ? "account" : "browser"} has used its introductory ${pack.fullTitle}. Pro includes more full practices.` : signedIn
-            ? (onHi
-              ? "This account has used its starter Comprehensive Practice. Hawaii Pro includes more of them for 60 days."
-              : onCa
-                ? "This account has used its starter Full 45. California Pro includes more full exams for 60 days."
-                : "This account has used its starter Full 45. Pro includes more full exams.")
-            : (onHi
-              ? "This browser has used its starter Comprehensive Practice. Hawaii Pro includes more of them for 60 days."
-              : onCa
-                ? "This browser has used its starter Full 45. California Pro includes more full exams for 60 days."
-                : "This browser has used its starter Full 45. Pro includes more full exams.")}>{pack ? `This ${signedIn ? "account" : "browser"} has used its free ${pack.fullTitle}. Pro includes more full practices.` : signedIn
-            ? (onHi
-              ? "This account has used its free Comprehensive Practice. Hawaii Pro includes more of them for 60 days."
-              : onCa
-                ? "This account has used its free Full 45. California Pro includes more full exams for 60 days."
-                : "This account has used its free Full 45. Pro includes more full exams.")
-            : (onHi
-              ? "This browser has used its free Comprehensive Practice. Hawaii Pro includes more of them for 60 days."
-              : onCa
-                ? "This browser has used its free Full 45. California Pro includes more full exams for 60 days."
-                : "This browser has used its free Full 45. Pro includes more full exams.")}</MemberCopy>
-        </p>
-        {pack?.purchaseEnabled !== false ? <Link className="btn btn-primary" href={site.pricing} data-upgrade-source="practice_limit">Unlock Pro</Link> : <Link className="btn btn-primary" href={`${site.practice}?mode=quick`}><MemberCopy member={<>Start Member Quick 10</>}>Start Free Quick 10</MemberCopy></Link>}
-        <button className="btn btn-ghost" type="button" onClick={leaveExam} style={{ marginLeft: 8 }}>
-          Change mode
-        </button>
-      </div>
-    );
+    if (pack?.purchaseEnabled === false) return <div className="card">
+      <p>This {signedIn ? "account" : "browser"} has used its included comprehensive practice.</p>
+      <button className="btn btn-primary" type="button" onClick={leaveExam}>Choose another practice</button>
+    </div>;
+    return <LearningUpgrade feature="full_practice" stateCode={stateCode} signedOut={!signedIn}
+      returnTo={site.practice + "?mode=full&start=1"} onBack={leaveExam} />;
   }
 
   return (

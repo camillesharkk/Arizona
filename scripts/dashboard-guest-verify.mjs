@@ -14,7 +14,7 @@ const load = testLoader({
   '@/components/SavedState':{useSavedState:()=> 'NY',useResolvedState:()=> 'NY'},
   '@/components/WrongAnswersLink':{WrongAnswersLink:'a'},
   '@/components/MemberCopy':{MemberCopy:'span'},
-  '@/lib/ca-sync':{syncGuestProgress:()=>imported},
+  '@/lib/ca-sync':{syncGuestProgress:(id)=>{assert.equal(id,"one");return imported;}},
 }, {window:{location:{search:''}},fetch:async()=>{
   reads++;
   return status === 200
@@ -25,14 +25,16 @@ const { DashboardClient } = load('components/DashboardClient.tsx');
 DashboardClient();
 effects.splice(0).forEach(effect=>effect());
 await new Promise(resolve=>setImmediate(resolve));
-assert.equal(reads,0,'The default post-login dashboard waits for pending guest imports');
-finishImport([{ok:true,pending:false}]);
+assert.equal(reads,1,"Read the verified account history before browser imports");
+index=0;
+assert.match(JSON.stringify(DashboardClient()), /Answers/, "Existing learning history is visible while browser sync is pending");
+finishImport([{ok:true,pending:false,imported:true}]);
 for(let turn=0;turn<5;turn++)await new Promise(resolve=>setImmediate(resolve));
-assert.equal(reads,1,'Read the dashboard after the imported answers and history are committed');
+assert.equal(reads,2,"Refresh verified account history after a confirmed import");
 index=0;
 const rendered = DashboardClient();
 assert.match(JSON.stringify(rendered),/Answers/);
-console.log('Default post-login dashboard waits for guest import before reading its progress');
+console.log('Cloud history renders before guest imports, then refreshes after a confirmed account sync');
 
 async function renderDashboard(responseStatus) {
   status = responseStatus;

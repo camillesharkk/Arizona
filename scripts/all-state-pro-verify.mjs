@@ -3,7 +3,26 @@ import { randomUUID } from "node:crypto";
 import { testLoader } from "./pack-test-utils.mjs";
 
 let store;
-const load = testLoader({ "@/lib/store": { getStore: async () => store } });
+let session = null;
+let sessionLookupFailed = false;
+let resumeAccountRead;
+let accountReadStatus = 200;
+let accountReadCalls = 0;
+const load = testLoader({
+  "next/server": { NextResponse: { json: Response.json } },
+  "@/lib/session": { getSession: async () => {
+    if (sessionLookupFailed) throw new Error("test store unavailable");
+    return session;
+  } },
+  "@/lib/store": { getStore: async () => store },
+  "@/lib/commerce": { getCommerceRepo: async () => ({ listOrders: async () => [], listRefundRequests: async () => [] }) },
+  "@/lib/commerce/service": { releaseMatureRewards: async () => {}, refundEligibility: async () => ({ eligible: false }) },
+  "@/lib/profile-avatars": { getProfileAvatar: async () => null },
+}, { DOMException, fetch: async () => {
+  accountReadCalls += 1;
+  if (accountReadStatus === -1) return new Promise(resolve => { resumeAccountRead = resolve; });
+  return Response.json(accountReadStatus === 200 ? { user: null } : { error: "Try again" }, { status: accountReadStatus });
+} });
 store = load("lib/store/memory-store.ts").createMemoryStore();
 const rights = load("lib/entitlements.ts");
 const account = load("lib/account-pro.ts");
@@ -66,3 +85,72 @@ assert.equal(cache.plan, "free");
 assert.equal(cache.planStatus, "deleted");
 assert.equal(cache.planExpiresAt, null);
 console.log("Late Lifetime and 60-day grants and refunds preserve the deleted account's plan cache");
+
+const authRead = load("app/api/auth/me/route.ts").GET;
+const billingRead = load("app/api/billing/access/route.ts").GET;
+assert.equal(await (await authRead()).json().then(data => data.user), null);
+assert.equal((await billingRead()).status, 401);
+
+for (const kind of ["free", "timed", "lifetime", "expired"]) {
+  const member = await store.createUser({ email: `member-${kind}-${randomUUID()}@example.invalid`, passwordHash: "isolated", name: null });
+  session = { id: member.id };
+  let expiry = null;
+  if (kind !== "free") {
+    expiry = kind === "lifetime" ? null : new Date(now.getTime() + (kind === "expired" ? -1 : 59) * 86400000).toISOString();
+    await store.insertEntitlement({
+      userId: member.id,
+      provider: "mock",
+      providerOrderId: randomUUID(),
+      productCode: kind === "lifetime" ? "all_state_pro_lifetime" : "az_exam_pro_60d",
+      state: "ALL",
+      status: "active",
+      startsAt: new Date(now.getTime() - (kind === "expired" ? 61 : 1) * 86400000).toISOString(),
+      expiresAt: expiry,
+      providerCustomerId: null,
+    });
+  }
+  const paid = kind === "timed" || kind === "lifetime";
+  if (kind !== "free") await store.updatePlanCache(member.id, {
+    plan: paid ? "free" : "pro",
+    planStatus: paid ? "expired" : "active",
+    planExpiresAt: null,
+  });
+  const auth = await (await authRead()).json();
+  const billing = await (await billingRead()).json();
+  for (const flag of ["arizonaPro", "californiaPro", "hawaiiPro"]) {
+    assert.equal(auth.user[flag], paid, `auth ${kind} ${flag}`);
+    assert.equal(billing[flag], paid, `billing ${kind} ${flag}`);
+  }
+  assert.equal(auth.user.lifetimePro, kind === "lifetime");
+  assert.equal(billing.lifetimePro, kind === "lifetime");
+  assert.equal(auth.user.planStatus, paid ? "active" : kind === "expired" ? "expired" : "active");
+  for (const item of ["planExpiresAt", "californiaPlanExpiresAt", "hawaiiPlanExpiresAt"]) {
+    assert.equal(billing[item], paid ? expiry : null, `billing ${kind} ${item}`);
+  }
+  for (const state of states) assert.equal(await rights.hasStatePro(member.id, state), paid);
+}
+
+sessionLookupFailed = true;
+const unavailable = await authRead();
+assert.equal(unavailable.status, 503);
+assert.equal(unavailable.headers.get("Cache-Control"), "private, no-store");
+assert.equal((await unavailable.json()).user, undefined, "A temporary failure must not look signed out");
+sessionLookupFailed = false;
+assert.equal((await (await authRead()).json()).user.id, session.id);
+
+assert.equal(stateRights.clientStatePro({ lifetimePro: true }, "AZ"), true);
+const accountClient = load("lib/client-account.ts");
+accountReadStatus = 503;
+await assert.rejects(accountClient.fetchAccount(), /account/i);
+accountReadStatus = 200;
+assert.equal((await (await accountClient.fetchAccount()).json()).user, null);
+assert.equal(accountReadCalls, 2);
+accountReadStatus = -1;
+const previousAccount = accountClient.fetchAccount();
+accountClient.invalidateAccountRead();
+accountReadStatus = 200;
+const currentAccount = accountClient.fetchAccount();
+resumeAccountRead(Response.json({ user: { id: "old-account" } }));
+await assert.rejects(previousAccount, error => error.name === "AbortError");
+assert.equal((await (await currentAccount).json()).user, null);
+console.log("Guest, free, timed, Lifetime, expired, shared billing expiry, and explicit failed account read passed");

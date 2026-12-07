@@ -188,7 +188,7 @@ export async function savePackFullSubmission(store: Store, userId: string, input
       else wrongIds.push(question.question_id);
       await recordQuestionAnswer({
         userId, questionId: question.question_id, questionVersion: question.version, selected, correct,
-        attemptId, timeZone: input.timeZone, store: answerStore,
+        attemptId, timeZone: input.timeZone, store: answerStore, finishedAt: input.finishedAt,
       });
     }
     const total = questions.length - unscored.size;
@@ -196,8 +196,8 @@ export async function savePackFullSubmission(store: Store, userId: string, input
     if (existing && (existing.score !== score || existing.correctCount !== correctCount || existing.total !== total)) throw new Error("invalid_exam");
     if (pendingStats.length) await transaction.upsertStats!(pendingStats);
     if (!pack && user) {
-      userPatch = { ...userPatch, ...applyStreak(user) };
-      if (state === "AZ") userPatch.bestScore = Math.max(user.bestScore ?? score, score);
+      if (!input.finishedAt) userPatch = { ...userPatch, ...applyStreak(user) };
+      if (state === "AZ") userPatch = { ...userPatch, bestScore: Math.max(user.bestScore ?? score, score) };
     }
     if (userPatch) await transaction.updateUser(userId, userPatch);
     const document = (plan?.document || {}) as Record<string, unknown>;

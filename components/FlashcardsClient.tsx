@@ -13,7 +13,7 @@ import { categoryLabel, StudyCardBody } from "@/components/StudyCardBody";
 const FLASH_KEY = "az-flash-place";
 const categoryOrder = ["identification", "appearance", "journal", "conflicts", "fees", "dates", "definitions", "acts"];
 
-export function FlashcardsClient({ cards, pro }: { cards: Flashcard[]; pro: boolean }) {
+export function FlashcardsClient({ cards, pro, signedOut }: { cards: Flashcard[]; pro: boolean; signedOut: boolean }) {
   const storageKey = pro ? FLASH_KEY : FLASH_KEY + "-sample";
   const [cat, setCat] = useState("all");
   const [i, setI] = useState(0);
@@ -60,7 +60,7 @@ export function FlashcardsClient({ cards, pro }: { cards: Flashcard[]; pro: bool
       <div className="card">
         <h2>You finished this set.</h2>
         <p>{pro ? "Practice the related questions next, or read the study guide." : "You finished the free flashcard sample."}</p>
-        {!pro ? <LearningUpgrade feature="study_cards" stateCode="AZ" /> : null}
+        {!pro ? <LearningUpgrade feature="study_cards" title="Flashcards" stateCode="AZ" signedOut={signedOut} /> : null}
         <div className="row">
           <Link className="btn btn-primary" href={paths.study}>
             Review the study guide
@@ -188,7 +188,7 @@ export function FlashcardsClient({ cards, pro }: { cards: Flashcard[]; pro: bool
           Review Again
         </button>
       </div> : null}
-      {!pro ? <LearningUpgrade feature="study_cards" stateCode="AZ" /> : null}
+      {!pro ? <LearningUpgrade feature="study_cards" title="Flashcards" stateCode="AZ" signedOut={signedOut} /> : null}
       <div className="home-exam-nav">
         <div className="row space">
           <button className="btn btn-ghost" type="button" disabled={i === 0} onClick={() => move(i - 1)}>

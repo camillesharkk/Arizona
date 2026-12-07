@@ -20,6 +20,7 @@ export async function recordQuestionAnswers(opts: {
   answers: { questionId: string; questionVersion?: number; selected: "A" | "B" | "C" | "D"; correct: boolean; attemptId: string }[];
   plan: Awaited<ReturnType<Store["getStudyPlan"]>>;
   timeZone?: string;
+  finishedAt: string;
 }) {
   const { store, userId, state, plan } = opts;
   let user = await store.getUserById(userId);
@@ -46,7 +47,7 @@ export async function recordQuestionAnswers(opts: {
       return stat;
     };
   }
-  for (const answer of opts.answers) await recordQuestionAnswer({ ...answer, userId, timeZone: opts.timeZone, store: answerStore });
+  for (const answer of opts.answers) await recordQuestionAnswer({ ...answer, userId, timeZone: opts.timeZone, store: answerStore, finishedAt: opts.finishedAt });
   if (pending.length) await store.upsertStats!(pending);
   if (userPatch) await store.updateUser(userId, userPatch);
 }
@@ -75,6 +76,7 @@ export async function recordQuestionAnswer(opts: {
   attemptId?: string;
   timeZone?: string;
   store?: Store;
+  finishedAt?: string;
 }): Promise<QuestionStat | null> {
   const store = opts.store || await getStore();
   const current = [...historicalAzQuestions(), ...publishedCaQuestions(), ...publishedHiQuestions()].find((x) => x.question_id === opts.questionId) ?? questionById(opts.questionId);
@@ -92,7 +94,9 @@ export async function recordQuestionAnswer(opts: {
   const storedVersion = stored?.questionVersion ?? 1;
   const previousForVersion = storedVersion === q.version ? stored : stored?.revisionHistory?.find(item => item.questionVersion === q.version);
   const prev = historical ? previousForVersion : stored ? currentRevisionStat(stored) : null;
-  const now = new Date().toISOString();
+  // An imported sitting keeps its exam history even when its answer predates a newer review.
+  if (opts.finishedAt && stored && (stored.mastered || (prev?.lastAt && Date.parse(prev.lastAt) >= Date.parse(opts.finishedAt)))) return stored;
+  const now = opts.finishedAt ?? new Date().toISOString();
   const state = q.state;
   const savedPlan = await store.getStudyPlan(opts.userId, state);
   const savedSettings = (savedPlan?.document as { settings?: { timeZone?: string } } | undefined)?.settings;
@@ -127,8 +131,10 @@ export async function recordQuestionAnswer(opts: {
     return saved;
   }
   await store.upsertStat(next);
-  const user = await store.getUserById(opts.userId);
-  if (user) await store.updateUser(opts.userId, applyStreak(user));
+  if (!opts.finishedAt) {
+    const user = await store.getUserById(opts.userId);
+    if (user) await store.updateUser(opts.userId, applyStreak(user));
+  }
   return next;
 }
 

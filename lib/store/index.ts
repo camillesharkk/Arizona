@@ -26,9 +26,10 @@ function revisionAware(store: Store): Store {
 
 export async function getStore(): Promise<Store> {
   const url = process.env.DATABASE_URL || "";
-  if (url.startsWith("postgres")) {
+  if (/^postgres(?:ql)?:\/\//.test(url)) {
     const { pgStore } = await import("./pg-store");
     return revisionAware(pgStore);
   }
+  if (process.env.VERCEL_ENV === "production") throw new Error("Production database is not configured");
   return revisionAware(fileStore);
 }

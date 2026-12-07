@@ -3,13 +3,14 @@ import { getSession } from "@/lib/session";
 import { getCommerceRepo } from "@/lib/commerce";
 import { refundEligibility, releaseMatureRewards } from "@/lib/commerce/service";
 import { formatUsd } from "@/lib/pricing/money";
-import { hasArizonaPro, hasStatePro, getArizonaEntitlement } from "@/lib/entitlements";
+import { getArizonaEntitlement } from "@/lib/entitlements";
 import { getStore } from "@/lib/store";
-import { hasLifetimePro } from "@/lib/account-pro";
+
+const privateHeaders = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers: privateHeaders });
   const repo = await getCommerceRepo();
   const store = await getStore();
   await releaseMatureRewards(repo);
@@ -17,8 +18,10 @@ export async function GET() {
     repo.listOrders(session.id), repo.listRefundRequests(session.id), store.listEntitlements(session.id),
   ]);
   const now = new Date();
-  const lifetimePro = hasLifetimePro(entitlements, now);
-  const entitlement = await getArizonaEntitlement(session.id, entitlements);
+  const entitlement = await getArizonaEntitlement(session.id, entitlements, now);
+  const pro = Boolean(entitlement);
+  const lifetimePro = Boolean(entitlement && entitlement.expiresAt === null);
+  const expiresAt = entitlement?.expiresAt ?? null;
   const items = [];
   for (const order of orders) {
     const el = await refundEligibility(repo, { userId: session.id, orderId: order.id });
@@ -46,18 +49,14 @@ export async function GET() {
         : { eligible: false, reason: el.reason, usedAt: "usedAt" in el ? el.usedAt : undefined },
     });
   }
-  const [californiaEntitlement, hawaiiEntitlement] = await Promise.all([
-    store.getStateEntitlement(session.id, "CA"),
-    store.getStateEntitlement(session.id, "HI"),
-  ]);
   return NextResponse.json({
     lifetimePro,
-    arizonaPro: await hasArizonaPro(session.id),
-    californiaPro: await hasStatePro(session.id, "CA"),
-    hawaiiPro: await hasStatePro(session.id, "HI"),
-    planExpiresAt: entitlement?.expiresAt ?? null,
-    californiaPlanExpiresAt: lifetimePro ? null : californiaEntitlement?.expiresAt ?? null,
-    hawaiiPlanExpiresAt: lifetimePro ? null : hawaiiEntitlement?.expiresAt ?? null,
+    arizonaPro: pro,
+    californiaPro: pro,
+    hawaiiPro: pro,
+    planExpiresAt: expiresAt,
+    californiaPlanExpiresAt: expiresAt,
+    hawaiiPlanExpiresAt: expiresAt,
     orders: items,
     refundRequests: requests.map((r) => ({
       id: r.id,
@@ -66,5 +65,5 @@ export async function GET() {
       createdAt: r.createdAt,
       note: r.note,
     })),
-  }, { headers: { "Cache-Control": "private, no-store" } });
+  }, { headers: privateHeaders });
 }

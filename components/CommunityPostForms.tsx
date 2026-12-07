@@ -138,7 +138,7 @@ export function CommunityComposer({
       </label>
       {completed ? <button className="btn btn-ghost" type="button" onClick={writeAnother}>Write another message</button>
         : banned ? null
-        : !memberAccess ? null
+        : !memberAccess ? <a className="btn btn-primary" href="#community-upgrade">See posting access</a>
         : !hasNickname ? <a className="btn btn-primary" href="#community-nickname">Set a nickname to post</a>
         : <button className="btn btn-primary" disabled={pending || remaining > 0} type="submit">
           {pending ? "Posting…" : needsTitle ? "Post discussion" : parentId ? "Post reply" : "Post comment"}

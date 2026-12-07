@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { paths } from "@/lib/paths";
 import { packNavigationFor } from "@/lib/prep-navigation";
 import { caPaths } from "@/lib/ca-site";
@@ -44,11 +45,13 @@ export function StudySettings() {
   const state = parseStateCookie(requested) ?? savedState ?? 'AZ';
 
   const site = packNavigationFor(state)?.paths ?? (state === "CA" ? caPaths : state === "HI" ? hiPaths : paths);
+  const [readVersion, setReadVersion] = useState(0);
   const [loadStatus, setLoadStatus] = useState<"loading" | "signed-out" | "pro-required" | "error">("loading");
 
   useEffect(() => {
     let cancelled = false;
     setMessage("");
+    setPayload(null);
     setLoadStatus("loading");
     fetch(`/api/study-settings/?timeZone=${encodeURIComponent(zone)}&state=${state}`)
       .then(async (response) => {
@@ -66,23 +69,17 @@ export function StudySettings() {
       })
       .catch(() => { if (!cancelled) setLoadStatus("error"); });
     return () => { cancelled = true; };
-  }, [zone, state]);
+  }, [zone, state, readVersion]);
 
-  if (loadStatus === "pro-required") {
-    return <div className="card">
-      <p>Pro and Lifetime Pro unlock your personal study plan and settings.</p>
-      <Link className="btn btn-primary" href={site.daily}>Try the Daily Study sample</Link>
-    </div>;
+  if (loadStatus === "pro-required" || loadStatus === "signed-out") {
+    return <LearningUpgrade feature="study_settings" stateCode={state} signedOut={loadStatus === "signed-out"}
+      returnTo={paths.studySettings + "?state=" + state} sampleHref={site.daily} />;
   }
   if (!payload || payload.stateCode !== state) {
-    const returnTo = encodeURIComponent(`${paths.studySettings}?state=${state}`);
-    return (
-      <div className="card">
-        {loadStatus === "signed-out" ? <p><Link href={`${site.login}?next=${returnTo}`}>Sign in</Link> to manage your study plan, or <Link href={site.daily}>try the Daily Study sample</Link>.</p>
-          : loadStatus === "error" ? <p role="alert">Could not load your study settings. Refresh the page to try again.</p>
-          : <p role="status">Loading study settings…</p>}
-      </div>
-    );
+    return <div className="card">{loadStatus === "error" ? <>
+      <p className="form-error" role="alert">Could not load your study settings.</p>
+      <button className="btn btn-primary" type="button" onClick={() => setReadVersion(version => version + 1)}>Try again</button>
+    </> : <p role="status">Loading study settings…</p>}</div>;
   }
   const settings = payload.settings;
 

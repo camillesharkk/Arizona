@@ -19,7 +19,7 @@ import { SiteAnnouncementDialog } from "@/components/SiteAnnouncements";
 import { openQuestionUpdates } from "@/lib/open-question-updates";
 import { StudyWorkspace, usesStudyWorkspace } from "@/components/StudyWorkspace";
 
-type AuthStatus = "loading" | "signed-in" | "signed-out";
+type AuthStatus = "loading" | "signed-in" | "signed-out" | "error";
 
 function BrandMark({ size, lazy = false }: { size: 26 | 36; lazy?: boolean }) {
   return (
@@ -78,6 +78,12 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   const [returnTo, setReturnTo] = useState(pathname);
   const [profileVersion, setProfileVersion] = useState(0);
 
+  function retryAccount() {
+    invalidateAccountRead();
+    setAuthStatus("loading");
+    setProfileVersion(version => version + 1);
+  }
+
   useEffect(() => {
     const refresh = () => setProfileVersion((version) => version + 1);
     window.addEventListener(ACCOUNT_PROFILE_CHANGED, refresh);
@@ -88,7 +94,10 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
     let cancelled = false;
     const request = window.setTimeout(() => {
       fetchAccount()
-        .then((r) => r.json())
+        .then((response) => {
+          if (!response.ok) throw new Error("Could not load account");
+          return response.json();
+        })
         .then((d) => {
           if (cancelled) return;
           if (d.user) {
@@ -103,7 +112,10 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
           }
         })
         .catch(() => {
-          if (!cancelled) setAuthStatus((prev) => (prev === "signed-in" ? prev : "signed-out"));
+          if (cancelled) return;
+          setMe(null);
+          setMemberCopy(false);
+          setAuthStatus("error");
         });
     }, 0);
     return () => {
@@ -163,7 +175,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   if (usesStudyWorkspace(pathname)) return <>
     <StudyWorkspace pathname={pathname} state={state} nav={nav} indianaPreview={indianaPreview}
       initialCollapsed={initialCollapsed} brand={<BrandMark size={36} />} user={me}
-      loading={authStatus === "loading"} signInHref={signInHref} onLogout={logout}
+      loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} signInHref={signInHref} onLogout={logout}
       onQuestionUpdates={openQuestionUpdates} onAnnouncements={() => setAnnouncementPath(pathname)} />
     {announcement}
   </>;
@@ -220,6 +232,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
               <span className="spinner" aria-hidden="true" />
             </span>
           )}
+          {authStatus === "error" && <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button>}
           {authStatus === "signed-out" && (
             <Link href={signInHref} prefetch={false} className={`header-signin ${active(pathname, paths.login) ? "active" : ""}`}>
               Sign in

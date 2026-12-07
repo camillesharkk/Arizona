@@ -1,5 +1,5 @@
 import { isFreeState } from "@/lib/free-state-catalog";
-import { canAccessQuestion } from "@/lib/entitlements";
+import { canAccessQuestion, hasStatePro } from "@/lib/entitlements";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { historicalAzQuestions } from "@/data/questions";
@@ -25,6 +25,7 @@ export async function POST(req: Request) {
   const body = z
     .object({
       questionId: z.string(),
+      accountId: z.string().min(1).optional(),
       mastered: z.boolean().optional(),
       favorited: z.boolean().optional(),
       remove: z.boolean().optional(),
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
   if (!body.success || (body.data.includeNotebook !== undefined && body.data.saveForReview !== true)) {
     return NextResponse.json({ error: "Invalid" }, { status: 400 });
   }
+  if (body.data.accountId && body.data.accountId !== session.id) return NextResponse.json({ error: "Account changed. Reload your notebook before trying again." }, { status: 409 });
   if (productionStateBlocked(body.data.questionId.split("-")[0].toUpperCase())) return NextResponse.json({ error: "State not available" }, { status: 404 });
   const store = await getStore();
   const update = async () => {
@@ -86,11 +88,12 @@ export async function GET(req: Request) {
   if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const url = new URL(req.url);
   const requested = url.searchParams.get("state");
+  const account = url.searchParams.get("account");
+  if (account && account !== session.id) return NextResponse.json({ error: "Account changed. Reload your notebook." }, { status: 409 });
   if (productionStateBlocked(requested)) return NextResponse.json({ error: "State not available" }, { status: 404 });
   const state = isFreeState(requested) ? requested : requested === "CA" || requested === "HI" || requested === "NY" || requested === "PA" || requested === "LA" || requested === "CT" || requested === "NC" || requested === "IN" ? requested : "AZ";
   const zone = url.searchParams.get("timeZone");
   const timeZone = zone && zone.length < 80 ? zone : DEFAULT_STUDY_TIME_ZONE;
-  const bank = isFreeState(state) ? `${state.toLowerCase()}-notary-practice` : state === "CA" ? "california-notary-exam" : state === "HI" ? "hawaii-notary-exam" : state === "NY" ? "new-york-notary-exam" : state === "PA" ? "pennsylvania-notary-exam" : state === "NC" ? "north-carolina-notary-practice" : state === "IN" ? "indiana-notary-exam" : state === "CT" ? "connecticut-notary-exam" : state === "LA" ? "louisiana-notary-exam" : "arizona-notary-exam";
   const store = await getStore();
   const stats = (await store.listStats(session.id)).filter(stat => stat.state === state);
   const attempt = url.searchParams.get("attempt");
@@ -101,24 +104,30 @@ export async function GET(req: Request) {
   }
   const now = Date.now();
   const mistakes = stats
-    .filter((s) => s.bank === bank && ((!s.mastered && (s.wrongCount > 0 || savedInNotebook(s))) ||
-      ((s.wrongCount > 0 || savedInNotebook(s) || s.favorited) && needsReview(s))))
+    .filter((s) => (!s.mastered && (s.wrongCount > 0 || savedInNotebook(s))) ||
+      ((s.wrongCount > 0 || savedInNotebook(s) || s.favorited) && needsReview(s)))
     .sort((a, b) => compareMistakes(a, b, now));
-  const prompts = mistakes.slice(0, 80).flatMap((stat) => {
+  const favorites = stats.filter((stat) => stat.favorited).sort((a, b) => compareMistakes(a, b, now));
+  const records = url.searchParams.get("view") === "favorites" ? favorites : mistakes;
+  const promptQuestions = records.slice(0, 80).flatMap((stat) => {
     const question = questionByBankId(stat.questionId);
-    if (!question || question.state !== state) return [];
-    return [{
+    return question && question.state === state ? [question] : [];
+  });
+  const showPaidPrompts = promptQuestions.some(question => !question.is_free) && await hasStatePro(session.id, state);
+  const prompts = promptQuestions.map((question) => {
+    return {
       questionId: question.question_id,
-      question_text: question.question_text,
+      question_text: question.is_free || showPaidPrompts ? question.question_text : "",
       topic: question.topic,
       study_topic: question.study_topic,
       is_free: question.is_free,
       state: question.state,
       concept_ids: question.concept_ids,
-    }];
+    };
   });
-  const deliveryToken = prompts.length
-    ? await signPractice({ sub: session.id, state, ids: prompts.map((item) => item.questionId), seed: 0, pv: 2, practice: true, revealed: false, purpose: "delivery" })
+  const deliverable = prompts.filter(prompt => prompt.question_text);
+  const deliveryToken = deliverable.length
+    ? await signPractice({ sub: session.id, state, ids: deliverable.map((item) => item.questionId), seed: 0, pv: 2, practice: true, revealed: false, purpose: "delivery" })
     : "";
   return NextResponse.json({
     state,
@@ -129,8 +138,8 @@ export async function GET(req: Request) {
     deliveryToken,
     savedReviewIds: stats.filter(stat => stat.savedForReview && !stat.mastered).map(stat => stat.questionId),
     dueCount: mistakes.filter((s) => isDue(s, now)).length,
-    truncated: mistakes.length > prompts.length,
-    favorites: stats.filter((s) => s.favorited).map(toClientStat),
+    truncated: records.length > prompts.length,
+    favorites: favorites.map(toClientStat),
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
 

@@ -16,8 +16,8 @@ export function stateProCovers(rows: EntitlementRow[], state: string, now = new 
   return accountProCovers(rows, now);
 }
 
-export function clientStatePro(user: { ncPro?: boolean; connecticutPro?: boolean; indianaPro?: boolean; arizonaPro?: boolean; californiaPro?: boolean; hawaiiPro?: boolean; plan?: string } | null | undefined, state: string) {
-  return Boolean(user?.arizonaPro || user?.californiaPro || user?.hawaiiPro || user?.connecticutPro || user?.ncPro || user?.indianaPro || user?.plan === "pro");
+export function clientStatePro(user: { lifetimePro?: boolean; ncPro?: boolean; connecticutPro?: boolean; indianaPro?: boolean; arizonaPro?: boolean; californiaPro?: boolean; hawaiiPro?: boolean; plan?: string } | null | undefined, state: string) {
+  return Boolean(user?.lifetimePro || user?.arizonaPro || user?.californiaPro || user?.hawaiiPro || user?.connecticutPro || user?.ncPro || user?.indianaPro || user?.plan === "pro");
 }
 
 /** Attribute usage to products that provide shared account access. */

@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
-import { accountProExpiry, ctProCovers, hasLifetimePro } from "@/lib/account-pro";
-import { getArizonaEntitlement, indianaEntitlement, packFullExamCounts } from "@/lib/entitlements";
-import { stateProCovers, stateProExpiry } from "@/lib/state-pro";
+import { getArizonaEntitlement, packFullExamCounts } from "@/lib/entitlements";
 import { AI_LIMIT_FREE, AI_LIMIT_PRO } from "@/lib/product";
 import { getProfileAvatar } from "@/lib/profile-avatars";
 
+const privateHeaders = { "Cache-Control": "private, no-store" };
+
 export async function GET() {
+  try {
+    return await readAccount();
+  } catch {
+    return NextResponse.json({ error: "Account could not be checked. Please try again." }, {
+      status: 503,
+      headers: privateHeaders,
+    });
+  }
+}
+
+async function readAccount() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ user: null }, { headers: { "Cache-Control": "private, no-store" } });
+  if (!session) return NextResponse.json({ user: null }, { headers: privateHeaders });
   const store = await getStore();
   const [user, entitlements, exams, profile] = await Promise.all([
     store.getUserById(session.id),
@@ -17,11 +28,11 @@ export async function GET() {
     store.listExams(session.id),
     getProfileAvatar(session.id).catch(() => null),
   ]);
-  if (!user) return NextResponse.json({ user: null }, { headers: { "Cache-Control": "private, no-store" } });
+  if (!user) return NextResponse.json({ user: null }, { headers: privateHeaders });
   const entitlement = await getArizonaEntitlement(session.id, entitlements);
   const arizonaPro = Boolean(entitlement);
-  const lifetimePro = hasLifetimePro(entitlements);
-  const connecticutPro = ctProCovers(entitlements);
+  const lifetimePro = Boolean(entitlement && entitlement.expiresAt === null);
+  const expiresAt = entitlement?.expiresAt ?? null;
   const count = (mode: string) => exams.filter(exam => exam.mode === mode).length;
   return NextResponse.json({
     lifetimePro,
@@ -32,24 +43,24 @@ export async function GET() {
       avatarUrl: profile?.avatarUrl ?? null,
       publicNickname: profile?.nickname ?? null,
       plan: arizonaPro ? "pro" : "free",
-      planStatus: user.planStatus,
+      planStatus: arizonaPro ? "active" : user.plan === "pro" ? "expired" : user.planStatus,
       emailVerified: user.emailVerified,
       arizonaPro,
       lifetimePro,
-      connecticutPro,
-      connecticutProExpiresAt: connecticutPro ? accountProExpiry(entitlements, new Date(), "CT")?.toISOString() ?? null : null,
-      ncPro: stateProCovers(entitlements, "NC"),
-      ncPlanExpiresAt: stateProExpiry(entitlements, "NC")?.toISOString() ?? null,
+      connecticutPro: arizonaPro,
+      connecticutProExpiresAt: expiresAt,
+      ncPro: arizonaPro,
+      ncPlanExpiresAt: expiresAt,
       californiaPro: arizonaPro,
       hawaiiPro: arizonaPro,
-      planExpiresAt: entitlement?.expiresAt ?? null,
-      indianaPro: Boolean(indianaEntitlement(entitlements)),
-      indianaProExpiresAt: indianaEntitlement(entitlements)?.expiresAt ?? null,
+      planExpiresAt: expiresAt,
+      indianaPro: arizonaPro,
+      indianaProExpiresAt: expiresAt,
       aiDailyLimit: arizonaPro ? AI_LIMIT_PRO : AI_LIMIT_FREE,
       fullExamCount: count("full"),
       caFullExamCount: count("ca-full"),
       hiFullExamCount: count("hi-full"),
       packFullExamCount: await packFullExamCounts(session.id, exams),
     },
-  }, { headers: { "Cache-Control": "private, no-store" } });
+  }, { headers: privateHeaders });
 }

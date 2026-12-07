@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       questionId: answer.questionId, questionVersion: answer.questionVersion, selected: answer.selected, correct: answer.selected === question!.correct_option,
       attemptId: answer.attemptId || `${input.examId}:${answer.questionId}`,
     }] : []);
-    await recordQuestionAnswers({ store: transaction, userId: session.id, state: input.state, answers: answered, plan, timeZone: input.timeZone });
+    await recordQuestionAnswers({ store: transaction, userId: session.id, state: input.state, answers: answered, plan, timeZone: input.timeZone, finishedAt: input.finishedAt });
     const correctCount = answered.filter(answer => answer.correct).length;
     const wrongIds = answered.filter(answer => !answer.correct).map(answer => answer.questionId);
     const document = (plan?.document || {}) as Record<string, unknown>;

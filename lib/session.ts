@@ -30,32 +30,21 @@ export async function getSession(): Promise<SessionUser | null> {
     clearInvalidSessionCookie(jar);
     return null;
   }
-  try {
-    const { getDeviceRepo } = await import("@/lib/devices");
-    const repo = await getDeviceRepo();
-    const bound = await evaluateBoundSession(repo, user);
-    if (!bound.ok) {
-      clearInvalidSessionCookie(jar);
-      return null;
-    }
-    await touchIfNeeded(repo, user.deviceSessionId!);
-    const { getStore } = await import("@/lib/store");
-    const store = await getStore();
-    const row = await store.getUserById(user.id);
-    if (!row || row.deletedAt || !row.emailVerified) {
-      clearInvalidSessionCookie(jar);
-      return null;
-    }
-    return user;
-  } catch (error) {
-    if (isReadonlySessionCookieError(error)) return null;
-    try {
-      clearInvalidSessionCookie(jar);
-    } catch {
-      throw error;
-    }
+  const { getDeviceRepo } = await import("@/lib/devices");
+  const repo = await getDeviceRepo();
+  const bound = await evaluateBoundSession(repo, user);
+  if (!bound.ok || !await touchIfNeeded(repo, user.deviceSessionId!)) {
+    clearInvalidSessionCookie(jar);
     return null;
   }
+  const { getStore } = await import("@/lib/store");
+  const store = await getStore();
+  const row = await store.getUserById(user.id);
+  if (!row || row.deletedAt || !row.emailVerified) {
+    clearInvalidSessionCookie(jar);
+    return null;
+  }
+  return user;
 }
 
 export async function setSessionCookie(user: SessionUser) {

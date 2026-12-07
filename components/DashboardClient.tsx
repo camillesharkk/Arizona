@@ -1,6 +1,6 @@
 "use client";
 
-import { MemberCopy } from "@/components/MemberCopy";
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { paths } from "@/lib/paths";
@@ -21,6 +21,7 @@ import { isLifetimePurchaseConfirmed, pendingAnalyticsCheckout, recoverPendingPu
 import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
 import { appendLearningReturn, learningReturn, readLearningReturn, rememberLearningReturn } from "@/lib/learning-upgrade";
 import { lifetimeReturnTransaction, paddleSuccessUrl } from "@/lib/billing/paddle-public";
+import { notifyAccountProfileChanged } from "@/lib/client-account";
 import { syncGuestProgress } from "@/lib/ca-sync";
 import { clientStatePro } from "@/lib/state-pro";
 
@@ -120,6 +121,7 @@ export function DashboardClient() {
       };
     });
     setCheckoutPhase("activated");
+    notifyAccountProfileChanged();
     clearCheckoutQuery();
   }, []);
 
@@ -140,38 +142,48 @@ export function DashboardClient() {
 
     let cancelled = false;
 
+    async function readProgress() {
+      const response = await fetch("/api/progress/", { cache: "no-store", signal: AbortSignal.timeout(30000) });
+      if (response.status === 401) return null;
+      const progress = await response.json().catch(() => null) as ProgressPayload | null;
+      if (!response.ok || !progress?.user || !Array.isArray(progress.stats) || !Array.isArray(progress.exams)) throw new Error("progress");
+      return progress;
+    }
+
     async function loadProgress() {
+      let owner = "";
       try {
-        const imports = await syncGuestProgress();
+        const progress = await readProgress();
         if (cancelled) return;
-        setSyncMessage(imports.find(result => result.pending)?.message || "");
-        const response = await fetch("/api/progress/");
-        const progress = await response.json().catch(() => null);
-        if (cancelled) return;
-        if (response.status === 401) {
+        if (!progress?.user) {
           setData(null);
           setFailed(false);
           return;
         }
-        if (!response.ok || !progress || typeof progress !== "object") throw new Error("progress");
-        if (progress.user) {
-          if (!pending && learning && proForState(progress, learning.state)) {
-            rememberLearningReturn(null);
-            window.location.replace(learning.returnTo);
-            return;
-          }
-          setData((prev) => ({
-            ...(progress as ProgressPayload),
-            arizonaPro: Boolean(
-              grantedRef.current || prev?.arizonaPro || (progress as ProgressPayload).arizonaPro
-            ),
-          }));
+        owner = progress.user.id;
+        if (!pending && learning && proForState(progress, learning.state)) {
+          rememberLearningReturn(null);
+          window.location.replace(learning.returnTo);
+          return;
         }
+        setData({ ...progress, arizonaPro: pending && grantedRef.current ? true : progress.arizonaPro });
         setFailed(false);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) { setData(null); setFailed(true); }
       } finally {
         if (!cancelled) setLoaded(true);
+      }
+      if (!owner || cancelled) return;
+      try {
+        const imports = await syncGuestProgress(owner);
+        if (cancelled) return;
+        setSyncMessage(imports.find(result => result.pending)?.message || "");
+        if (!imports.some(result => result.imported)) return;
+        const current = await readProgress();
+        if (cancelled) return;
+        setData(current?.user?.id === owner ? { ...current, arizonaPro: pending && grantedRef.current ? true : current.arizonaPro } : null);
+      } catch {
+        if (!cancelled) setSyncMessage("Could not refresh the synced records. Retry to check your saved progress.");
       }
     }
 
@@ -307,7 +319,7 @@ export function DashboardClient() {
     byTopic.set(key, cur);
   });
   const ready = readinessScore(stats, exams);
-  const showAsPro = lifetimePro || ((state === "AZ" || state === "NY" || state === "NC" || state === "CT" || fullState) && isAzPro);
+  const showAsPro = isAzPro;
   const hideFreePlan = activating && !showAsPro;
   const weakPlan = [...byTopic.entries()]
     .map(([id, v]) => ({ id, acc: v.r + v.w ? Math.round((v.r / (v.r + v.w)) * 100) : 100, missed: v.w }))
@@ -338,15 +350,8 @@ export function DashboardClient() {
       <div className="card">
         <h2>{state === "IN" ? "Indiana practice history" : `${fullState ? "Practice readiness" : "Exam readiness"} ${showAsPro ? `${ready}%` : ""}`}</h2>
         <p>Best score {bestScore ?? "—"}% · Tests taken {exams.length} · Last study {lastStudy?.slice(0, 10) || "—"}</p>
-        {state === "AZ" && !showAsPro && !hideFreePlan && (
-          <p><MemberCopy member={<>Starter practice uses the starter question pool. Pro adds the rest of the bank, the full study-card deck, more full exams, and the exam readiness score.</>}>Free practice uses the free question pool. Pro adds the rest of the bank, the full study-card deck, more full exams, and the exam readiness score.</MemberCopy></p>
-        )}
-        {state === "AZ" && !showAsPro && !hideFreePlan && (
-          <Link className="btn btn-primary" href={paths.pricing}>
-            View Pro
-          </Link>
-        )}
       </div>
+      {!showAsPro && !hideFreePlan && <LearningUpgrade feature="exam_readiness" stateCode={state ?? "AZ"} returnTo={paths.dashboard} />}
       {showAsPro && weakPlan.length > 0 && (
         <div className="card">
           <h2>Personalized study plan</h2>

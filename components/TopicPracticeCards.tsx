@@ -51,12 +51,11 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro }: 
               </span>
               <h3>{topic.label}</h3>
               <span className={styles.count}>{questions(topic.total)} · {topic.free} free</span>
-              <span className={styles.action}>{available ? <>Practice topic <span aria-hidden="true">→</span></> : "Pro and Lifetime"}</span>
+              <span className={styles.action}>{available ? "Practice topic" : "View topic access"} <span aria-hidden="true">→</span></span>
             </>
           );
           return <li key={topic.id}>
-            {available ? <Link prefetch={false} className={styles.card} href={`${practiceHref}?mode=practice&area=${encodeURIComponent(topic.id)}`}>{content}</Link>
-              : <div className={styles.card}>{content}</div>}
+            <Link prefetch={false} className={styles.card} href={`${practiceHref}?mode=practice&area=${encodeURIComponent(topic.id)}`}>{content}</Link>
           </li>;
         })}
       </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MemberCopy } from "@/components/MemberCopy";
 import { clientStatePro } from "@/lib/state-pro";
 
@@ -409,7 +410,11 @@ export function QuestionsClient({
           }}>Retry</button>
           {changedBank && <button className="btn btn-ghost" type="button" onClick={() => setConfirmRestart(true)}>Start new</button>}
         </div>
-      ) : <LoadingNote /> : proOnlyTopic ? (
+      ) : <LoadingNote /> : proOnlyTopic && pack?.purchaseEnabled !== false ? (
+        <LearningUpgrade feature="practice_questions" stateCode={stateCode}
+          title={topicList.find(topic => topic.id === selectedTopic)?.label}
+          sampleHref={sitePaths.practice + "?mode=quick"} sampleLabel="Start free Quick 10" />
+      ) : proOnlyTopic ? (
         <div className="card">
           <h2>{topicList.find((t) => t.id === selectedTopic)?.label} is in the Pro bank</h2>
           <p>
@@ -418,9 +423,6 @@ export function QuestionsClient({
           </>}> practice questions and no free questions. Quick 10 still uses the free
             pool, and topics with free questions can be practiced without Pro.
           </MemberCopy></p>
-          {pack?.purchaseEnabled !== false ? <Link className="btn btn-primary" href={sitePaths.pricing}>
-            Unlock Pro
-          </Link> : null}
           <Link className="btn btn-ghost" href={`${sitePaths.practice}?mode=quick`} style={{ marginLeft: 8 }}><MemberCopy member={<>
             Quick 10
           </>}>

@@ -229,6 +229,9 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
         <Image src="/images/glass-demo/community-chat.png" alt="" width={72} height={48} sizes="72px" />
         <h2 id="community-discussions-heading">{heading}</h2>
       </div>
+      {!memberAccess && <div id="community-upgrade">
+        <LearningUpgrade feature="community_insights" stateCode={stateCode} returnTo={upgradeReturn} signedOut={!session} sampleHref={posts.length ? "#community-message-" + posts[0].id : undefined} />
+      </div>}
       {!memberAccess && overview && <p className="community-meta">
         Read a few sample discussions. Pro and Lifetime Pro unlock the full community, including posting and replies.
       </p>}
@@ -312,7 +315,6 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
                 {...composer} label={insight ? "Draft a comment" : "Draft a discussion"} />
             </div>
           )}
-          {!memberAccess && <LearningUpgrade feature="community_insights" stateCode={stateCode} returnTo={upgradeReturn} />}
           {!threadId && (memberAccess || !overview) && (page > 0 || more) && (
             <nav className="row community-navigation" aria-label="Discussion pages">
               {page > 0 && <Link href={communityDiscussionPath(insightId, null, page - 1)}>Previous page</Link>}

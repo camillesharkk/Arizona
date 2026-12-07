@@ -11,6 +11,7 @@ import { fetchAccount } from "@/lib/client-account";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import styles from "./CheckoutProgress.module.css";
 import { EnglishForm } from "@/components/EnglishForm";
@@ -103,10 +104,11 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   const lifetimePricingPath = sourceState === "CA" ? caPaths.pricing : sourceState === "HI" ? hiPaths.pricing :
     packNavigationFor(sourceState)?.paths.pricing ?? paths.pricing;
   const baseReturnPath = lifetime ? `${lifetimePage ? "/lifetime/" : lifetimePricingPath}#lifetime-checkout` : timedReturnPath;
+  const pricingPath = usePathname() ?? paths.pricing;
   const [learning, setLearning] = useState<LearningReturn | null>(null);
   useEffect(() => setLearning(learningReturn(new URLSearchParams(window.location.search))), []);
   const returnPath = learning ? appendLearningReturn(
-    (lifetimePage ? "/lifetime/" : lifetimePricingPath) + (lifetime ? "#lifetime-checkout" : "#pro-checkout"),
+    pricingPath + (lifetime ? "#lifetime-checkout" : "#pro-checkout"),
     learning,
   ) : baseReturnPath;
   const termsHref = lifetime && !lifetimePage ? "#lifetime-refund-policy" : "#refund-policy";

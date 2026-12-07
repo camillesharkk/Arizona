@@ -11,8 +11,9 @@ import type { StateCode } from "@/lib/types";
 type Choice = DailySampleQuestion["correct_option"];
 type SampleProgress = { studied?: boolean; choice?: Choice };
 
-export function DailyStudySample({ stateCode, card, question }: {
+export function DailyStudySample({ stateCode, card, question, signedOut }: {
   stateCode: StateCode;
+  signedOut: boolean;
   card?: StudyCardView;
   question?: DailySampleQuestion;
 }) {
@@ -47,14 +48,15 @@ export function DailyStudySample({ stateCode, card, question }: {
     <div data-daily-study-sample>
       <p className="kicker">Sample</p>
       <p className="lede">Try a fixed Daily Study task. Your sample progress stays on this device. Pro and Lifetime Pro unlock your full daily plan and scheduled reviews.</p>
-      <div className="daily-grid">
+      <LearningUpgrade feature="daily_study" stateCode={stateCode} signedOut={signedOut} sampleHref={"#" + panelId} />
+      <div className="daily-grid" id={panelId}>
         {card ? <section className="card daily-practice-card">
           <h2>Sample study card</h2>
-          <div id={panelId} className="study-face">
+          <div id={panelId + "-card"} className="study-face">
             <StudyCardBody card={card} flipped={flipped} />
           </div>
           <div className="row">
-            <button className="btn btn-ghost" type="button" aria-expanded={flipped} aria-controls={panelId}
+            <button className="btn btn-ghost" type="button" aria-expanded={flipped} aria-controls={panelId + "-card"}
               onClick={() => setFlipped(value => !value)}>{flipped ? "Show prompt" : "Show answer"}</button>
             {flipped || progress.studied ? (
               <button className="btn btn-primary" type="button" aria-disabled={Boolean(progress.studied)}
@@ -97,7 +99,6 @@ export function DailyStudySample({ stateCode, card, question }: {
         </section> : null}
       </div>
       <div role="status">{finished ? <p className="notice">Sample complete.</p> : null}</div>
-      <LearningUpgrade feature="daily_study" stateCode={stateCode} />
     </div>
   );
 }

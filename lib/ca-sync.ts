@@ -4,7 +4,7 @@ import { adoptGuestCaRecords, hasPendingCaAttempts, listCaAttempts, markCaAttemp
 import { adoptGuestSittings, readSitting, sittingKey } from "@/lib/sitting";
 import { fetchAccount } from "@/lib/client-account";
 
-type SyncResult = { ok: boolean; pending: boolean; message?: string };
+type SyncResult = { ok: boolean; pending: boolean; imported?: boolean; message?: string };
 const states: TopicPracticeState[] = ["AZ", "CA", "HI", "NY", "PA", "LA", "CT", "NC", "IN", "AR", "CO", "IL", "ME", "MD", "MO", "MT", "NE", "NV", "NJ", "NM", "OH", "OR", "UT", "VT", "WI", "WY", "RI", "TX"];
 const inflight = new Map<string, Promise<SyncResult>>();
 
@@ -54,6 +54,7 @@ async function syncOnce(state: TopicPracticeState, userId: string): Promise<Sync
   adoptGuestCaRecords(userId, state);
   adoptGuestSittings(sessionStorage, userId, state);
   const pending = listCaAttempts(userId, state).filter(attempt => !attempt.synced).sort((left, right) => left.finishedAt.localeCompare(right.finishedAt));
+  let imported = false;
   let message: string | undefined;
   for (const attempt of pending) {
     const response = await fetch(attempt.mode === "full" ? state === "IN" ? "/api/indiana/sitting/" : "/api/progress/" : "/api/progress/import/", {
@@ -68,7 +69,10 @@ async function syncOnce(state: TopicPracticeState, userId: string): Promise<Sync
         })),
       }),
     });
-    if (response.ok) markCaAttemptSynced(userId, attempt.id, state);
+    if (response.ok) {
+      markCaAttemptSynced(userId, attempt.id, state);
+      imported = true;
+    }
     else {
       const error = await response.json().catch(() => ({}));
       message = error.code === "question_updated"
@@ -78,5 +82,5 @@ async function syncOnce(state: TopicPracticeState, userId: string): Promise<Sync
         : "Your practice is saved on this device. Retry to finish syncing it.";
     }
   }
-  return { ok: !message, pending: Boolean(message), message };
+  return { ok: !message, pending: Boolean(message), imported, message };
 }

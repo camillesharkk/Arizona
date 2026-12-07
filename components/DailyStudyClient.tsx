@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MissedStateGallery, ScheduledReviewGallery, type MissedState, type ScheduledReviewItem } from "@/components/DailyStudyGalleries";
 import { ExamRunner } from "@/components/ExamRunner";
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MessageDialog } from "@/components/MessageDialog";
 import { StudyCardBody, type StudyCardView } from "@/components/StudyCardBody";
 import { StudyPager } from "@/components/StudyPager";
@@ -77,6 +78,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
   const site = pack ? pack.paths : stateCode === "HI" ? hiPaths : stateCode === "CA" ? caPaths : paths;
   const [view, setView] = useState<View | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [accessStatus, setAccessStatus] = useState<"signed-out" | "pro-required" | null>(null);
   const [loading, setLoading] = useState(true);
   const [guideStep, setGuideStep] = useState<number | null>(null);
   const guideOpenedFor = useRef<string | null>(null);
@@ -128,36 +130,26 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
     const id = ++loadId.current;
     setLoading(true);
     setLoadError(false);
-    let hold = false;
+    setAccessStatus(null);
     try {
       await syncCaAttempts(stateCode);
       if (id !== loadId.current) return;
       const response = await fetch(`/api/daily-study/?${query}`, { cache: "no-store" });
       if (id !== loadId.current) return;
-      const back = `${site.login}?next=${encodeURIComponent(`${site.daily}${window.location.search}`)}`;
-      if (response.status === 401) {
-        hold = true;
-        window.location.href = back;
-        return;
-      }
-      if (response.status === 402) {
-        hold = true;
-        window.location.reload();
+      if (response.status === 401 || response.status === 402) {
+        setView(null);
+        setAccessStatus(response.status === 401 ? "signed-out" : "pro-required");
         return;
       }
       if (!response.ok) throw new Error("daily");
       const data = await response.json();
-      if (data.error) {
-        hold = true;
-        window.location.href = back;
-        return;
-      }
+      if (data.error) throw new Error("daily");
       if (stateCode !== "AZ" && data.state !== stateCode) throw new Error("state");
       setView(data);
     } catch {
       if (id === loadId.current) setLoadError(true);
     } finally {
-      if (id === loadId.current && !hold) setLoading(false);
+      if (id === loadId.current) setLoading(false);
     }
   }
 
@@ -195,13 +187,15 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, cardId, attemptId: crypto.randomUUID() }),
     }).then((response) => {
-      if (response.status === 401 || response.status === 402) window.location.reload();
+      if (response.status === 401 || response.status === 402) void load();
       return response.json();
     });
     if (!data.error) setView(data);
     setFlipped(null);
   }
 
+  if (accessStatus) return <LearningUpgrade feature="daily_study" stateCode={stateCode} signedOut={accessStatus === "signed-out"}
+    returnTo={site.daily} onBack={() => void load()} backLabel="Check access again" />;
   if (!view && loading) return <LoadingNote text="Loading your study plan…" />;
   if (loadError && !view) {
     return (
@@ -346,7 +340,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "more", attemptId: crypto.randomUUID() }),
           }).then((response) => {
-            if (response.status === 401 || response.status === 402) window.location.reload();
+            if (response.status === 401 || response.status === 402) void load();
             return response.json();
           });
           if (!data.error) setView(data);

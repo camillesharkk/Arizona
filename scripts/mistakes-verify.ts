@@ -10,6 +10,7 @@ import type { QuestionStat } from "../lib/store/types.ts";
 const store = createMemoryStore();
 let user: { id: string } | null = { id: "owner" };
 let failWrites = false;
+let pro = false;
 const require = createRequire(import.meta.url);
 const source = fs.readFileSync(new URL("../app/api/mistakes/route.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
@@ -27,7 +28,14 @@ const routeRequire = (id: string) => {
   }) };
   if (id === "@/lib/state-release") return { productionStateBlocked: () => false };
   if (id === "@/lib/free-state-catalog") return { isFreeState: (state: string) => ['AR', 'CO', 'IL', 'ME', 'MD', 'MO', 'MT', 'NE', 'NV', 'NJ', 'NM', 'OH', 'OR', 'UT', 'VT', 'WI', 'WY'].includes(state) };
-  // Save-for-review and GET scheduling are outside these action regression checks.
+  if (id === "@/lib/entitlements") return { hasStatePro: async () => pro };
+  if (id === "@/lib/calendar") return { localDate: () => "2026-12-08" };
+  if (id === "@/lib/review-save") return { savedInNotebook: (row: QuestionStat) => row.savedForReview };
+  if (id === "@/lib/review-schedule") return { compareMistakes: () => 0, isDue: () => false };
+  if (id === "@/lib/editorial-updates") return { needsUpdatedReview: () => false };
+  if (id === "@/data/question-editorial-events") return { editorialUpdateByQuestion: new Map() };
+  if (id === "@/lib/practice-draw") return { questionByBankId: (question_id: string) => ({ question_id, state: "AZ", is_free: question_id !== "paid-favorite", question_text: "Fixture" }) };
+  if (id === "@/lib/practice-token") return { signPractice: async () => "fixture-token" };
   if (id.startsWith("@/")) return {};
   return require(id);
 };
@@ -84,6 +92,23 @@ try {
 } finally {
   console.error = originalError;
 }
+failWrites = false;
+await store.upsertStat({ ...stat, questionId: "favorite-only", mastered: true, favorited: true });
+const getNotebook = (query = "account=owner") => routeModule.exports.GET(new Request("http://localhost/api/mistakes/?state=AZ&" + query));
+const notebook = await (await getNotebook("account=owner&view=favorites")).json();
+assert.deepEqual(notebook.mistakes, []);
+assert.equal(notebook.favorites[0].questionId, "favorite-only");
+assert.equal(notebook.prompts[0]?.questionId, "favorite-only", "a favorite must be usable after it leaves the wrong-answer list");
+assert.equal((await getNotebook("account=other")).status, 409);
+assert.equal((await post({ questionId: "favorite-only", favorited: false, accountId: "other" })).status, 409);
+assert.equal((await store.getStat("owner", "favorite-only"))?.favorited, true);
+await store.upsertStat({ ...stat, questionId: "paid-favorite", mastered: true, favorited: true });
+const locked = await (await getNotebook("account=owner&view=favorites")).json();
+assert.ok(locked.favorites.some((row: QuestionStat) => row.questionId === "paid-favorite"));
+assert.equal(locked.prompts.find((row: {questionId: string}) => row.questionId === "paid-favorite").question_text, "");
+pro = true;
+const unlocked = await (await getNotebook("account=owner&view=favorites")).json();
+assert.equal(unlocked.prompts.find((row: {questionId: string}) => row.questionId === "paid-favorite").question_text, "Fixture");
 const unseen = { favorited: false, seenMastered: false, seenFavorite: false };
 assert.equal(mistakePrompt("mastered", unseen)?.title, "Mark as mastered?");
 assert.equal(mistakePrompt("mastered", { ...unseen, seenMastered: true }), null);

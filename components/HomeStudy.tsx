@@ -51,6 +51,8 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
   const [anonFullUsed, setAnonFullUsed] = useState(false);
   const [gateReady, setGateReady] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState(false);
+  const [authTry, setAuthTry] = useState(0);
   const [fullOpen, setFullOpen] = useState(false);
   const [resumeHref, setResumeHref] = useState<string | null>(null);
   const [todayLeft, setTodayLeft] = useState<number | null>(null);
@@ -108,6 +110,7 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
     }
     setGateReady(true);
     setAuthReady(false);
+    setAuthError(false);
     let cancel = false;
     const controller = new AbortController();
     fetchAccount({ signal: controller.signal, cache: "no-store" })
@@ -129,6 +132,7 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
       })
       .catch((error: unknown) => {
         if (cancel || (error instanceof DOMException && error.name === "AbortError")) return;
+        setAuthError(true);
       })
       .finally(() => {
         if (!cancel) setAuthReady(true);
@@ -137,7 +141,7 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
       cancel = true;
       controller.abort();
     };
-  }, [anonKey, onCa, onHi, pack, site.practice, stateCode]);
+  }, [anonKey, authTry, onCa, onHi, pack, site.practice, stateCode]);
 
   useEffect(() => {
     setTodayLeft(null);
@@ -165,13 +169,11 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
 
   const fullHref = `${site.practice}?mode=full${fullSittingOpen ? "" : "&start=1"}`;
 
-  const fullAction = authReady && gateReady && fullSittingOpen ? (
-    <a className="btn btn-ghost" href={fullHref}>Resume Full Practice Exam</a>
-  ) : authReady && gateReady && fullLocked ? (
-    <a className="btn btn-ghost" href={site.pricing} data-upgrade-source="practice_limit">{onHi ? "Practice limit" : onCa ? "Full exam limit" : "Unlock Pro"}</a>
-  ) : authReady && gateReady ? (
-    <a className="btn btn-ghost" href={fullHref}>{onHi ? "Start Comprehensive Practice" : "Start a Full Practice Exam"}</a>
-  ) : null;
+  const fullAction = authError ? <button className="btn btn-ghost" type="button" onClick={() => setAuthTry(n => n + 1)}>Retry full practice access</button>
+    : !authReady || !gateReady ? <span className="notice" role="status">Checking full practice access…</span>
+      : <a className="btn btn-ghost" href={fullHref}>
+        {fullSittingOpen ? "Resume Full Practice Exam" : fullLocked ? "View comprehensive practice access" : onHi ? "Start Comprehensive Practice" : "Start a Full Practice Exam"}
+      </a>;
 
   return (
     <>
@@ -190,7 +192,7 @@ export function HomeStudy({ cards, stateCode = "AZ" }: { cards: StudyPreviewCard
           {stateCode === "IN" ? <a className="btn btn-ghost" href={`${site.become}#course-exam`}>Official Course &amp; Exam</a> : fullAction}
         </div>
         {quickOpen ? <p className="notice">You have an unfinished 10-question check. This continues it.</p> : null}
-        {fullLocked && authReady && gateReady ? (
+        {fullLocked && authReady && gateReady && !authError ? (
           <p className="notice">
             <MemberCopy member={pack ? `This ${signedIn ? "account" : "browser"} has used its introductory ${pack.fullTitle}. Pro includes more full practices.` : signedIn
               ? (onHi ? "This account has used its starter Comprehensive Practice. Pro includes more of them in every available state for 60 days." : onCa ? "This account has used its full practice exam. Pro includes more full exams in every available state for 60 days." : "This account has used its starter Full 45. Pro includes more full exams.")

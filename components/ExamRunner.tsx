@@ -1,5 +1,6 @@
 "use client";
 
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MemberCopy } from "@/components/MemberCopy";
 import { isFreeState } from "@/lib/free-state-catalog";
 import { fetchAccount } from "@/lib/client-account";
@@ -603,7 +604,7 @@ export function ExamRunner({
       <div className="card result-summary">
         <h2 ref={resultHeadingRef} tabIndex={-1}>Saved result</h2>
         {savedCorrect != null && <p>{savedCorrect} of {savedTotal} {unscored.size ? "scored items correct" : "correct"}.</p>}
-        <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing} offer={null}
+        <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing} practice={site.practice} stateCode={stateCode} offer={null}
           analytics={savedAnalytics} showReviewAction={!showQuickActions} />
       </div>
       {showQuickActions && renderQuickActions(diagnosis, savedAnalytics)}
@@ -944,7 +945,7 @@ export function ExamRunner({
           <span className="kicker">Practice result</span>
           <h2 ref={resultHeadingRef} tabIndex={-1}>{resultReady ? scoreLabel : "Practice feedback unavailable"}</h2>
           {resultReady && scoredNote && <p className="lede">{scoredNote}</p>}
-          <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing}
+          <PracticeResultNext diagnosis={diagnosis} guide={site.study} pricing={site.pricing} practice={site.practice} stateCode={stateCode}
             offer={resultReady && !review ? resultOffer : null} analytics={analytics} showReviewAction={!showQuickActions}>
             {showQuickActions ? <a href={`#${quickResultActionsId}`}>Choose your next step</a> : <>
               {diagnosis.firstMissedId && (scopedAttempt || !quickOrFull) && <Link href={`${site.mistakes}${scopedAttempt}`}>Wrong Answers notebook</Link>}
@@ -1254,15 +1255,11 @@ export function QuestionBlock({
         {index + 1}. {q.question_text}
       </h3>
       {locked ? (
-        <div className="explain">
-          <strong>Pro question</strong>
-          <p><MemberCopy member={packFor(q.state)?.purchaseEnabled === false ? 'Continue reviewing with the starter question pool and official sources.' : 'This item is in the full question bank. Unlock Pro to turn weak topics into passing scores.'}>{packFor(q.state)?.purchaseEnabled === false ? 'Continue reviewing with the free question pool and official sources.' : 'This item is in the full question bank. Unlock Pro to turn weak topics into passing scores.'}</MemberCopy></p>
-          <Link className="btn btn-primary" href={packFor(q.state)?.purchaseEnabled === false ? `${packFor(q.state)!.paths.practice}?mode=quick` : q.state === "CT" ? "/connecticut/practice/?mode=quick" : paths.pricing} data-upgrade-source="locked_question">
-            <MemberCopy member={packFor(q.state)?.purchaseEnabled === false ? "Start Member Practice" : q.state === "CT" ? "Start Member Quick 10" : "Unlock Pro"}>{packFor(q.state)?.purchaseEnabled === false ? "Start Free Practice" : q.state === "CT" ? "Start Free Quick 10" : "Unlock Pro"}</MemberCopy>
-          </Link>
-        </div>
+        packFor(q.state)?.purchaseEnabled === false || q.state === "CT" ? (
+          <p><Link className="btn btn-primary" href={(packFor(q.state)?.paths.practice ?? "/connecticut/practice/") + "?mode=quick"}>Start free practice</Link></p>
+        ) : <LearningUpgrade feature="practice_questions" stateCode={q.state} />
       ) : null}
-      <div className="q-options" role="group" aria-label="Answer choices" aria-busy={checking || undefined}>
+      {!locked && <div className="q-options" role="group" aria-label="Answer choices" aria-busy={checking || undefined}>
         {letters.map((l) => {
           let cls = "q-option";
           if (selected === l) cls += " selected";
@@ -1299,7 +1296,7 @@ export function QuestionBlock({
             </button>
           );
         })}
-      </div>
+      </div>}
       {checking && selected && !reveal ? <p role="status">Checking your answer…</p> : null}
       {!checking && answerFailure ? (
         <div className="row">

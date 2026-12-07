@@ -49,7 +49,9 @@ export async function StudyCardsPageContent({ stateCode, title, topics, paths, q
         practiceBaseHref={paths.practice}
         guideBaseHref={guideBaseHref}
         labelState={stateCode === "HI" ? "HI" : undefined}
+        stateCode={stateCode}
         sampleState={pro ? undefined : stateCode}
+        signedOut={!session}
       />
       <PublicStudyCardExamples state={stateCode} cards={sample} />
     </main>

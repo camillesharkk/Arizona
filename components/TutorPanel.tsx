@@ -1,5 +1,6 @@
 "use client";
 
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { MemberCopy } from "@/components/MemberCopy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -9,7 +10,6 @@ import type { Letter } from "@/lib/answer-sequence";
 import { paths } from "@/lib/paths";
 import { AI_LIMIT_FREE, AI_LIMIT_PRO } from "@/lib/product";
 import { trackEvent } from "@/lib/analytics";
-import { packFor } from "@/lib/client-pack";
 
 const MODES = [
   { id: "explain", label: "Explain this question" },
@@ -173,10 +173,7 @@ function TutorControls({ q, selected, completedPracticeToken }: TutorProps) {
       {atLimit && usage?.plan === "free" && (
         <div className="ai-limit-notice">
           <p>You&apos;ve used all {AI_LIMIT_FREE}<MemberCopy member={<> starter Tutor requests for today.</>}> free Tutor requests for today.</MemberCopy></p>
-          <p>Upgrade to Pro for up to {AI_LIMIT_PRO} Tutor requests per day.</p>
-          <Link className="btn btn-primary" href={packFor(q.state)?.paths.pricing || paths.pricing}>
-            Unlock Pro — {AI_LIMIT_PRO}/day
-          </Link>
+          <LearningUpgrade feature="ai_tutor" stateCode={q.state} />
         </div>
       )}
       {atLimit && usage?.plan === "pro" && (
@@ -184,14 +181,13 @@ function TutorControls({ q, selected, completedPracticeToken }: TutorProps) {
           You&apos;ve used all {limit} Pro Tutor requests for today. Please try again tomorrow.
         </p>
       )}
-      {signedIn === true && <div className="row">
+      {signedIn === true && !atLimit && <div className="row">
         {MODES.map((m) => (
           <button
             key={m.id}
             className="chip"
             type="button"
-            disabled={busy || atLimit || !signedIn}
-            aria-disabled={busy || atLimit || !signedIn}
+            disabled={busy}
             onClick={() => ask(m.id)}
           >
             {m.label}

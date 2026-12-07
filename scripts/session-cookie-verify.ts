@@ -109,25 +109,25 @@ async function run() {
   if (otherMessage !== "cookie-backend-failed") fail("unrelated cookie delete error was swallowed");
   else ok("unrelated cookie delete errors still propagate");
 
-  reset("readonly");
-  testState().token = await validToken();
-  testState().repoError = new Error("store-down");
-  const hidden = await getSession();
-  if (hidden !== null) fail("store failure during readonly render returned a session");
-  else if (testState().deletes.length !== 1) fail("store failure cleared the cookie more than once");
-  else ok("store failure during page render returns null without a second delete");
-
-  reset("other");
-  testState().token = await validToken();
-  testState().repoError = new Error("store-down");
-  let masked = "";
-  try {
-    await getSession();
-  } catch (error) {
-    masked = error instanceof Error ? error.message : "";
+  for (const mode of ["readonly", "ok"] as const) {
+    reset(mode);
+    testState().token = await validToken();
+    const failure = new Error("store-down");
+    testState().repoError = failure;
+    let observed: unknown;
+    try {
+      await getSession();
+    } catch (error) {
+      observed = error;
+    }
+    if (observed !== failure) fail(mode + " treated a store outage as a signed-out user");
+    else if (testState().deletes.length !== 0) fail(mode + " cleared a valid session during a store outage");
+    else {
+      testState().repoError = null;
+      if ((await getSession())?.id !== "user-1") fail(mode + " could not retry the same valid session");
+      else ok(mode + " fails closed, preserves the cookie, and retries the same session after a store outage");
+    }
   }
-  if (masked !== "store-down") fail("cookie delete replaced the original session error");
-  else ok("a failed cookie clear does not replace the original error");
 
   reset("ok");
   testState().token = await validToken();

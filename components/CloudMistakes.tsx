@@ -1,6 +1,6 @@
 "use client";
 
-import { MemberCopy } from "@/components/MemberCopy";
+import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { clientStatePro } from '@/lib/state-pro';
 import { isFreeState } from '@/lib/free-state-catalog';
 
@@ -68,6 +68,8 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
   const [queue, setQueue] = useState<Question[] | null>(null);
   const [isPro, setIsPro] = useState(false);
   const [needAuth, setNeedAuth] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [practiceError, setPracticeError] = useState("");
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
@@ -105,6 +107,8 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
     setLoadError(false);
     setReady(false);
     setStats([]);
+    setPrompts({});
+    setDeliveryToken("");
     setScopeIds(null);
     setScopeSummary("");
     setScopeNote("");
@@ -115,6 +119,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       const me = await meResponse.json();
       if (id !== requestId.current || pendingIds.current.size) return;
       if (!me.user) {
+        userIdRef.current = "";
         setNeedAuth(true);
         setReady(true);
         return;
@@ -128,12 +133,13 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       setIsPro(clientStatePro(me.user, stateCode));
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Phoenix";
       const day = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-      const response = await fetch(`/api/mistakes/?state=${stateCode}&timeZone=${encodeURIComponent(zone)}&day=${day}&account=${encodeURIComponent(me.user.id)}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
+      const response = await fetch(`/api/mistakes/?state=${stateCode}&timeZone=${encodeURIComponent(zone)}&day=${day}&account=${encodeURIComponent(me.user.id)}${showFavorites ? "&view=favorites" : ""}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
       if (id !== requestId.current || pendingIds.current.size) return;
       if (!response.ok) throw new Error("mistakes");
       const data = await response.json();
-      if (id !== requestId.current || pendingIds.current.size || data.state !== stateCode || data.accountId !== me.user.id) return;
-      if (!Array.isArray(data.mistakes)) throw new Error("mistakes");
+      if (id !== requestId.current || pendingIds.current.size) return;
+      const records = showFavorites ? data.favorites : data.mistakes;
+      if (data.state !== stateCode || data.accountId !== me.user.id || !Array.isArray(records)) throw new Error("mistakes");
       setPrompts(Object.fromEntries((Array.isArray(data.prompts) ? data.prompts : []).map((item: Prompt) => [item.questionId, item])));
       setDeliveryToken(typeof data.deliveryToken === "string" ? data.deliveryToken : "");
       const scope = await resolveScope(me.user.id, attemptId);
@@ -141,7 +147,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       setScopeIds(scope.ids);
       setScopeSummary(scope.summary);
       setScopeNote(scope.note);
-      setStats(data.mistakes);
+      setStats(records);
       setReady(true);
     } catch {
       if (id !== requestId.current || pendingIds.current.size) return;
@@ -176,7 +182,8 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
 
   async function updateRecord(stat: QuestionStat, action: "mastered" | "favorite" | "remove" | "save", includeNotebook?: boolean) {
     const questionId = stat.questionId;
-    if (pendingIds.current.has(questionId)) return;
+    const accountId = userIdRef.current;
+    if (!accountId || pendingIds.current.has(questionId)) return;
     pendingIds.current.add(questionId);
     setPending((current) => ({ ...current, [questionId]: action }));
     setActionErrors((current) => ({ ...current, [questionId]: "" }));
@@ -191,7 +198,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       const response = await fetch("/api/mistakes/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questionId, ...patch }),
+        body: JSON.stringify({ questionId, accountId, ...patch }),
         signal: AbortSignal.timeout(30000),
       });
       if (response.status === 401) {
@@ -202,6 +209,10 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       if (!response.ok || data?.ok !== true) {
         throw new Error(data?.error || "Could not update this question. Please try again.");
       }
+      if (userIdRef.current !== accountId) return;
+      if (action === "favorite" && (data.stat?.questionId !== questionId || data.stat.favorited !== patch.favorited)) {
+        throw new Error("Could not confirm this favorite. Reload the notebook and try again.");
+      }
       ++requestId.current;
       if (action === "save") {
         const saved = Boolean(data.savedForReview);
@@ -211,7 +222,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
         }
         setStats((current) => current.flatMap((row) => {
           if (row.questionId !== questionId) return [row];
-          if (row.wrongCount === 0 && !inNotebook) return [];
+          if (!showFavorites && row.wrongCount === 0 && !inNotebook) return [];
           return [{ ...row, savedForReview: saved, dailyStudyOnly: saved && !inNotebook, nextReviewAt: data.nextReviewAt }];
         }));
         setActionMessage(saved
@@ -220,8 +231,10 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
         publishReviewSave(questionId, saved);
       } else {
         setStats((current) => action === "favorite"
-          ? current.map((row) => row.questionId === questionId ? { ...row, favorited: !stat.favorited } : row)
-          : current.filter((row) => row.questionId !== questionId));
+          ? current.map((row) => row.questionId === questionId ? { ...row, favorited: data.stat.favorited } : row)
+          : action === "mastered" && showFavorites
+            ? current.map((row) => row.questionId === questionId ? data.stat : row)
+            : current.filter((row) => row.questionId !== questionId));
         if (userIdRef.current && (action === "mastered" || (action === "favorite" && !stat.favorited))) {
           markMistakePromptSeen(window.localStorage, userIdRef.current, action === "mastered" ? "mastered" : "favorite");
           setSeen(readMistakePrompts(window.localStorage, userIdRef.current));
@@ -253,7 +266,7 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
     return () => window.removeEventListener("az-review-save", onSave);
     // A new state or sitting starts a new request. Mutations keep their own refresh lock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stateCode, attemptId]);
+  }, [stateCode, attemptId, showFavorites]);
 
   useEffect(() => {
     setTopic(initialTopic && allowedTopics.has(initialTopic) ? initialTopic : "all");
@@ -320,47 +333,45 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
   }
 
   function begin() {
+    setPracticeError("");
     const rows = filtered.flatMap((stat) => {
       const prompt = prompts[stat.questionId];
-      if (!prompt) return [];
-      if ((stateCode === "CT" || isFreeState(stateCode)) && !prompt.is_free && !isPro) return [];
-      return [prompt];
+      return prompt?.question_text ? [prompt] : [];
     }).slice(0, 40);
+    if (!rows.length) {
+      if (!isPro && filtered.some(stat => prompts[stat.questionId]?.is_free === false)) setShowUpgrade(true);
+      else setPracticeError("There are no available questions in this selection. Your records are still saved.");
+      return;
+    }
     setQueue(rows.map((prompt) => ({ question_id: prompt.questionId, state: stateCode, is_free: prompt.is_free, topic: prompt.topic, study_topic: prompt.study_topic, concept_ids: prompt.concept_ids, question_text: prompt.question_text, options: [], correct_option: "", explanation: "" }) as unknown as Question));
   }
 
   async function importMistakes() {
     const attempt = importAttempt;
-    if (!attempt || importBusy) return;
-    const missing = attempt.wrongIds.filter((id) => !stats.some((row) => row.questionId === id));
-    if (missing.length === 0) {
-      setImportMessage(`${attempt.wrongIds.length} already saved`);
-      return;
-    }
+    const accountId = userIdRef.current;
+    if (!attempt || attempt.mode !== "quick" || attempt.owner !== accountId || !accountId || importBusy) return;
     setImportBusy(true);
     setImportError("");
     setImportMessage("");
     try {
-      let added = 0;
-      let already = attempt.wrongIds.length - missing.length;
-      for (const id of missing) {
-        const selected = attempt.originalAnswers[id];
-        const savedAttempt = attempt.attemptIds[id];
-        if (!selected || !savedAttempt) continue;
-        const response = await fetch("/api/progress/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ questionId: id, questionVersion: attempt.questionVersions?.[id] ?? 1, selected, attemptId: savedAttempt, review: false, state: practiceState }),
-        });
-        const data = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(data?.error || "Could not import these mistakes.");
-        if (data?.duplicate) already += 1;
-        else added += 1;
-      }
-      setImportMessage(`${added} ${added === 1 ? "mistake" : "mistakes"} added · ${already} already saved`);
+      const response = await fetch("/api/progress/import/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({ accountId, state: attempt.state, examId: attempt.id, finishedAt: attempt.finishedAt,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          questions: attempt.questionIds.map(questionId => ({ questionId,
+            questionVersion: attempt.questionVersions?.[questionId] ?? 1,
+            selected: attempt.originalAnswers[questionId], attemptId: attempt.attemptIds[questionId] })),
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.ok !== true) throw new Error(data?.error || "Could not import this practice.");
+      if (userIdRef.current !== accountId) return;
+      setImportMessage(data.duplicate ? "This practice is already synced." : "Practice synced. Your newer review decisions were kept.");
       await load();
     } catch (reason) {
-      setImportError(reason instanceof Error ? reason.message : "Could not import these mistakes.");
+      setImportError(reason instanceof Error && reason.name !== "TimeoutError" ? reason.message : "Could not import this practice. Try again.");
     } finally {
       setImportBusy(false);
     }
@@ -411,10 +422,10 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
 
   return shell(
     <div>
-      {ready && isPro ? (
+      {ready && !loadError && isPro ? (
         <p className="notice">Pro is active. Missed questions and questions you save stay on this account.</p>
       ) : null}
-      {ready && !isPro && !topicPractice ? (
+      {ready && !loadError && !isPro && !topicPractice ? (
         <p className="notice">
           Missed questions and questions you save stay on this account. Pro adds the rest of the practice bank.{" "}
           <Link href={paths.pricing} data-upgrade-source="wrong_answers">View Pro</Link>
@@ -451,9 +462,11 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       </div>
       <div className="row" style={{ marginTop: 12 }}>
         <Link className="btn btn-primary" href={site.daily}>Open Daily Study</Link>
-        <button className="btn btn-ghost" type="button" onClick={begin} disabled={filtered.length === 0 || (isFreeState(stateCode) && !filtered.some(stat => prompts[stat.questionId]))}>Practice wrong answers</button>
-        {topicPractice ? <button className="btn btn-ghost" type="button" onClick={() => { setImportOpen((open) => !open); setImportError(""); const found = (attemptId && readCaAttempt(userIdRef.current, attemptId, practiceState)) || latestCaQuick(userIdRef.current, practiceState); setImportAttempt(found); }}>Import Mistakes</button> : null}
+        <button className="btn btn-ghost" type="button" onClick={begin} disabled={filtered.length === 0}>Practice wrong answers</button>
+        {topicPractice ? <button className="btn btn-ghost" type="button" onClick={() => { setImportOpen((open) => !open); setImportError(""); const found = (attemptId && readCaAttempt(userIdRef.current, attemptId, practiceState)) || latestCaQuick(userIdRef.current, practiceState); setImportAttempt(found?.mode === "quick" ? found : latestCaQuick(userIdRef.current, practiceState)); }}>Import Mistakes</button> : null}
       </div>
+      {showUpgrade && !isPro ? <LearningUpgrade feature="practice_questions" stateCode={stateCode} returnTo={returnTo} onBack={() => setShowUpgrade(false)} /> : null}
+      {practiceError ? <p className="notice" role="status">{practiceError}</p> : null}
       {importOpen && topicPractice ? (
         <div className="card import-panel">
           <h2>Import Mistakes</h2>
@@ -504,10 +517,15 @@ export function CloudMistakes({ initialTopic, stateCode = "AZ", attemptId = "" }
       </p>
       {filtered.map((s) => {
         const q = prompts[s.questionId];
-        if (!q) return isFreeState(stateCode) && !pack?.freeLaunch ? <article className="card" key={s.questionId} style={{ marginTop: 12 }}>
-          <h3>Pro question · {s.questionId}</h3><p>Your progress for this question is saved. Pro opens its question and explanation.</p>
-          <p>{s.wrongCount} missed · {s.rightCount} correct</p>{pack?.purchaseEnabled !== false ? <Link className="btn btn-primary" href={site.pricing}>Open Pro access</Link> : <Link href={`${site.practice}?mode=quick`}><MemberCopy member={<>Start Member Practice</>}>Start Free Practice</MemberCopy></Link>}
-        </article> : null;
+        if (!q?.question_text) return <article className="card" key={s.questionId} style={{ marginTop: 12 }}>
+          <h3>Saved question · {s.questionId}</h3>
+          <p>{s.wrongCount} missed · {s.rightCount} correct{s.mastered ? " · Mastered" : ""}</p>
+          {q?.is_free === false && !isPro
+            ? <><p>This question requires Pro or Lifetime Pro. Your record is saved on your account.</p><button className="btn btn-ghost" type="button" onClick={() => setShowUpgrade(true)}>View upgrade options</button></>
+            : <p>The prompt is unavailable here. Your record is saved on your account.</p>}
+          {s.favorited ? <button className="btn btn-ghost" type="button" disabled={Boolean(pending[s.questionId])} onClick={() => requestAction(s, "favorite")}>Remove favorite</button> : null}
+          {actionErrors[s.questionId] ? <p className="form-error" role="alert">{actionErrors[s.questionId]}</p> : null}
+        </article>;
         return (
           <article className="card" key={s.questionId} style={{ marginTop: 12 }}>
             <span className="kicker">

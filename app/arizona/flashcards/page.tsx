@@ -28,7 +28,7 @@ export default async function FlashcardsPage() {
   return (
     <main className="wrap flash-page public-learning-page">
       <h1>Flashcards</h1>
-      <FlashcardsClient cards={cards} pro={pro} />
+      <FlashcardsClient cards={cards} pro={pro} signedOut={!session} />
       <PublicStudyCardExamples state="AZFlashcards" cards={freeExamples} />
     </main>
   );

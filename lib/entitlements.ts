@@ -30,11 +30,12 @@ export type SessionUser = {
 
 export { AZ_PRO_PRODUCT, AZ_STATE, PRO_DURATION_DAYS, AI_LIMIT_FREE, AI_LIMIT_PRO, FREE_FULL_EXAMS, FREE_WEAK_PREVIEW, FREE_FLASHCARD_PREVIEW } from "@/lib/product";
 
-export async function getArizonaEntitlement(userId: string | null | undefined, entitlements?: EntitlementRow[]): Promise<EntitlementRow | null> {
+export async function getArizonaEntitlement(
+  userId: string | null | undefined, entitlements?: EntitlementRow[], now = new Date(),
+): Promise<EntitlementRow | null> {
   if (!userId) return null;
-  const store = await getStore();
-  const rows = entitlements ?? await store.listEntitlements(userId);
-  const entitlement = servingAccountEntitlement(rows, new Date());
+  const rows = entitlements ?? await (await getStore()).listEntitlements(userId);
+  const entitlement = servingAccountEntitlement(rows, now);
   return entitlement ? { ...entitlement, state: "ALL" } : null;
 }
 

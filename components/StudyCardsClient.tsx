@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { topics as arizonaTopics } from "@/data/exam-config";
@@ -25,6 +25,8 @@ export function StudyCardsClient({
   guideBaseHref,
   labelState,
   sampleState,
+  stateCode = "AZ",
+  signedOut = false,
 }: {
   cards: PublicStudyCard[];
   initialTopic: string;
@@ -36,7 +38,10 @@ export function StudyCardsClient({
   guideBaseHref?: string;
   labelState?: "HI";
   sampleState?: StateCode;
+  stateCode?: StateCode;
+  signedOut?: boolean;
 }) {
+  const sampleId = useId();
   const labelFor = labelState === "HI" ? hiStudyLabel : undefined;
   const router = useRouter();
   const [topic, setTopic] = useState(initialTopic);
@@ -83,6 +88,7 @@ export function StudyCardsClient({
 
   return (
     <>
+      {sampleState && <LearningUpgrade feature="study_cards" stateCode={sampleState} signedOut={signedOut} sampleHref={"#" + sampleId} />}
       {!sampleState ? <div className="tool-row">
         <button className={`chip ${topic === "all" ? "on" : ""}`} type="button" onClick={() => pick("all")}>
           All Topics · {cards.length}
@@ -95,13 +101,14 @@ export function StudyCardsClient({
       </div> : null}
       {card ? (
         <>
-          <div
+          {card.locked ? <LearningUpgrade feature="study_cards" stateCode={stateCode} /> : <div
+            id={sampleId}
             ref={face}
             className="study-face"
             data-study-card-id={card.id}
             onClick={(event) => {
               if ((event.target as Element).closest("a, button, summary")) return;
-              if (!card.locked) setFlipped((open) => !open);
+              setFlipped((open) => !open);
             }}
             onKeyDown={(event) => {
               if (event.target !== event.currentTarget) return;
@@ -115,7 +122,7 @@ export function StudyCardsClient({
                 move(safeIndex - 1);
                 return;
               }
-              if (card.locked || (event.key !== "Enter" && event.key !== " ")) return;
+              if (event.key !== "Enter" && event.key !== " ") return;
               event.preventDefault();
               setFlipped((open) => !open);
             }}
@@ -123,16 +130,7 @@ export function StudyCardsClient({
             tabIndex={0}
             aria-pressed={flipped}
           >
-            {card.locked ? (
-              <>
-                <p className="kicker">Pro</p>
-                <h3>{card.title}</h3>
-                <p>This card is part of Pro, like the question it explains.</p>
-                <Link className="btn btn-primary" href={paths.pricing} onClick={(event) => event.stopPropagation()}>
-                  Unlock Pro
-                </Link>
-              </>
-            ) : flipped && card.pending ? (
+            {flipped && card.pending ? (
               <>
                 <p className="kicker">Needs a checked source</p>
                 <h3>{card.title}</h3>
@@ -150,8 +148,7 @@ export function StudyCardsClient({
                 flipped={flipped}
               />
             )}
-            {!card.locked ? (
-              <button
+            <button
                 className="btn btn-ghost study-reveal"
                 type="button"
                 onClick={(event) => {
@@ -160,9 +157,8 @@ export function StudyCardsClient({
                 }}
               >
                 {flipped ? "Show question" : "Show answer"}
-              </button>
-            ) : null}
-          </div>
+            </button>
+          </div>}
           <StudyPager
             index={safeIndex}
             total={deck.length}
@@ -175,7 +171,6 @@ export function StudyCardsClient({
       ) : (
         <p>{sampleState ? "No sample cards are available yet." : "No cards in this topic."}</p>
       )}
-      {sampleState ? <LearningUpgrade feature="study_cards" stateCode={sampleState} /> : null}
       {practiceHref ? (
         <p className={guideBaseHref ? "row" : undefined} style={{ marginTop: 12 }}>
           <Link className="btn btn-primary" href={practiceHref}>

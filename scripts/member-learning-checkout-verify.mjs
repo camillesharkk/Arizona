@@ -33,7 +33,7 @@ try {
   const page = await context.newPage();
   const sample = "/california/daily-study/";
   await page.goto(base + sample);
-  const sampleUpgrade = page.getByRole("link", { name: "See 60-Day Pro" });
+  const sampleUpgrade = page.getByRole("link", { name: "Upgrade to Pro" });
   await sampleUpgrade.waitFor();
   await page.getByRole("button", { name: "Open study navigation" }).click();
   await page.getByRole("dialog", { name: "Study navigation" }).getByRole("link", { name: "Daily Study (Pro, free sample available)" }).waitFor();
