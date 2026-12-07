@@ -9,8 +9,7 @@ import { SiteFooter, SiteHeader } from "@/components/Chrome";
 import { SavedStateProvider } from "@/components/SavedState";
 import { STATE_COOKIE, parseStateCookie, resolveState } from "@/lib/site-state";
 import { JsonLd, defaultGraph } from "@/components/JsonLd";
-import { publicBrand } from "@/lib/site";
-import { siteUrl } from "@/lib/site";
+import { PRIMARY_SITE_ORIGIN, publicBrand, siteUrl } from "@/lib/site";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsPageViews } from "@/components/AnalyticsPageViews";
 import { AnalyticsIdentity } from "@/components/AnalyticsIdentity";
@@ -33,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const preview = path.startsWith("/preview/");
   const title = state === "IN" ? "Indiana Notary Exam Prep" : state === "NC" ? "North Carolina Notary Prep" : state === "CT" ? "Connecticut Notary Prep" : state === "NY" ? "New York Notary Exam Practice" : state === "PA" ? "Pennsylvania Notary Exam Practice" : state === "LA" ? "Louisiana Notary Exam Practice" : hawaii ? "Hawaii Notary Exam Practice" : california ? "California Notary Exam Practice" : "Arizona Notary Exam Practice Test 2026";
   return {
-    metadataBase: new URL(siteUrl()),
+    metadataBase: new URL(PRIMARY_SITE_ORIGIN),
     title: {
       default: preview ? `${title} preview` : title,
       template: "%s",

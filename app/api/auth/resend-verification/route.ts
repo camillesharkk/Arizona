@@ -7,6 +7,7 @@ import { resendVerification } from "@/lib/auth/resend";
 
 const schema = z.object({
   email: z.string().email(),
+  next: z.string().max(2048).optional(),
 });
 
 export async function POST(req: Request) {
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const result = await resendVerification({
     store,
     email: body.data.email,
+    returnTo: body.data.next,
     ip: clientIp(req),
   });
   if (!result.ok) {

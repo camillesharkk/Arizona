@@ -29,7 +29,7 @@ for (const path of [...paths, ...laArticles.map(article => article.path)]) {
   assert.doesNotMatch(html, /href="\/preview\/louisiana\//, path + ' links to preview');
   assert.match(html, /np_state|Louisiana/, path);
   if (!path.includes('daily-study') && !path.includes('wrong-answers')) {
-    assert.ok(html.includes(`href="https://arizonanotaryprep.com${path}"`), path + ' canonical missing');
+    assert.ok(html.includes(`href="https://www.rekaexam.com${path}"`), path + ' canonical missing');
   }
   pages.push({ path, status: response.status });
 }

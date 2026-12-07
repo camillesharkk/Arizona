@@ -83,7 +83,7 @@ export function AuthForm({
     const res = await fetch("/api/auth/resend-verification/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, next: returnTo ?? undefined }),
     });
     const data = await res.json().catch(() => ({}));
     setResendBusy(false);
@@ -126,7 +126,7 @@ export function AuthForm({
         : mode === "forgot"
           ? { email }
           : mode === "register"
-            ? { email, password, name, referralCode: referralCode.trim() || undefined }
+            ? { email, password, name, referralCode: referralCode.trim() || undefined, next: returnTo ?? undefined }
             : { email, password, name };
     let res: Response;
     let data: { error?: string; code?: string; message?: string; verifyToken?: string; resetToken?: string };

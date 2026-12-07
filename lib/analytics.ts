@@ -1,4 +1,5 @@
 import { paths } from "./paths.ts";
+import { PRIMARY_SITE_ORIGIN } from "./site.ts";
 import { parseStateCookie, pathState, resolveState, STATE_COOKIE } from "./site-state.ts";
 import { stateByCode } from "./states.ts";
 import { LIFETIME_PRO_PRODUCT_CODE } from "./pro-products.ts";
@@ -748,7 +749,7 @@ export function performanceAnalyticsConfigured() {
   performanceTraffic.debug ||= flags.debug;
   performanceTraffic.internal ||= flags.internal;
   const debug = performanceTraffic.debug;
-  return (hostname === "arizonanotaryprep.com" || debug) && shouldLoadGa({ hostname, debug });
+  return (window.location.origin === PRIMARY_SITE_ORIGIN || debug) && shouldLoadGa({ hostname, debug });
 }
 
 export type WebVitalsEvent = {

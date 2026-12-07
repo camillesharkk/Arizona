@@ -19,7 +19,7 @@ const report = createVitalsReporter(() => context, event => { sent.push(event); 
 const base = {
   id: "v6-1802345678765-1234567890123", name: "INP", value: 144,
   navigationType: "navigate" as const, rating: "good", entries: [], delta: 144, navigationId: 1,
-  navigationURL: "https://arizonanotaryprep.com/reviews/?email=person%40example.com",
+  navigationURL: "https://www.rekaexam.com/reviews/?email=person%40example.com",
 } satisfies MetricType;
 report(base);
 assert.equal(sent.length, 0, "No event before the consent and route gate opens");

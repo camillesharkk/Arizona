@@ -1,7 +1,9 @@
+export const PRIMARY_SITE_ORIGIN = "https://www.rekaexam.com";
+
 export function siteUrl() {
+  if (process.env.VERCEL_ENV === "production") return PRIMARY_SITE_ORIGIN;
   const explicit = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/$/, "");
   if (explicit) return explicit;
-  if (process.env.VERCEL_ENV === "production") return "https://arizonanotaryprep.com";
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`.replace(/\/$/, "");
   return "http://localhost:3000";
 }
@@ -9,7 +11,7 @@ export function siteUrl() {
 /** Public canonical host. Preview and local hosts must not become the indexed URL. */
 export function canonicalUrl(path = "/") {
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `https://arizonanotaryprep.com${normalized}`;
+  return `${PRIMARY_SITE_ORIGIN}${normalized}`;
 }
 
 export const publicBrand = "Notary Exam Prep";

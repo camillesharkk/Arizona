@@ -9,7 +9,7 @@ for(const route of Object.values(inPaths).filter(path=>path.startsWith('/indiana
  const response=await fetch(base+route,{redirect:'manual'});const html=await response.text();
  if(!production&&route===inPaths.daily){assert.ok(response.status===307||(response.status===200&&html.includes('NEXT_REDIRECT')),route+' sign-in redirect');reports.push({route,status:response.status,signIn:true});continue;}
  assert.equal(response.status,production?404:200,route);
- if(!production&&response.status===200){assert.match(html,/noindex/,route+' noindex');if(route!==inPaths.pricing)assert.ok(html.includes(`https://arizonanotaryprep.com${route}`),route+' canonical');assert.doesNotMatch(html,/href="\/indiana\/pricing\/"[^>]*>(?:Unlock|Upgrade|View Pro)/);}
+ if(!production&&response.status===200){assert.match(html,/noindex/,route+' noindex');if(route!==inPaths.pricing)assert.ok(html.includes(`https://www.rekaexam.com${route}`),route+' canonical');assert.doesNotMatch(html,/href="\/indiana\/pricing\/"[^>]*>(?:Unlock|Upgrade|View Pro)/);}
  if(!production&&[inPaths.study,inPaths.become,inPaths.resources].includes(route))for(const step of ['prepare','apply','course-exam','appointment'])assert.ok(html.includes(`id="${step}"`),route+' four-step guide');
  reports.push({route,status:response.status});
 }

@@ -16,7 +16,7 @@ function newVerifyToken() {
 
 export async function issueVerificationEmail(
   store: Store,
-  opts: { userId: string; email: string; send?: MailSender; now?: Date }
+  opts: { userId: string; email: string; returnTo?: string; send?: MailSender; now?: Date }
 ) {
   const now = opts.now ?? new Date();
   const token = newVerifyToken();
@@ -33,7 +33,7 @@ export async function issueVerificationEmail(
     const emailLib = await import("../email.ts");
     send = emailLib.sendMail;
     subject = emailLib.VERIFY_SUBJECT;
-    html = emailLib.verificationEmailHtml(emailLib.verifyUrl(token));
+    html = emailLib.verificationEmailHtml(emailLib.verifyUrl(token, opts.returnTo));
   }
   const mail = await send(opts.email, subject, html);
   return { mail, token };

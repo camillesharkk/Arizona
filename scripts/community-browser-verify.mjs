@@ -183,7 +183,7 @@ try {
   await publicPage.getByText("Open the full community with Pro or Lifetime Pro.").waitFor();
   const archiveThread = url + "?discussion=" + archiveId;
   await publicPage.goto(archiveThread);
-  assert.equal(await publicPage.locator('link[rel="canonical"]').getAttribute("href"), "https://arizonanotaryprep.com/community-insights/?discussion=" + archiveId);
+  assert.equal(await publicPage.locator('link[rel="canonical"]').getAttribute("href"), "https://www.rekaexam.com/community-insights/?discussion=" + archiveId);
   await publicPage.getByRole("heading", { name: archiveTitle }).waitFor();
   await publicPage.getByText(archiveReply, { exact: true }).waitFor();
   assert.equal(await publicPage.getByRole("button", { name: "Post reply" }).count(), 0);

@@ -83,7 +83,7 @@ try {
       await page.waitForFunction(() => document.title === 'Connecticut Notary Prep');
       assert.equal(await page.title(), 'Connecticut Notary Prep');
       const canonicals = await page.locator('link[rel="canonical"]').evaluateAll(nodes => nodes.map(node => node.href));
-      assert.ok(canonicals.includes('https://arizonanotaryprep.com/connecticut/'));
+      assert.ok(canonicals.includes('https://www.rekaexam.com/connecticut/'));
       const staleNavigationMetadata = canonicals.length > 1;
       assert.ok((await page.locator('meta[name="robots"]').evaluateAll(nodes => nodes.map(node => node.content))).some(content => content.includes('noindex')));
       assert.equal(await page.getByRole('link', { name: 'Open Official Application', exact: true }).getAttribute('href'), 'https://www.elicense.ct.gov/');

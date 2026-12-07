@@ -29,12 +29,14 @@ function Inner() {
 
   useEffect(() => {
     if (token) {
-      window.location.href = `/api/auth/verify/?token=${encodeURIComponent(token)}`;
+      const callback = new URLSearchParams({ token });
+      if (returnTo) callback.set("next", returnTo);
+      window.location.href = `/api/auth/verify/?${callback}`;
       return;
     }
     const stored = sessionStorage.getItem(VERIFY_EMAIL_KEY) || "";
     setEmail(stored);
-  }, [token]);
+  }, [token, returnTo]);
 
   async function resend() {
     if (!email) {
@@ -47,7 +49,7 @@ function Inner() {
     const res = await fetch("/api/auth/resend-verification/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, next: returnTo ?? undefined }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);

@@ -4,7 +4,7 @@ import { chapters } from '../data/study-guide.ts';
 import { eligibleExamPool } from '../lib/quiz.ts';
 
 const base = process.env.SEO_TEST_BASE || 'http://localhost:3100';
-const canonicalBase = process.env.SEO_CANONICAL_BASE || 'https://arizonanotaryprep.com';
+const canonicalBase = process.env.SEO_CANONICAL_BASE || 'https://www.rekaexam.com';
 const paths = ['/arizona-notary-practice-test/', '/arizona-notary-study-guide/', '/arizona-notary-exam-prep/', '/arizona/new-laws/', '/arizona-notary-exam-guides/', '/arizona-notary-exam-passing-score/', '/arizona-notary-exam-questions/', '/arizona-notary-fees/', '/arizona-notary-bond-requirements/', '/arizona-remote-online-notary-requirements/', '/arizona-notary-exam-cram-sheet/', '/arizona-notary-exam-mistakes-to-avoid/'];
 paths.push(...['/how-hard-is-the-arizona-notary-exam/', '/how-many-questions-on-the-arizona-notary-exam/', '/arizona-notary-exam-requirements/', '/arizona-notary-exam-faq/', '/arizona-notary-practice-test-free/', '/is-the-arizona-notary-exam-open-book/', '/arizona-notary-exam-retake/', '/arizona-notary-exam-three-day-study-plan/']);
 const reports = [];
@@ -100,7 +100,7 @@ const www = await new Promise((resolve, reject) => {
   req.on('error', reject); req.end();
 });
 assert.equal(www.status, 308);
-assert.equal(www.location.replace(/\/$/, ''), (canonicalBase + paths[0]).replace(/\/$/, ''));
+assert.equal(www.location.replace(/\/$/, ''), ('https://arizonanotaryprep.com' + paths[0]).replace(/\/$/, ''));
 const robot = await (await fetch(base + '/robots.txt')).text();
 assert.ok(robot.includes(`Sitemap: ${canonicalBase}/sitemap.xml`));
 const linkedPaths = new Set();

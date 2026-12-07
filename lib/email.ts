@@ -1,6 +1,8 @@
 import "server-only";
 import { randomBytes } from "crypto";
 import { paths } from "@/lib/paths";
+import { safeAuthReturn } from "@/lib/auth-return";
+import { siteUrl } from "@/lib/site";
 
 const TEST_FROM = "Arizona Notary Prep <onboarding@resend.dev>";
 
@@ -9,23 +11,18 @@ export function mailFrom() {
   return configured || TEST_FROM;
 }
 
-export function mailSiteUrl() {
-  const explicit = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/$/, "");
-  if (explicit) return explicit;
-  const vercel = (process.env.VERCEL_URL || "").trim().replace(/\/$/, "");
-  if (vercel) {
-    console.warn("[email] NEXT_PUBLIC_SITE_URL is not set; using VERCEL_URL for mail links");
-    return `https://${vercel}`;
-  }
-  return "http://localhost:3000";
-}
+export const mailSiteUrl = siteUrl;
 
 export function newToken() {
   return randomBytes(32).toString("hex");
 }
 
-export function verifyUrl(token: string) {
-  return `${mailSiteUrl()}${paths.verify}?token=${encodeURIComponent(token)}`;
+export function verifyUrl(token: string, returnTo?: string) {
+  const url = new URL(paths.verify, mailSiteUrl());
+  url.searchParams.set("token", token);
+  const next = safeAuthReturn(returnTo);
+  if (next) url.searchParams.set("next", next);
+  return url.href;
 }
 
 export function resetUrl(token: string) {
@@ -36,10 +33,11 @@ export const VERIFY_SUBJECT = "Verify your Arizona Notary Prep account";
 export const RESET_SUBJECT = "Reset your Arizona Notary Prep password";
 
 export function verificationEmailHtml(link: string) {
+  const safeLink = escapeHtml(link);
   return `<p>Confirm your email for Arizona Notary Prep.</p>
-<p><a href="${link}">Verify email</a></p>
+<p><a href="${safeLink}">Verify email</a></p>
 <p>If the button does not work, copy this link:</p>
-<p>${link}</p>
+<p>${safeLink}</p>
 <p>This link expires in 24 hours.</p>`;
 }
 

@@ -9,6 +9,7 @@ import { registerAccount } from "@/lib/auth/register";
 
 const schema = z.object({
   email: z.string().email(),
+  next: z.string().max(2048).optional(),
   password: z.string().min(8),
   name: z.string().max(80).optional(),
   referralCode: z.string().max(16).optional(),
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
     store,
     commerce,
     email: body.data.email,
+    returnTo: body.data.next,
     password: body.data.password,
     name: body.data.name,
     referralCode: body.data.referralCode,

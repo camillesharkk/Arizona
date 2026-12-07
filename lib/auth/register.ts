@@ -37,6 +37,7 @@ export async function registerAccount(opts: {
   password: string;
   name?: string | null;
   referralCode?: string;
+  returnTo?: string;
   send?: MailSender;
 }): Promise<RegisterOk | RegisterFail> {
   const email = opts.email.trim().toLowerCase();
@@ -123,6 +124,7 @@ export async function registerAccount(opts: {
   const issued = await issueVerificationEmail(opts.store, {
     userId: user.id,
     email,
+    returnTo: opts.returnTo,
     send: opts.send,
   });
   if (!issued.mail.ok) {

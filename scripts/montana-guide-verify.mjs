@@ -3,7 +3,7 @@ import html from "next/dist/compiled/node-html-parser/index.js";
 const { parse } = html;
 
 const base = process.env.VERIFY_BASE_URL || "http://127.0.0.1:35381";
-const canonicalOrigin = "https://arizonanotaryprep.com";
+const canonicalOrigin = "https://www.rekaexam.com";
 const application = "/montana/become-a-notary/";
 const exam = "/montana/exam-guide/";
 const paths = [

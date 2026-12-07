@@ -5,7 +5,8 @@ import { cookies } from 'next/headers';
 import { AUTH_RETURN_COOKIE, safeAuthReturn } from '@/lib/auth-return';
 
 export async function GET(req: Request) {
-  const token = new URL(req.url).searchParams.get("token");
+  const params = new URL(req.url).searchParams;
+  const token = params.get("token");
   if (!token) return NextResponse.json({ error: "Missing token" }, { status: 400 });
   const store = await getStore();
   const row = await store.takeToken(token, "verify");
@@ -20,10 +21,10 @@ export async function GET(req: Request) {
     emailVerifiedAt: current.emailVerifiedAt || at,
   });
   const login = new URL("/login/?verified=1", req.url);
-  let returnTo: string | null = null;
+  let returnTo = safeAuthReturn(params.get("next"));
   try {
     const stored = (await cookies()).get(AUTH_RETURN_COOKIE)?.value || '';
-    returnTo = safeAuthReturn(decodeURIComponent(stored));
+    returnTo ??= safeAuthReturn(decodeURIComponent(stored));
   } catch {
     // Ignore a malformed return cookie.
   }

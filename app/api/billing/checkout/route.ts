@@ -5,6 +5,8 @@ import { z } from "zod";
 import { getSession, setSessionCookie } from "@/lib/session";
 import { getStore } from "@/lib/store";
 import { checkoutUrl } from "@/lib/billing";
+import { paddlePaymentLink } from "@/lib/billing/paddle-public";
+import { siteUrl } from "@/lib/site";
 import { grantArizonaPro60d, hasArizonaPro } from "@/lib/entitlements";
 import { isLifetimeProProduct, isSiteProProduct } from "@/lib/pro-products";
 import { getCommerceRepo } from "@/lib/commerce";
@@ -57,13 +59,17 @@ export async function POST(req: Request) {
       checkoutAttemptId: body.data.checkoutAttemptId,
     });
     if (!paddle.ok) return NextResponse.json({ error: paddle.error }, { status: paddle.status });
+    const successOrigin = siteUrl();
+    const paymentLink = paddlePaymentLink(paddle.checkoutUrl, successOrigin);
     return NextResponse.json({
       transactionId: paddle.transactionId,
       quoteId: paddle.quoteId,
       finalPriceCents: paddle.finalPriceCents,
       productCode: quote.productCode,
       paymentPending: paddle.paymentPending,
-      checkoutUrl: paddle.checkoutUrl,
+      checkoutUrl: paymentLink,
+      resumeOnPaymentLink: paymentLink !== paddle.checkoutUrl,
+      successOrigin,
       provider: "paddle",
     });
   }

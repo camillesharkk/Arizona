@@ -1,3 +1,5 @@
+import { PRIMARY_SITE_ORIGIN } from "../site.ts";
+
 export const PADDLE_OVERLAY_SETTINGS = {
   displayMode: "overlay" as const,
   variant: "one-page" as const,
@@ -24,12 +26,28 @@ export function paddleSuccessUrl(origin: string, lifetime = false, transactionId
   return url.toString();
 }
 
+/** Resolve outstanding checkout links from the previous domain without changing stored transactions. */
+export function paddlePaymentLink(checkoutUrl: string | null, successOrigin: string) {
+  if (!checkoutUrl || successOrigin !== PRIMARY_SITE_ORIGIN) return checkoutUrl;
+  let url: URL;
+  try {
+    url = new URL(checkoutUrl);
+  } catch {
+    return checkoutUrl;
+  }
+  if (url.origin !== "https://arizonanotaryprep.com" && url.origin !== "https://www.arizonanotaryprep.com") {
+    return checkoutUrl;
+  }
+  return `${successOrigin}${url.pathname}${url.search}${url.hash}`;
+}
+
 /** Paddle only opens checkout from the account's approved payment-link host. */
 export function paddleCheckoutFallback(
   checkoutUrl: string | null | undefined,
   transactionId: string,
   currentHost: string,
   lifetime = false,
+  allowCurrentHost = false,
 ): string | null {
   if (!checkoutUrl || !transactionId || !currentHost) return null;
   let url: URL;
@@ -39,7 +57,7 @@ export function paddleCheckoutFallback(
     return null;
   }
   if (url.protocol !== "https:") return null;
-  if (url.host === currentHost) return null;
+  if (url.host === currentHost && !allowCurrentHost) return null;
   const bound = url.searchParams.get("_ptxn");
   if (bound && bound !== transactionId) return null;
   if (!bound) url.searchParams.set("_ptxn", transactionId);

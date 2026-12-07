@@ -1,7 +1,9 @@
+import { PRIMARY_SITE_ORIGIN } from "../site.ts";
+
 /** Non-secret identifiers for operations reporting. No API keys. */
 
 export const operationsSources = {
-  siteUrl: "https://arizonanotaryprep.com",
+  siteUrl: PRIMARY_SITE_ORIGIN,
   github: {
     repoUrl: "https://github.com/camillesharkk/Arizona",
   },

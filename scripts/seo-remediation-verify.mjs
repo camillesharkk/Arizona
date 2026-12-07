@@ -3,7 +3,7 @@ import { testLoader } from "./pack-test-utils.mjs";
 
 const load = testLoader();
 const rows = load("app/sitemap.ts").default();
-const origin = "https://arizonanotaryprep.com";
+const origin = "https://www.rekaexam.com";
 const byUrl = new Map(rows.map(row => [row.url, row]));
 assert.equal(rows.length, byUrl.size);
 for (const { url, lastModified } of rows) {

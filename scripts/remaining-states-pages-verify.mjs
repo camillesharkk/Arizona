@@ -30,7 +30,7 @@ try {
     const routes = [site.home, site.practice, site.study, site.become, site.resources, site.examGuide, site.laws,
       ...(fullStateSummary[code]?.ready ? [site.questions, site.studyCards, ...(freeStateFeatures[code]?.purchase === false ? [] : [site.pricing]), ...(fullStateArticles[code] || []).map(article => article.path)] : [])];
     for (const route of routes) {
-      assert.ok(sitemap.includes(`https://arizonanotaryprep.com${route}`), `${code} sitemap ${route}`);
+      assert.ok(sitemap.includes(`https://www.rekaexam.com${route}`), `${code} sitemap ${route}`);
       const response = await page.goto(base + route);
       assert.equal(response.status(), 200, route);
       assert.equal((response.headers()['x-robots-tag'] || '').toLowerCase().includes('noindex'), false, route);
@@ -38,7 +38,7 @@ try {
       assert.equal(await page.locator('meta[name="description"]').count(), 1);
       assert.ok((await page.locator('meta[name="description"]').getAttribute('content')).trim(), route);
       assert.equal(await page.locator('link[rel="canonical"]').count(), 1);
-      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://arizonanotaryprep.com' + route);
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.rekaexam.com' + route);
       assert.equal(await page.locator('meta[name="robots"]').count(), 1);
       assert.equal((await page.locator('meta[name="robots"]').getAttribute('content')).includes('noindex'), false, route);
     }

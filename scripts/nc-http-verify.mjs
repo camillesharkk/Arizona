@@ -14,7 +14,7 @@ for (const feature of ['', 'practice/', 'study-guide/', 'study-cards/', 'resourc
   assert.equal(response.status, 200, feature);
   const html = await response.text();
   assert.match(html, /noindex/);
-  assert.match(html, /https:\/\/arizonanotaryprep.com\/north-carolina\//);
+  assert.match(html, /https:\/\/www\.rekaexam\.com\/north-carolina\//);
 }
 assert.doesNotMatch(await (await fetch(base + '/sitemap.xml')).text(), /north-carolina/);
 

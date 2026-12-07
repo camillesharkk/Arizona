@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 
-const origin = "https://arizonanotaryprep.com";
+const origin = "https://www.rekaexam.com";
 const base = process.env.SEO_TEST_BASE || "http://127.0.0.1:3238";
 const live = process.env.SEO_INVENTORY_ONLY === "1";
 const focus = [

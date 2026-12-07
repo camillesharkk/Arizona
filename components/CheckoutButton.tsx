@@ -171,7 +171,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
     }
   }, [remainingMs, preview, applyCredit, load]);
 
-  async function openPaddleOverlay(transactionId: string) {
+  async function openPaddleOverlay(transactionId: string, successOrigin: string) {
     const {
       PADDLE_OVERLAY_SETTINGS,
       loadBrowserPaddle,
@@ -223,7 +223,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
           transactionId,
           settings: {
             ...PADDLE_OVERLAY_SETTINGS,
-            successUrl: appendLearningReturn(paddleSuccessUrl(window.location.origin, lifetime, transactionId), learning),
+            successUrl: appendLearningReturn(paddleSuccessUrl(successOrigin, lifetime, transactionId), learning),
           },
         });
       } catch {
@@ -233,7 +233,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   }
 
   async function finishPaddle(
-    data: { transactionId?: string; checkoutUrl?: string | null; url?: string; error?: string; productCode?: string; finalPriceCents?: number; paymentPending?: boolean },
+    data: { transactionId?: string; checkoutUrl?: string | null; successOrigin?: string; resumeOnPaymentLink?: boolean; url?: string; error?: string; productCode?: string; finalPriceCents?: number; paymentPending?: boolean },
     breakdown: { finalPriceCents?: number; newcomerApplied?: boolean; referralApplied?: boolean; creditApplied?: boolean } | null,
     attempt: CheckoutAttempt
   ) {
@@ -251,10 +251,11 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
       return;
     }
     if (data.transactionId) {
+      const successOrigin = data.successOrigin ?? window.location.origin;
       if (lifetime && (data.productCode !== productCode || data.finalPriceCents !== LIFETIME_TOTAL_CENTS || !/^txn_[a-z0-9]+$/i.test(data.transactionId))) throw new Error("Checkout mismatch");
       if (lifetime && data.paymentPending) {
         rememberPendingCheckout(data.transactionId, productCode);
-        window.location.assign(appendLearningReturn(paddleSuccessUrl(window.location.origin, true, data.transactionId), learning));
+        window.location.assign(appendLearningReturn(paddleSuccessUrl(successOrigin, true, data.transactionId), learning));
         return;
       }
       const amount = data.finalPriceCents ?? breakdown?.finalPriceCents;
@@ -262,12 +263,14 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
       rememberCheckoutAttempt(data.transactionId, boundAttempt);
       trackBeginCheckout(breakdown, data.transactionId, productCode);
       if (lifetime) setHasPendingLifetime(true);
-      const fallback = paddleCheckoutFallback(data.checkoutUrl, data.transactionId, window.location.host, lifetime);
+      const fallback = paddleCheckoutFallback(
+        data.checkoutUrl, data.transactionId, window.location.host, lifetime, data.resumeOnPaymentLink,
+      );
       if (fallback) {
         window.location.assign(appendLearningReturn(fallback, learning));
         return;
       }
-      const overlay = await openPaddleOverlay(data.transactionId).catch(() => ({ ok: false as const, error: "PADDLE_CLIENT_UNAVAILABLE" }));
+      const overlay = await openPaddleOverlay(data.transactionId, successOrigin).catch(() => ({ ok: false as const, error: "PADDLE_CLIENT_UNAVAILABLE" }));
       if (overlay.ok) return;
       if (overlay.error !== "CHECKOUT_REPORTED_ERROR") trackAnalyticsEvent(
         overlay.error === "PADDLE_CLIENT_UNAVAILABLE" ? "checkout_init_failed" : "checkout_load_failed",

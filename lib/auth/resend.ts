@@ -10,6 +10,7 @@ export async function resendVerification(opts: {
   store: Store;
   email: string;
   ip: string;
+  returnTo?: string;
   send?: MailSender;
 }) {
   if (!rateLimit(`verify-ip:${opts.ip}`, VERIFY_RESEND_IP_HOUR_LIMIT, 60 * 60 * 1000).ok) {
@@ -29,6 +30,7 @@ export async function resendVerification(opts: {
   const issued = await issueVerificationEmail(opts.store, {
     userId: user.id,
     email: user.email,
+    returnTo: opts.returnTo,
     send: opts.send,
   });
   if (!issued.mail.ok) {

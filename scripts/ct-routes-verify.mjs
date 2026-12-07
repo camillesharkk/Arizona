@@ -15,7 +15,7 @@ for (const route of routes) {
     const html = await response.text();
     if (route === ctPaths.daily) { assert.ok(html.includes('/login/') && html.includes('NEXT_REDIRECT')); assert.equal((await fetch(gates + route)).status, 404); continue; }
     assert.match(html, /name="robots" content="noindex/);
-    assert.ok(html.includes(`rel="canonical" href="https://arizonanotaryprep.com${route}"`), route + ' canonical');
+    assert.ok(html.includes(`rel="canonical" href="https://www.rekaexam.com${route}"`), route + ' canonical');
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1, route + ' direct canonical');
   }
   assert.equal((await fetch(gates + route)).status, 404, 'Production gate ' + route);

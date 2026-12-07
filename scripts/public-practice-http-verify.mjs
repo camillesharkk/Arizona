@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 const base = process.env.PACK_TEST_BASE_URL;
 assert.ok(base, "Set PACK_TEST_BASE_URL to the running isolated preview.");
-const origin = "https://arizonanotaryprep.com";
+const origin = "https://www.rekaexam.com";
 const ohioRobots = process.argv.includes("--vercel-preview") ? "noindex, follow" : "index, follow";
 
 async function read(path) {
