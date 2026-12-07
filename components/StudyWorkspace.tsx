@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { HeaderAccessFeedback, LoadingFeedback } from "@/components/LoadingFeedback";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { AccountMenu, accountTier, type HeaderUser } from "@/components/AccountMenu";
@@ -44,7 +44,6 @@ type Props = {
   loading: boolean;
   signInHref: string;
   retryAccount?: () => void;
-  retryLoadingAccount: () => void;
   onLogout: () => void;
   onQuestionUpdates: () => void;
   onAnnouncements: () => void;
@@ -80,7 +79,7 @@ function Group({ label, icon, initialOpen, children }: { label: string; icon: Ic
 }
 
 export function StudyWorkspace(props: Props) {
-  const { pathname, state, nav, indianaPreview, brand, user, loading, signInHref, retryAccount, retryLoadingAccount } = props;
+  const { pathname, state, nav, indianaPreview, brand, user, loading, signInHref, retryAccount } = props;
   const params = useSearchParams();
   const [collapsed, setCollapsed] = useState(props.initialCollapsed);
   const [open, setOpen] = useState(false);
@@ -178,7 +177,7 @@ export function StudyWorkspace(props: Props) {
         if ((event.target as Element).closest("a[href]") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
       } : undefined}>
         {link(plan)}
-        {loading ? <LoadingFeedback pending label="Checking your access…" detail="Verifying your account session." onRetry={retryLoadingAccount} /> : retryAccount ? <button className="study-item" type="button" onClick={retryAccount}><Icon name="account" /><span className="study-label">Retry account access</span></button> : link(account, !matches(pathname, planHref) && matches(pathname, account.href))}
+        {loading ? <div className="study-account-loading"><LoadingFeedback pending label="Checking your access…" detail="Verifying your account session." onRetry={() => location.reload()} /></div> : retryAccount ? <button className="study-item" type="button" onClick={retryAccount}><Icon name="account" /><span className="study-label">Retry account access</span></button> : link(account, !matches(pathname, planHref) && matches(pathname, account.href))}
         {user && !mobile && <button className="study-item" type="button" title="Sign out" onClick={props.onLogout}><Icon name="account" /><span className="study-label">Sign out</span></button>}
         {link(contact)}
         {!mobile && <button type="button" className="study-item study-collapse" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleSidebar}><Icon name="collapse" /><span className="study-label">Collapse sidebar</span></button>}
@@ -192,7 +191,7 @@ export function StudyWorkspace(props: Props) {
       <button type="button" ref={trigger} className="study-icon-button" aria-label="Open study navigation" aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={open}
         onClick={() => { if (!drawer.current?.open) { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("[data-drawer-close]")?.focus(); setOpen(true); } }}><Icon name="menu" /></button>
       <div className="study-mobile-context"><strong>{current}</strong><span>{stateName ?? "Notary Exam Prep"}</span></div>
-      {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <LoadingFeedback pending label="Checking your access…" detail="Verifying your account session." onRetry={retryLoadingAccount} /> : retryAccount ? <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button> : <Link className="header-signin" href={signInHref} prefetch={false}>Sign in</Link>}
+      {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <HeaderAccessFeedback /> : retryAccount ? <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button> : <Link className="header-signin" href={signInHref} prefetch={false}>Sign in</Link>}
     </header>
     <dialog ref={drawer} id={drawerId} aria-label="Study navigation" className="study-drawer"
       onClose={() => { setOpen(false); if (trigger.current?.getClientRects().length) trigger.current.focus({ preventScroll: true }); }}

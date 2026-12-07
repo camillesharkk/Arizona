@@ -1,6 +1,5 @@
 import "server-only";
-import { Suspense, type ReactNode } from "react";
-import { AccessLoading } from "@/components/AccessLoading";
+import type { ReactNode } from "react";
 import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 import { StudyCardsClient } from "@/components/StudyCardsClient";
 import { caCards } from "@/data/ca-cards";
@@ -22,18 +21,9 @@ type StudyCardsProps = {
   guideBaseHref?: string;
 };
 
-export function StudyCardsPageContent(props: StudyCardsProps) {
-  return <main className="wrap hero public-learning-page">
-    <h1>{props.title}</h1>
-    <Suspense fallback={<AccessLoading detail="Checking access before opening the card deck." />}>
-      <StudyDeck {...props} />
-    </Suspense>
-  </main>;
-}
-
 const decks = new Map<StateCode, ReturnType<typeof publicStudyCards>>();
 
-async function StudyDeck({ stateCode, topics, paths, query, memberIntroduction, guideBaseHref }: StudyCardsProps) {
+export async function StudyCardsPageContent({ stateCode, title, topics, paths, query, memberIntroduction, guideBaseHref }: StudyCardsProps) {
   const session = await getSession();
   const pro = await hasStatePro(session?.id, stateCode);
   let cards = decks.get(stateCode);
@@ -51,7 +41,8 @@ async function StudyDeck({ stateCode, topics, paths, query, memberIntroduction, 
   const topic = requestedCard && requestedCard.topic !== requestedTopic ? "all" : requestedTopic;
 
   return (
-    <>
+    <main className="wrap hero public-learning-page">
+      <h1>{title}</h1>
       <p className="lede">{pro
         ? "Flip each card to review the rule and its official source. Use Previous and Next to move through the deck."
         : "Flip all " + sample.length + " free sample cards to see the rule and official source. Pro and Lifetime Pro unlock the full deck."}</p>
@@ -71,6 +62,6 @@ async function StudyDeck({ stateCode, topics, paths, query, memberIntroduction, 
         signedOut={!session}
       />
       <PublicStudyCardExamples state={stateCode} cards={sample} />
-    </>
+    </main>
   );
 }

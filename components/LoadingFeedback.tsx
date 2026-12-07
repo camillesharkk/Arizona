@@ -17,6 +17,14 @@ export function useWaitingPhase(pending: boolean) {
   return pending ? phase : "initial";
 }
 
+export function HeaderAccessFeedback() {
+  return <div className="header-auth-placeholder">
+    <div className="header-auth-feedback">
+      <LoadingFeedback pending label="Checking your access…" detail="Verifying your account session." onRetry={() => location.reload()} />
+    </div>
+  </div>;
+}
+
 export function LoadingFeedback({ pending, label, detail, onRetry, onBack, variant = "inline" }: {
   pending: boolean;
   label: string;

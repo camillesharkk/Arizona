@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-import { AccessLoading } from "@/components/AccessLoading";
 import { CommunityDiscussions, type CommunitySearchParams } from "@/components/CommunityDiscussions";
 import { communityInsights } from "@/data/community-insights";
 import { communityDiscussionPath } from "@/lib/community-links";
@@ -36,9 +34,7 @@ export default async function CommunityInsightsPage({
   return (
     <main className="national-home community-home">
       <div className="home-container">
-        <Suspense fallback={<><h1>Community Insights</h1><AccessLoading detail="Loading discussions and checking your posting access." /></>}>
-          <CommunityDiscussions params={await searchParams} />
-        </Suspense>
+        <CommunityDiscussions params={await searchParams} />
       </div>
     </main>
   );

@@ -6,7 +6,7 @@ import { syncGuestProgress } from "@/lib/ca-sync";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { HeaderAccessFeedback } from "@/components/LoadingFeedback";
 import { resetAnalyticsUser, syncAnalyticsIdentity } from "@/lib/analytics";
 import { paths } from "@/lib/paths";
 import { caPaths } from "@/lib/ca-site";
@@ -211,7 +211,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   if (usesStudyWorkspace(pathname)) return <>
     <StudyWorkspace pathname={pathname} state={state} nav={nav} indianaPreview={indianaPreview}
       initialCollapsed={initialCollapsed} brand={<BrandMark size={36} />} user={me}
-      loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} retryLoadingAccount={() => location.reload()} signInHref={signInHref} onLogout={logout}
+      loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} signInHref={signInHref} onLogout={logout}
       onQuestionUpdates={openQuestionUpdates} onAnnouncements={() => setAnnouncementPath(pathname)} />
     {announcement}
   </>;
@@ -263,7 +263,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
         <div className="header-right">
           {isNationalHome ? moreMenu : null}
           {isNationalHome ? <a className="editorial-state-link" href="#state-selection">Choose your state</a> : null}
-          {authStatus === "loading" && <LoadingFeedback pending label="Checking your access…" detail="Verifying your account session." onRetry={() => location.reload()} />}
+          {authStatus === "loading" && <HeaderAccessFeedback />}
           {authStatus === "error" && <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button>}
           {authStatus === "signed-out" && (
             <Link href={signInHref} prefetch={false} className={`header-signin ${active(pathname, paths.login) ? "active" : ""}`}>

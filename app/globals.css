@@ -137,8 +137,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   white-space: nowrap;
 }
 .header-auth-placeholder {
-  display: inline-block; width: 3.6rem; height: 1.2rem; flex-shrink: 0;
+  position: relative; display: inline-block; width: 3.6rem; height: 1.2rem; flex-shrink: 0;
 }
+.header-auth-feedback { position: absolute; z-index: 70; inset-block-start: 100%; inset-inline-end: 0; inline-size: max-content; max-inline-size: min(16rem, 75vw); }
+.header-auth-feedback:has([data-wait-phase]:not([data-wait-phase="initial"])) { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: .65rem; }
 .header-signin:hover, .header-signin.active { color: var(--ink); text-decoration: none; }
 .header-cta { white-space: nowrap; }
 .menu-btn {
