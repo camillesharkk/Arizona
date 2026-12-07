@@ -3,9 +3,12 @@
 import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { parseStateCookie } from "@/lib/site-state";
+import { stateByCode } from "@/lib/states";
 import { paths } from "@/lib/paths";
 import { topicLabel } from "@/lib/quiz-ui";
-import type { TopicId } from "@/lib/types";
+import type { StateCode, TopicId } from "@/lib/types";
 import { readinessScore } from "@/lib/stats";
 import type { ExamRow, QuestionStat, UserRow } from "@/lib/store/types";
 import { ProAccessNote, formatProUntil } from "@/components/ProAccessNote";
@@ -87,9 +90,21 @@ async function readAccess(res: Response): Promise<AccessPayload | null> {
 }
 
 export function DashboardClient() {
-  const state = useResolvedState(useSavedState());
-  const site = packFor(state)?.paths || (state === "HI" ? hiPaths : state === "CA" ? caPaths : paths);
+  const savedState = useResolvedState(useSavedState());
+  const requestedState = parseStateCookie(useSearchParams().get("state"));
+  const [selectedState, setSelectedState] = useState<StateCode | null>(null);
   const [data, setData] = useState<ProgressPayload | null>(null);
+  const activityByState = new Map<StateCode, number>();
+  function trackActivity(state: StateCode, time: string | null) {
+    const timestamp = time ? Date.parse(time) || 0 : 0;
+    activityByState.set(state, Math.max(activityByState.get(state) ?? 0, timestamp));
+  }
+  for (const stat of data?.stats ?? []) trackActivity(parseStateCookie(stat.state) ?? "AZ", stat.lastAt);
+  for (const exam of data?.exams ?? []) trackActivity(examState(exam.mode), exam.at);
+  const latestStates = [...activityByState].sort(([, a], [, b]) => b - a).map(([code]) => code);
+  const state = selectedState ?? requestedState ?? savedState ?? latestStates[0] ?? "AZ";
+  const historyStates = [...new Set([state, ...latestStates])];
+  const site = packFor(state)?.paths || (state === "HI" ? hiPaths : state === "CA" ? caPaths : paths);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
@@ -206,7 +221,7 @@ export function DashboardClient() {
         if (cancelled) return;
         const confirmed = lifetimeCheckout
           ? Boolean(access && isLifetimePurchaseConfirmed(pendingLifetime, access.orders ?? [], access.lifetimePro === true))
-          : Boolean(access && proForState(access, state ?? "AZ"));
+          : Boolean(access && proForState(access, learning?.state ?? "AZ"));
         if (access && confirmed) {
           applyProAccess(access);
           if (learning) {
@@ -235,7 +250,7 @@ export function DashboardClient() {
     return () => {
       cancelled = true;
     };
-  }, [accessRetry, applyProAccess, state]);
+  }, [accessRetry, applyProAccess]);
 
   const retryAccess = () => {
     setCheckoutPhase("activating");
@@ -304,8 +319,8 @@ export function DashboardClient() {
   }
 
   const user = data!.user!;
-  const stats = (data!.stats || []).filter((row) => (row.state || "AZ") === state);
-  const exams = (data!.exams || []).filter((row) => examState(row.mode) === (state || "AZ"));
+  const stats = (data!.stats || []).filter(row => (parseStateCookie(row.state) ?? "AZ") === state);
+  const exams = (data!.exams || []).filter(row => examState(row.mode) === state);
   const answered = stats.reduce((n, s) => n + s.rightCount + s.wrongCount, 0);
   const right = stats.reduce((n, s) => n + s.rightCount, 0);
   const acc = answered ? Math.round((right / answered) * 100) : 0;
@@ -335,6 +350,12 @@ export function DashboardClient() {
       {checkEmail && <p className="notice">Check your inbox for a verification email, then click the link.</p>}
       {checkoutPhase === "activated" && <p className="notice" role="status">{activatedLifetime ? "Lifetime Pro is now active." : "Pro activated successfully."}</p>}
       {activating && <CheckoutStatus phase={checkoutPhase} lifetime={checkingLifetime} onRefresh={retryAccess} />}
+      {historyStates.length > 1 && <label className="tool-row">
+        Progress state
+        <select value={state} onChange={event => setSelectedState(parseStateCookie(event.target.value))}>
+          {historyStates.map(code => <option key={code} value={code}>{stateByCode(code)?.name ?? code}</option>)}
+        </select>
+      </label>}
       <div className="grid grid-4 stats-mobile">
         <div className="stat"><b>{answered}</b><span>Answers</span></div>
         <div className="stat"><b>{acc}%</b><span>Accuracy</span></div>
@@ -351,7 +372,7 @@ export function DashboardClient() {
         <h2>{state === "IN" ? "Indiana practice history" : `${fullState ? "Practice readiness" : "Exam readiness"} ${showAsPro ? `${ready}%` : ""}`}</h2>
         <p>Best score {bestScore ?? "—"}% · Tests taken {exams.length} · Last study {lastStudy?.slice(0, 10) || "—"}</p>
       </div>
-      {!showAsPro && !hideFreePlan && <LearningUpgrade feature="exam_readiness" stateCode={state ?? "AZ"} returnTo={paths.dashboard} />}
+      {!showAsPro && !hideFreePlan && <LearningUpgrade feature="exam_readiness" stateCode={state} returnTo={paths.dashboard + "?state=" + state} />}
       {showAsPro && weakPlan.length > 0 && (
         <div className="card">
           <h2>Personalized study plan</h2>
