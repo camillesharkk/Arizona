@@ -3,7 +3,6 @@
 import { fetchAccount } from "@/lib/client-account";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { paths } from "@/lib/paths";
 import type { StateCode } from "@/lib/types";
 
@@ -56,8 +55,8 @@ export function WrongAnswersLink({
   }, [href, label, stateCode]);
 
   return (
-    <Link className={className} href={to}>
+    <a className={className} href={to}>
       {text}
-    </Link>
+    </a>
   );
 }

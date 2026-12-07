@@ -17,23 +17,23 @@ export function PrepCtas({ studyCards = false, guide = true, pro = true, fullPra
       </>}>
         Free 10-question test
       </MemberCopy></Link>
-      {fullPractice ? <Link className="btn btn-ghost" href={`${sitePaths.practice}?mode=full`}>
+      {fullPractice ? <a className="btn btn-ghost" href={`${sitePaths.practice}?mode=full`}>
         {fullExamLabel}
-      </Link> : null}
+      </a> : null}
       {guide ? (
         <Link className="btn btn-ghost" href={sitePaths.study}>
           Study Guide
         </Link>
       ) : null}
       {pro ? (
-        <Link className="btn btn-ghost" href={sitePaths.pricing}>
+        <a className="btn btn-ghost" href={sitePaths.pricing}>
           Pro question bank
-        </Link>
+        </a>
       ) : null}
       {studyCards ? (
-        <Link className="btn btn-ghost" href={sitePaths.studyCards}>
+        <a className="btn btn-ghost" href={sitePaths.studyCards}>
           Study Cards
-        </Link>
+        </a>
       ) : null}
     </div>
   );

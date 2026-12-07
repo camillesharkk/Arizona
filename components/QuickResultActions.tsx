@@ -99,7 +99,7 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
     </div>
     <ul className={styles.cards} role="list">
       {cards && <ActionCard question="Want to understand a topic better?" solution="Flip sample Study Cards or use the full deck with Pro.">
-        <Link className={secondary} href={cards} prefetch={false}>Explore study cards</Link>
+        <a className={secondary} href={cards}>Explore study cards</a>
       </ActionCard>}
       <ActionCard question="Want to revisit questions you’ve missed?"
         solution={signedIn ? "Use your Wrong Answers notebook to review saved mistakes as they accumulate." : "Sign in to review saved mistakes in your Wrong Answers notebook."}>
@@ -107,7 +107,7 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
       </ActionCard>
       {daily && <ActionCard question="Not sure what to study each day?"
         solution="Try one Daily Study sample. Pro unlocks your daily plan and scheduled reviews.">
-        <Link className={secondary} href={daily} prefetch={false}>Start Daily Study</Link>
+        <a className={secondary} href={daily}>Start Daily Study</a>
       </ActionCard>}
       {full && <ActionCard question="Ready for a longer practice session?"
         solution={full.locked ? "Additional comprehensive practice sessions require Pro after your included session." :
@@ -131,7 +131,7 @@ export function QuickResultActions({ diagnosis, ready = false, questionCount = 0
         </ActionCard>
         <ActionCard question="Want to see what other candidates are discussing?"
           solution="Read sample and public archive discussions. Pro unlocks the full community and replies.">
-          <Link className={secondary} href={community} prefetch={false}>Explore Community Insights</Link>
+          <a className={secondary} href={community}>Explore Community Insights</a>
         </ActionCard>
         {topicPractice && <ActionCard question="Want to practice one topic at a time?"
           solution="Choose a topic and work through focused practice questions.">

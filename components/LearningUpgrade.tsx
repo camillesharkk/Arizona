@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useId, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { paths } from "@/lib/paths";
 import { appendLearningReturn, upgradeLearningContext, type LearningFeature } from "@/lib/learning-upgrade";
 import { trackAnalyticsEvent } from "@/lib/analytics";
@@ -32,7 +32,16 @@ export function LearningUpgrade({ feature, stateCode = "AZ", title: customTitle,
   backLabel?: string;
 }) {
   const path = usePathname() ?? "/";
+  const query = useSearchParams().toString();
+  const [hash, setHash] = useState("");
   const titleId = useId();
+
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, [path, query]);
   const { title, description } = benefits[feature];
 
   useEffect(() => {
@@ -43,10 +52,9 @@ export function LearningUpgrade({ feature, stateCode = "AZ", title: customTitle,
     trackAnalyticsEvent("learning_sample_view", { feature, state: stateCode });
   }, [feature, path, stateCode]);
 
-  const context = upgradeLearningContext(feature, stateCode, returnTo ?? path);
-  const currentContext = () => upgradeLearningContext(feature, stateCode, returnTo ?? (location.pathname + location.search + location.hash));
-  const upgradeHref = (anchor: string, source = context) => appendLearningReturn(paths.pricing + anchor, source);
-  const signInHref = (source = context) => paths.login + "?next=" + encodeURIComponent(source?.returnTo ?? path);
+  const source = returnTo ?? (path + (query ? "?" + query : "") + hash);
+  const context = upgradeLearningContext(feature, stateCode, source);
+  const signInHref = paths.login + "?next=" + encodeURIComponent(context?.returnTo ?? path);
 
   return (
     <aside className="card" aria-labelledby={titleId}>
@@ -54,15 +62,12 @@ export function LearningUpgrade({ feature, stateCode = "AZ", title: customTitle,
       <p>{description} Full access requires Pro or Lifetime Pro.</p>
       <div className="row">
         {[["#pro-checkout", SITE_PRO_PRODUCT_CODE, "Upgrade to Pro"], ["#lifetime-checkout", LIFETIME_PRO_PRODUCT_CODE, "See Lifetime Pro"]].map(([anchor, product, label]) => (
-          <a className={anchor === "#pro-checkout" ? "btn btn-primary" : "btn btn-ghost"} key={product} href={upgradeHref(anchor)}
-            data-upgrade-source={feature} data-upgrade-feature={feature} data-upgrade-state={stateCode} data-upgrade-product={product}
-            onPointerDown={event => { event.currentTarget.href = upgradeHref(anchor, currentContext()); }}
-            onClick={event => { event.currentTarget.href = upgradeHref(anchor, currentContext()); }}>
+          <a className={anchor === "#pro-checkout" ? "btn btn-primary" : "btn btn-ghost"} key={product} href={appendLearningReturn(paths.pricing + anchor, context)}
+            data-upgrade-source={feature} data-upgrade-feature={feature} data-upgrade-state={stateCode} data-upgrade-product={product}>
             {label}
           </a>
         ))}
-        {signedOut && <a className="btn btn-ghost" href={signInHref()}
-          onClick={event => { event.currentTarget.href = signInHref(currentContext()); }}>Sign in</a>}
+        {signedOut && <a className="btn btn-ghost" href={signInHref}>Sign in</a>}
         {sampleHref && <a className="btn btn-ghost" href={sampleHref}>{sampleLabel}</a>}
         {onBack && <button className="btn btn-ghost" type="button" onClick={onBack}>{backLabel}</button>}
       </div>

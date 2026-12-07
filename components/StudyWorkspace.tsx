@@ -136,11 +136,11 @@ export function StudyWorkspace(props: Props) {
   function link(item: Item, selected = matches(pathname, item.href), href = item.href) {
     const offer = item.pro && !loading && !retryAccount && tier === "starter";
     const label = offer ? item.label + " (Pro, free sample available)" : item.label;
-    return <Link key={item.href} className="study-item" href={href} prefetch={false} title={label}
-      aria-current={selected ? "page" : undefined} aria-label={label}>
-      <Icon name={item.icon} /><span className="study-label">{item.label}</span>
-      {offer && <span className="study-pro-badge" aria-hidden="true">Pro</span>}
-    </Link>;
+    const attributes = { className: "study-item", href, title: label, "aria-current": selected ? "page" as const : undefined, "aria-label": label };
+    const content = <><Icon name={item.icon} /><span className="study-label">{item.label}</span>
+      {offer && <span className="study-pro-badge" aria-hidden="true">Pro</span>}</>;
+    if (item.pro || href === planHref) return <a key={item.href} {...attributes}>{content}</a>;
+    return <Link key={item.href} {...attributes} prefetch={false}>{content}</Link>;
   }
 
   const reviewHref = (href: string) => !loading && !retryAccount && !user && !inNotebook ? paths.login + "?next=" + encodeURIComponent(href) : href;

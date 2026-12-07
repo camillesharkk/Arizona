@@ -41,9 +41,9 @@ export function StudyGuide({ stateCode, title, lede, introduction, chapters, sit
       <p className="lede">{lede}</p>
       {introduction}
       <PrepCtas studyCards guide={false} pro={false} fullPractice={fullPracticeEnabled} sitePaths={sitePaths} fullExamLabel={fullExamLabel} />
-      <p className="notice" style={{ marginTop: 0 }}>
-        <WrongAnswersLink href={sitePaths.mistakes} stateCode={stateCode} />
-      </p>
+      <div className="row">
+        <WrongAnswersLink className="btn btn-ghost" href={sitePaths.mistakes} stateCode={stateCode} />
+      </div>
       <div className="grid grid-2" style={{ marginTop: 24 }}>
         <nav className="card toc" aria-label="Chapters">
           <h2>Chapters</h2>

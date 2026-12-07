@@ -54,8 +54,10 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro }: 
               <span className={styles.action}>{available ? "Practice topic" : "View topic access"} <span aria-hidden="true">→</span></span>
             </>
           );
+          const href = practiceHref + "?mode=practice&area=" + encodeURIComponent(topic.id);
           return <li key={topic.id}>
-            <Link prefetch={false} className={styles.card} href={`${practiceHref}?mode=practice&area=${encodeURIComponent(topic.id)}`}>{content}</Link>
+            {available ? <Link prefetch={false} className={styles.card} href={href}>{content}</Link>
+              : <a className={styles.card} href={href}>{content}</a>}
           </li>;
         })}
       </ul>
