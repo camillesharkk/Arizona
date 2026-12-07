@@ -655,7 +655,7 @@ export function rememberPendingCheckout(transactionId: string, productCode: Chec
       }));
     }
   } catch { /* payment must not depend on storage */ }
-  notifyCheckoutChange();
+  // The checkout completion callback wakes recovery; a created transaction is not a payment.
 }
 
 export function validCheckoutAttemptId(value: unknown): value is string {

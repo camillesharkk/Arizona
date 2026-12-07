@@ -1,0 +1,128 @@
+.buttonContent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+}
+
+.openingButton:global(.btn):disabled {
+  opacity: 1;
+  color: #fff;
+  background: #205741;
+  border-color: #205741;
+}
+
+.buttonSpinner:indeterminate,
+.waitRing {
+  appearance: none;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid #d9ebe0;
+  border-block-start-color: #174c36;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.buttonSpinner::-webkit-progress-bar { background: transparent; }
+.buttonSpinner::-webkit-progress-value { background: transparent; }
+.buttonSpinner::-moz-progress-bar { background: transparent; }
+
+.wait {
+  position: fixed;
+  z-index: 40;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1.65rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .65rem;
+  inline-size: min(24rem, calc(100% - 2rem));
+  padding: .95rem 1rem;
+  border: 1px solid #dce7ea;
+  border-radius: 1rem;
+  color: #1c332b;
+  background: #fcfeff;
+  box-shadow: 0 10px 28px #29466b20, inset 1px 1px 0 #fff;
+  pointer-events: none;
+}
+
+@supports (backdrop-filter: blur(10px)) {
+  .wait {
+    background: linear-gradient(140deg, #fff 18%, #f0faffdf 64%, #f5f2fee8);
+    backdrop-filter: blur(14px);
+  }
+}
+
+.waitRing {
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  margin-block-start: .1rem;
+  border-width: 0;
+  background: url("/checkout-wait-ring.png") center / contain no-repeat;
+}
+
+.title, .plan, .slow {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.title { font-size: 1rem; font-weight: 700; }
+.plan { color: #365448; font-size: .92rem; margin-block-start: .2rem; }
+.slow { color: #365448; font-size: .88rem; margin-block-start: .55rem; }
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  block-size: 1.5rem;
+  color: #174c36;
+}
+
+.dots i {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .buttonSpinner:indeterminate,
+  .waitRing {
+    animation: checkout-spin 1s linear 4;
+  }
+
+  .dots i {
+    animation: checkout-dot .9s ease-in-out 4;
+  }
+
+  .dots i:nth-child(2) { animation-delay: .12s; }
+  .dots i:nth-child(3) { animation-delay: .24s; }
+}
+
+@media (forced-colors: active) {
+  .wait {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .waitRing,
+  .buttonSpinner:indeterminate {
+    background: transparent;
+    border: 2px solid GrayText;
+    border-block-start-color: CanvasText;
+  }
+
+  .dots { color: CanvasText; }
+  .dots i { forced-color-adjust: none; }
+}
+
+@keyframes checkout-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes checkout-dot {
+  0%, 65%, 100% { transform: translateY(0); }
+  33% { transform: translateY(-3px); }
+}

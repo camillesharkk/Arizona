@@ -1,6 +1,6 @@
 "use client";
 
-import { getPaddleInstance, initializePaddle, type Environments, type Paddle, type PaddleEventData } from "@paddle/paddle-js";
+import { getPaddleInstance, type Environments, type Paddle, type PaddleEventData } from "@paddle/paddle-js";
 import { checkoutAttemptFor, notifyCheckoutChange, pauseClarityRecording, pendingAnalyticsCheckout, PRO_ITEM_ID, trackAnalyticsEvent, validCheckoutAttemptId } from "../analytics.ts";
 import { stateByCode } from "../states.ts";
 import { LIFETIME_PRO_PRODUCT_CODE } from "../pro-products.ts";
@@ -32,6 +32,7 @@ let paddleInit: Promise<Paddle | undefined> | null = null;
 export type PaddleCheckoutNotice = {
   name?: string;
   transactionId?: string;
+  checkoutId?: string;
   code?: string;
   detail?: string;
 };
@@ -52,6 +53,7 @@ function onPaddleCheckoutEvent(event: PaddleEventData) {
   const notice: PaddleCheckoutNotice = {
     name: event?.name,
     transactionId: event?.data?.transaction_id,
+    checkoutId: event?.data?.id,
     code: raw.code || raw.data?.code,
     detail: raw.detail || raw.data?.detail,
   };
@@ -84,29 +86,130 @@ function onPaddleCheckoutEvent(event: PaddleEventData) {
   });
 }
 
-export function loadBrowserPaddle(): Promise<Paddle | undefined> {
+const PADDLE_SCRIPT = "https://cdn.paddle.com/paddle/v2/paddle.js";
+
+/** A failed or timed-out script load can be retried in place. */
+function loadPaddleScript(warm: boolean): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = PADDLE_SCRIPT;
+    script.async = true;
+    if (warm) script.setAttribute("fetchpriority", "low");
+
+    const fail = () => {
+      window.clearTimeout(deadline);
+      script.remove();
+      reject(new Error("Paddle.js could not be loaded"));
+    };
+    const deadline = window.setTimeout(fail, 15_000);
+    script.addEventListener("error", fail, { once: true });
+    script.addEventListener("load", () => {
+      window.clearTimeout(deadline);
+      if (getPaddleInstance()) resolve();
+      else fail();
+    }, { once: true });
+    document.head.append(script);
+  });
+}
+
+export function loadBrowserPaddle(warm = false): Promise<Paddle | undefined> {
   const cfg = paddleBrowserConfig();
   if (!cfg.ok) return Promise.resolve(undefined);
-  const existing = getPaddleInstance();
-  const ready = existing
-    ? Promise.resolve(existing)
-    : (paddleInit ??= initializePaddle({
-        environment: cfg.environment,
-        token: cfg.token,
-        eventCallback: onPaddleCheckoutEvent,
-      }).then((paddle) => {
-        if (!paddle) paddleInit = null;
-        return paddle;
-      }, (error) => {
-        paddleInit = null;
-        throw error;
-      }));
-  return ready.then((paddle) => {
-    try {
-      paddle?.Update({ eventCallback: onPaddleCheckoutEvent });
-    } catch {
-      /* overlay can still open; checkout_open is skipped if Paddle never reports loaded */
+  paddleInit ??= (async () => {
+    if (!getPaddleInstance()) await loadPaddleScript(warm);
+    const paddle = getPaddleInstance();
+    if (!paddle) throw new Error("Paddle.js is unavailable");
+
+    if (paddle.Initialized) {
+      paddle.Update({ eventCallback: onPaddleCheckoutEvent });
+    } else {
+      paddle.Environment.set(cfg.environment);
+      paddle.Initialize({ token: cfg.token, eventCallback: onPaddleCheckoutEvent });
     }
     return paddle;
+  })().catch((error) => {
+    paddleInit = null;
+    throw error;
+  });
+  return paddleInit;
+}
+
+let previousCheckoutId: string | undefined;
+let activeOverlay = false;
+
+export type PaddleOverlayResult = "closed" | "completed" | "provider_error" | "unavailable";
+
+export async function showPaddleOverlay(
+  transactionId: string,
+  successUrl: string,
+  signal: AbortSignal,
+  onLoaded: () => void,
+  onPaymentStatus: (status: "completed" | "payment_error") => void,
+): Promise<PaddleOverlayResult> {
+  const instance = await loadBrowserPaddle();
+  signal.throwIfAborted();
+  if (!instance) return "unavailable";
+  if (activeOverlay) return "provider_error";
+  activeOverlay = true;
+
+  return new Promise((resolve, reject) => {
+    let loaded = false;
+    let completed = false;
+    let checkoutId: string | undefined;
+    const cleanup = () => {
+      activeOverlay = false;
+      if (checkoutId) previousCheckoutId = checkoutId;
+      stop();
+      signal.removeEventListener("abort", onAbort);
+    };
+    const close = () => {
+      try { instance.Checkout.close(); } catch { /* The frame may already be closed. */ }
+    };
+    const onAbort = () => {
+      cleanup();
+      close();
+      reject(signal.reason);
+    };
+    const stop = watchPaddleCheckout((event) => {
+      if (event.transactionId && event.transactionId !== transactionId) return;
+      if (event.checkoutId && checkoutId && event.checkoutId !== checkoutId) return;
+      switch (event.name) {
+        case "checkout.loaded":
+          if (loaded || event.transactionId !== transactionId) return;
+          loaded = true;
+          checkoutId = event.checkoutId;
+          onLoaded();
+          break;
+        case "checkout.completed":
+          if (event.transactionId !== transactionId) return;
+          completed = true;
+          onPaymentStatus("completed");
+          break;
+        case "checkout.closed":
+          if (event.transactionId !== transactionId) return;
+          if (!loaded && event.checkoutId && event.checkoutId === previousCheckoutId) return;
+          cleanup();
+          resolve(completed ? "completed" : "closed");
+          break;
+        case "checkout.error":
+        case "checkout.failed":
+          cleanup();
+          close();
+          resolve("provider_error");
+          break;
+        case "checkout.payment.failed":
+        case "checkout.payment.error":
+          onPaymentStatus("payment_error");
+          break;
+      }
+    });
+    signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      instance.Checkout.open({ transactionId, settings: { ...PADDLE_OVERLAY_SETTINGS, successUrl } });
+    } catch (error) {
+      cleanup();
+      close();
+      reject(error);
+    }
   });
 }

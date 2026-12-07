@@ -11,6 +11,8 @@ import { fetchAccount } from "@/lib/client-account";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
+import styles from "./CheckoutProgress.module.css";
 import { EnglishForm } from "@/components/EnglishForm";
 import { appendLearningReturn, learningReturn, rememberLearningReturn, type LearningReturn } from "@/lib/learning-upgrade";
 import { paths } from "@/lib/paths";
@@ -25,6 +27,7 @@ import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
 import { formatUsd } from "@/lib/pricing/money";
 import { pauseClarityRecording, pendingAnalyticsCheckout, rememberCheckoutAttempt, shouldSendProductAnalytics, type CheckoutAttempt, PRO_ITEM_ID, rememberPendingCheckout, rememberUpgradeSource, trackAnalyticsEvent, trackBeginCheckout, type CheckoutProductCode } from "@/lib/analytics";
 import { paddleCheckoutFallback, paddleSuccessUrl } from "@/lib/billing/paddle-public";
+import { CHECKOUT_TIMEOUT_MS, untilCheckoutAbort } from "@/lib/billing/checkout-progress";
 
 type Breakdown = {
   listPriceCents: number;
@@ -60,6 +63,21 @@ type Preview = {
 };
 
 const DISMISS_KEY = "az-newcomer-reminder-dismissed";
+type CheckoutPhase = "idle" | "opening" | "preparing" | "slow" | "open";
+type RetryQuote = { quoteId: string; applyCredit: boolean; breakdown: Breakdown };
+type CheckoutResponse = {
+  transactionId?: string;
+  quoteId?: string;
+  checkoutUrl?: string | null;
+  successOrigin?: string;
+  resumeOnPaymentLink?: boolean;
+  url?: string;
+  error?: string;
+  productCode?: string;
+  finalPriceCents?: number;
+  paymentPending?: boolean;
+};
+let currentCheckout: AbortController | undefined;
 
 function formatRemaining(ms: number) {
   if (ms <= 0) return "expired";
@@ -104,33 +122,44 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   const [err, setErr] = useState("");
   const [checkoutNote, setCheckoutNote] = useState("");
   const [priceChanged, setPriceChanged] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<CheckoutPhase>("idle");
+  const [retryCheckout, setRetryCheckout] = useState(false);
+  const [checkoutPrice, setCheckoutPrice] = useState("");
+  const [pricedCredit, setPricedCredit] = useState<boolean | null>(null);
+  const [priceRevision, setPriceRevision] = useState(0);
+  const busy = phase !== "idle" && phase !== "open";
   const [now, setNow] = useState(() => Date.now());
   const [dismissed, setDismissed] = useState(false);
   const [hideModal, setHideModal] = useState(false);
-  const submitting = useRef(false);
-  const stopLifetimeWatch = useRef<() => void>(() => undefined);
+  const checkoutRun = useRef<AbortController>(null);
+  const retryQuote = useRef<RetryQuote>(null);
+  const refreshedExpiry = useRef<string | null>(null);
   const policyId = useId();
   const unavailableId = useId();
-  useEffect(() => () => stopLifetimeWatch.current(), []);
+  const retryErrorId = useId();
+  useEffect(() => () => checkoutRun.current?.abort(), []);
 
-  const load = useCallback(async (credit: boolean) => {
-    const me = await fetchAccount().then((r) => {
-      if (!r.ok) throw new Error("Account unavailable");
-      return r.json();
-    });
+  const loadAccount = useCallback(async (signal?: AbortSignal) => {
+    const response = await fetchAccount({ signal });
+    if (!response.ok) throw new Error("Account unavailable");
+    const me = await response.json();
+    signal?.throwIfAborted();
+    setSignedIn(Boolean(me.user));
+    setOwnsLifetime(me.user?.lifetimePro === true || me.lifetimePro === true);
     if (!me.user) {
-      setSignedIn(false);
+      retryQuote.current = null;
       setPreview(null);
-      setOwnsLifetime(false);
-      return;
     }
-    setSignedIn(true);
-    const owned = me.user.lifetimePro === true || me.lifetimePro === true;
-    setOwnsLifetime(owned);
-    if (owned || (lifetime && !checkoutAvailable)) return;
-    const res = await fetch(`/api/pricing/preview/?applyCredit=${credit ? "1" : "0"}&productCode=${productCode}`, { cache: "no-store" });
+  }, []);
+
+  const loadPrice = useCallback(async (credit: boolean, signal?: AbortSignal) => {
+    const deadline = AbortSignal.timeout(15_000);
+    const res = await fetch(`/api/pricing/preview/?applyCredit=${credit ? "1" : "0"}&productCode=${productCode}`, {
+      cache: "no-store",
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    });
     const data: Preview & { error?: string } = await res.json();
+    signal?.throwIfAborted();
     if (lifetime && data.error === "LIFETIME_PRODUCT_UNAVAILABLE") {
       setCheckoutClosed(true);
       return;
@@ -139,7 +168,20 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
       throw new Error("Price unavailable");
     }
     setPreview(data);
-  }, [checkoutAvailable, lifetime, productCode]);
+    setPricedCredit(credit);
+  }, [lifetime, productCode]);
+
+  function showInfoError() {
+    setErr("Checkout information couldn't be loaded. Please try again.");
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadAccount(controller.signal).catch(() => {
+      if (!controller.signal.aborted) showInfoError();
+    });
+    return () => controller.abort();
+  }, [loadAccount]);
 
   useEffect(() => {
     if (lifetime) {
@@ -150,8 +192,19 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   }, [lifetime]);
 
   useEffect(() => {
-    void load(applyCredit).catch(() => setErr("Checkout information couldn't be loaded. Please try again."));
-  }, [applyCredit, load]);
+    if (!signedIn || ownsLifetime || !checkoutAvailable) return;
+    const controller = new AbortController();
+    void loadPrice(applyCredit, controller.signal).catch(() => {
+      if (!controller.signal.aborted) showInfoError();
+    });
+    return () => controller.abort();
+  }, [applyCredit, checkoutAvailable, loadPrice, ownsLifetime, priceRevision, signedIn]);
+
+  useEffect(() => {
+    if (!signedIn || ownsLifetime || !checkoutAvailable || checkoutClosed) return;
+    // Use the shared initialization promise so multiple pricing cards only warm Paddle once.
+    void import("@/lib/billing/paddle-browser").then(({ loadBrowserPaddle }) => loadBrowserPaddle(true)).catch(() => undefined);
+  }, [checkoutAvailable, checkoutClosed, ownsLifetime, signedIn]);
 
   useEffect(() => {
     if (lifetime) return;
@@ -166,190 +219,210 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   }, [preview, now]);
 
   useEffect(() => {
-    if (preview?.breakdown.newcomerEligible && remainingMs <= 0) {
-      void load(applyCredit).catch(() => undefined);
-    }
-  }, [remainingMs, preview, applyCredit, load]);
-
-  async function openPaddleOverlay(transactionId: string, successOrigin: string) {
-    const {
-      PADDLE_OVERLAY_SETTINGS,
-      loadBrowserPaddle,
-      paddleBrowserConfig,
-      watchPaddleCheckout,
-    } = await import("@/lib/billing/paddle-browser");
-    const cfg = paddleBrowserConfig();
-    if (!cfg.ok) return { ok: false as const, error: "PADDLE_CLIENT_UNAVAILABLE" };
-    pauseClarityRecording();
-    const paddle = await loadBrowserPaddle().catch(() => undefined);
-    if (!paddle) return { ok: false as const, error: "PADDLE_CLIENT_UNAVAILABLE" };
-    if (lifetime) {
-      stopLifetimeWatch.current();
-      setCheckoutNote("");
-      stopLifetimeWatch.current = watchPaddleCheckout((event) => {
-        if (event.transactionId && event.transactionId !== transactionId) return;
-        if (event.name === "checkout.completed") {
-          setCheckoutNote("Payment submitted. Waiting for confirmation.");
-          stopLifetimeWatch.current();
-        } else if (event.name === "checkout.closed") {
-          setCheckoutNote("Checkout closed. You can continue the same checkout.");
-          stopLifetimeWatch.current();
-        } else if (event.name === "checkout.error" || event.name === "checkout.payment.failed" || event.name === "checkout.payment.error") {
-          setCheckoutNote("Checkout reported a payment error. You can retry the same checkout.");
-        }
-      });
-    }
-    return await new Promise<{ ok: true } | { ok: false; error: string }>((resolve) => {
-      let settled = false;
-      let timer: number | undefined;
-      const finish = (result: { ok: true } | { ok: false; error: string }) => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        stop();
-        resolve(result);
-      };
-      const stop = watchPaddleCheckout((event) => {
-        if (event.transactionId && event.transactionId !== transactionId) return;
-        if (event.name === "checkout.loaded" && event.transactionId === transactionId) finish({ ok: true });
-        else if (event.name === "checkout.closed" && event.transactionId === transactionId) finish({ ok: true });
-        else if (event.name === "checkout.error") {
-          finish({ ok: false, error: event.transactionId ? "CHECKOUT_REPORTED_ERROR" : "CHECKOUT_OPEN_FAILED" });
-        }
-      });
-      timer = window.setTimeout(() => finish({ ok: false, error: "CHECKOUT_OPEN_FAILED" }), 8000);
-      try {
-        paddle.Checkout.open({
-          transactionId,
-          settings: {
-            ...PADDLE_OVERLAY_SETTINGS,
-            successUrl: appendLearningReturn(paddleSuccessUrl(successOrigin, lifetime, transactionId), learning),
-          },
-        });
-      } catch {
-        finish({ ok: false, error: "CHECKOUT_OPEN_FAILED" });
-      }
-    });
-  }
-
-  async function finishPaddle(
-    data: { transactionId?: string; checkoutUrl?: string | null; successOrigin?: string; resumeOnPaymentLink?: boolean; url?: string; error?: string; productCode?: string; finalPriceCents?: number; paymentPending?: boolean },
-    breakdown: { finalPriceCents?: number; newcomerApplied?: boolean; referralApplied?: boolean; creditApplied?: boolean } | null,
-    attempt: CheckoutAttempt
-  ) {
-    if (data.error === "lifetime_already_owned") {
-      await load(false);
-      return;
-    }
-    if (data.error === "LIFETIME_PRODUCT_UNAVAILABLE") {
-      setCheckoutClosed(true);
-      return;
-    }
-    if (data.error === "PRICE_CHANGED") {
-      setPriceChanged(true);
-      await load(applyCredit);
-      return;
-    }
-    if (data.transactionId) {
-      const successOrigin = data.successOrigin ?? window.location.origin;
-      if (lifetime && (data.productCode !== productCode || data.finalPriceCents !== LIFETIME_TOTAL_CENTS || !/^txn_[a-z0-9]+$/i.test(data.transactionId))) throw new Error("Checkout mismatch");
-      if (lifetime && data.paymentPending) {
-        rememberPendingCheckout(data.transactionId, productCode);
-        window.location.assign(appendLearningReturn(paddleSuccessUrl(successOrigin, true, data.transactionId), learning));
-        return;
-      }
-      const amount = data.finalPriceCents ?? breakdown?.finalPriceCents;
-      const boundAttempt = { ...attempt, value: amount == null ? attempt.value : amount / 100 };
-      rememberCheckoutAttempt(data.transactionId, boundAttempt);
-      trackBeginCheckout(breakdown, data.transactionId, productCode);
-      if (lifetime) setHasPendingLifetime(true);
-      const fallback = paddleCheckoutFallback(
-        data.checkoutUrl, data.transactionId, window.location.host, lifetime, data.resumeOnPaymentLink,
-      );
-      if (fallback) {
-        window.location.assign(appendLearningReturn(fallback, learning));
-        return;
-      }
-      const overlay = await openPaddleOverlay(data.transactionId, successOrigin).catch(() => ({ ok: false as const, error: "PADDLE_CLIENT_UNAVAILABLE" }));
-      if (overlay.ok) return;
-      if (overlay.error !== "CHECKOUT_REPORTED_ERROR") trackAnalyticsEvent(
-        overlay.error === "PADDLE_CLIENT_UNAVAILABLE" ? "checkout_init_failed" : "checkout_load_failed",
-        { ...boundAttempt, transaction_id: data.transactionId },
-      );
-      if (lifetime) stopLifetimeWatch.current();
-      setErr("Checkout couldn't be opened. Please try again.");
-      return;
-    }
-    if (lifetime || !data.url) {
-      trackAnalyticsEvent("checkout_init_failed", attempt);
-      setErr(
-        data.error === "checkout_in_progress"
-          ? "Checkout is already starting. Please try again to continue."
-          : "Checkout couldn't be started. Please try again."
-      );
-      return;
-    }
-    trackBeginCheckout(breakdown, undefined, productCode);
-    window.location.href = data.url;
-  }
+    const expiry = preview?.breakdown.newcomerExpiresAt;
+    if (phase !== "idle" || !expiry || !preview?.breakdown.newcomerEligible || remainingMs > 0 || expiry === refreshedExpiry.current) return;
+    refreshedExpiry.current = expiry;
+    setPriceRevision((revision) => revision + 1);
+  }, [phase, remainingMs, preview]);
 
   async function go(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!policy || submitting.current || signedIn !== true || ownsLifetime || !checkoutAvailable || checkoutClosed || (lifetime && !preview)) return;
-    submitting.current = true;
-    rememberLearningReturn(learning);
-    if (learning) rememberUpgradeSource(learning.feature, learning.feature, learning.state);
+    if (!policy || currentCheckout || signedIn !== true || ownsLifetime || !checkoutAvailable || checkoutClosed || !preview || pricedCredit !== applyCredit) return;
+    let attemptId: string;
+    try {
+      attemptId = crypto.randomUUID();
+    } catch {
+      setRetryCheckout(true);
+      setErr("Checkout couldn't be started. Please try again.");
+      return;
+    }
+    const run = new AbortController();
+    const { signal } = run;
+    currentCheckout = run;
+    checkoutRun.current = run;
+    const startedAt = performance.now();
+    let orderAt: number | undefined;
+    let result = "order_error";
+    let loaded = false;
+    let abortStage = "order";
+    setPhase("opening");
+    setErr("");
+    setRetryCheckout(false);
+    setPriceChanged(false);
+    setCheckoutNote("");
+    setCheckoutPrice(formatUsd(preview.breakdown.finalPriceCents));
+    const preparing = window.setTimeout(() => setPhase("preparing"), 1_000);
+    const slow = window.setTimeout(() => setPhase("slow"), 8_000);
+    const deadline = window.setTimeout(() => run.abort(new DOMException("Checkout took too long", "TimeoutError")), CHECKOUT_TIMEOUT_MS);
+    const stopWaiting = () => {
+      window.clearTimeout(preparing);
+      window.clearTimeout(slow);
+      window.clearTimeout(deadline);
+    };
+
     const attempt: CheckoutAttempt = {
-      checkout_attempt_id: crypto.randomUUID(),
+      checkout_attempt_id: attemptId,
       product_code: productCode,
       plan: lifetime ? "lifetime" : "pro",
       state: learning?.state ?? sourceState,
       feature: learning?.feature,
-      value: (preview?.breakdown.finalPriceCents ?? (lifetime ? LIFETIME_TOTAL_CENTS : STANDARD_PRICE_CENTS)) / 100,
+      value: preview.breakdown.finalPriceCents / 100,
       currency: "USD",
     };
-    trackAnalyticsEvent("checkout_click", { ...attempt, entry_point: learning?.feature ?? "pricing" });
-    setBusy(true);
-    setErr("");
-    setPriceChanged(false);
-    try {
-      const quoteRes = await fetch("/api/pricing/quote/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productCode, applyCredit: !lifetime && applyCredit, policyAccepted: true }),
+    const recordTiming = (outcome: string, end = performance.now()) => {
+      trackAnalyticsEvent("checkout_timing", {
+        ...attempt,
+        checkout_result: outcome,
+        checkout_stage: abortStage,
+        click_to_order_ms: orderAt === undefined ? undefined : Math.round(orderAt - startedAt),
+        order_to_loaded_ms: loaded && orderAt !== undefined ? Math.round(end - orderAt) : undefined,
+        click_to_loaded_ms: loaded ? Math.round(end - startedAt) : undefined,
+        checkout_elapsed_ms: Math.round(end - startedAt),
       });
-      const quote = await quoteRes.json();
-      if (!quoteRes.ok) {
-        if (quoteRes.status === 401) setSignedIn(false);
-        else await finishPaddle(quote, null, attempt);
+    };
+    trackAnalyticsEvent("checkout_click", { ...attempt, entry_point: learning?.feature ?? "pricing" });
+
+    async function handleFailure(data: CheckoutResponse, status: number) {
+      if (status === 401) {
+        retryQuote.current = null;
+        setSignedIn(false);
         return;
       }
-      if (lifetime && quote.breakdown?.finalPriceCents !== LIFETIME_TOTAL_CENTS) throw new Error("Checkout price mismatch");
-      const createCheckout = () => fetch("/api/billing/checkout/", {
+      if (data.error === "lifetime_already_owned") {
+        retryQuote.current = null;
+        setOwnsLifetime(true);
+        return;
+      }
+      if (data.error === "LIFETIME_PRODUCT_UNAVAILABLE") {
+        retryQuote.current = null;
+        setCheckoutClosed(true);
+        return;
+      }
+      if (data.error === "PRICE_CHANGED" || data.error === "expired" || data.error === "quote_not_found") {
+        retryQuote.current = null;
+        setPriceChanged(data.error === "PRICE_CHANGED");
+        if (data.error !== "PRICE_CHANGED") setErr("Your checkout session expired. Please try again.");
+        setRetryCheckout(true);
+        await loadPrice(applyCredit, signal);
+        return;
+      }
+      setRetryCheckout(true);
+      if (data.error === "checkout_in_progress" || data.error === "promotion_checkout_in_progress") {
+        setErr("Checkout is still being prepared. Please try again in a moment.");
+      } else {
+        setErr("Checkout couldn't be started. Please try again.");
+      }
+    }
+
+    try {
+      rememberLearningReturn(learning);
+      if (learning) rememberUpgradeSource(learning.feature, learning.feature, learning.state);
+      const credit = !lifetime && applyCredit;
+      let quote = retryQuote.current;
+      if (!quote || quote.applyCredit !== credit) {
+        const quoteRes = await fetch("/api/pricing/quote/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal,
+          body: JSON.stringify({ productCode, applyCredit: credit, policyAccepted: true }),
+        });
+        const data = await quoteRes.json();
+        if (!quoteRes.ok) return await handleFailure(data, quoteRes.status);
+        quote = { quoteId: data.quoteId, breakdown: data.breakdown, applyCredit: credit };
+        retryQuote.current = quote;
+      }
+      if (lifetime && quote.breakdown.finalPriceCents !== LIFETIME_TOTAL_CENTS) throw new Error("Checkout price mismatch");
+      setCheckoutPrice(formatUsd(quote.breakdown.finalPriceCents));
+
+      const res = await fetch("/api/billing/checkout/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal,
         body: JSON.stringify({ quoteId: quote.quoteId, sourceState,
           checkoutAttemptId: shouldSendProductAnalytics() ? attempt.checkout_attempt_id : undefined }),
       });
-      let res = await createCheckout();
-      let data = await res.json();
-      if (res.status === 409 && data.error === "promotion_checkout_in_progress") {
-        trackAnalyticsEvent("checkout_init_failed", attempt);
-        setErr("A checkout with this one-time discount is already open. Continue the existing checkout or contact support.");
+      const data: CheckoutResponse = await res.json();
+      orderAt = performance.now();
+      if (!res.ok) return await handleFailure(data, res.status);
+      if (!data.transactionId) {
+        if (lifetime || !data.url) throw new Error("Checkout missing");
+        trackBeginCheckout(quote.breakdown, undefined, productCode);
+        result = "redirected";
+        window.location.assign(data.url);
         return;
       }
-      if (res.status === 409 && data.error === "checkout_in_progress") {
-        res = await createCheckout();
-        data = await res.json();
+
+      const transactionId = data.transactionId;
+      const successOrigin = data.successOrigin ?? window.location.origin;
+      if (lifetime && (data.productCode !== productCode || data.finalPriceCents !== LIFETIME_TOTAL_CENTS || !/^txn_[a-z0-9]+$/i.test(transactionId))) throw new Error("Checkout mismatch");
+      if (data.quoteId && data.quoteId !== quote.quoteId) {
+        // The provider can resume an existing binding. Let the API check that quote's real expiry.
+        retryQuote.current = { ...quote, quoteId: data.quoteId };
       }
-      if (res.status === 401) setSignedIn(false);
-      else await finishPaddle(data, quote.breakdown, attempt);
+      if (lifetime && data.paymentPending) {
+        rememberPendingCheckout(transactionId, productCode);
+        result = "payment_pending";
+        window.location.assign(appendLearningReturn(paddleSuccessUrl(successOrigin, true, transactionId), learning));
+        return;
+      }
+      const amount = data.finalPriceCents ?? quote.breakdown.finalPriceCents;
+      setCheckoutPrice(formatUsd(amount));
+      rememberCheckoutAttempt(transactionId, { ...attempt, value: amount / 100 });
+      trackBeginCheckout({ ...quote.breakdown, finalPriceCents: amount }, transactionId, productCode);
+      if (lifetime) setHasPendingLifetime(true);
+      const fallback = paddleCheckoutFallback(data.checkoutUrl, transactionId, window.location.host, lifetime, data.resumeOnPaymentLink);
+      if (fallback) {
+        result = "redirected";
+        window.location.assign(appendLearningReturn(fallback, learning));
+        return;
+      }
+
+      abortStage = "paddle";
+      pauseClarityRecording();
+      const successUrl = appendLearningReturn(paddleSuccessUrl(successOrigin, lifetime, transactionId), learning);
+      const overlay = await untilCheckoutAbort(
+        import("@/lib/billing/paddle-browser").then(({ showPaddleOverlay }) => showPaddleOverlay(
+          transactionId, successUrl, signal,
+          () => {
+            loaded = true;
+            stopWaiting();
+            setPhase("open");
+            recordTiming("loaded");
+          },
+          (status) => {
+            if (status === "completed") {
+              retryQuote.current = null;
+              setCheckoutNote("Payment submitted. Waiting for confirmation.");
+            } else if (lifetime) {
+              setCheckoutNote("Checkout reported a payment error. You can retry in checkout.");
+            }
+          },
+        )),
+        signal,
+      );
+      result = overlay;
+      if (overlay === "closed") {
+        if (lifetime) setCheckoutNote("Checkout closed. You can continue the same checkout.");
+      } else if (overlay === "provider_error" || overlay === "unavailable") {
+        if (overlay === "unavailable") trackAnalyticsEvent("checkout_init_failed", attempt);
+        setRetryCheckout(true);
+        setErr("Checkout couldn't be opened. Please try again.");
+      }
     } catch {
-      trackAnalyticsEvent("checkout_init_failed", attempt);
-      setErr("Checkout couldn't be started. Please try again.");
+      if (signal.aborted && signal.reason?.name !== "TimeoutError") {
+        result = "abandoned";
+        return;
+      }
+      result = signal.aborted ? "timeout" : (abortStage === "paddle" ? "paddle_error" : "order_error");
+      trackAnalyticsEvent(abortStage === "paddle" ? "checkout_load_failed" : "checkout_init_failed", attempt);
+      setRetryCheckout(true);
+      setErr(signal.aborted ? "Checkout took too long to open. Please try again." : "Checkout couldn't be opened. Please try again.");
     } finally {
-      submitting.current = false;
-      setBusy(false);
+      stopWaiting();
+      if (!loaded && result !== "abandoned") recordTiming(result);
+      if (currentCheckout === run) currentCheckout = undefined;
+      if (checkoutRun.current === run) checkoutRun.current = null;
+      if (result !== "abandoned") setPhase("idle");
     }
   }
 
@@ -360,6 +433,10 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
   const unavailable = lifetime && (!checkoutAvailable || checkoutClosed);
   const checkoutLabel = lifetime ? `${hasPendingLifetime ? "Continue Checkout" : "Get Lifetime Pro"} — ${ctaPrice}` : `Get 60-Day Pro — ${ctaPrice}`;
   const showCheckoutForm = !isGuest && !unavailable && !ownsLifetime;
+  const priceReady = Boolean(preview && pricedCredit === applyCredit);
+  const showWait = phase === "preparing" || phase === "slow";
+  const planName = lifetime ? "Lifetime Pro" : "60-Day Pro";
+  const waitingLonger = "This is taking longer than usual. Please wait a moment.";
   const savingsCents = b ? b.listPriceCents - b.finalPriceCents : 0;
   const showSave = !isGuest && Boolean(b) && savingsCents > 0;
   const showNewcomerPromo = Boolean(signedIn && b?.newcomerApplied && !dismissed);
@@ -370,7 +447,8 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
     <div className="pricing-buy clarity-mask">
       {!lifetime && signedIn && (preview?.referralCredits.available || 0) > 0 && (preview?.referralCredits.maxApplicable || 0) > 0 && (
         <label className="notice credit-apply">
-          <input type="checkbox" checked={applyCredit} onChange={(e) => setApplyCredit(e.target.checked)} />{" "}
+          <input type="checkbox" checked={applyCredit} disabled={phase !== "idle"}
+            onChange={(e) => setApplyCredit(e.target.checked)} />{" "}
           You have {preview?.referralCredits.available} Referral Credit
           {(preview?.referralCredits.available || 0) === 1 ? "" : "s"} available. Apply{" "}
           {b?.creditApplied && b.creditsAppliedCount
@@ -480,6 +558,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
                   ? "Check the box to accept the Lifetime Pro exam guarantee terms before continuing."
                   : "Check the box to confirm you understand the refund and promotion terms before continuing."}
                 checked={policy}
+                disabled={phase !== "idle"}
                 onChange={(e) => setPolicy(e.target.checked)}
               />
               <span>
@@ -488,28 +567,54 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
               </span>
             </div>
           )}
-          <button className="btn btn-primary pricing-cta" type="submit" disabled={busy || signedIn !== true || (lifetime && !preview)}>
-            {busy ? "Working…" : ctaLabel || checkoutLabel}
+          <button
+            className={["btn btn-primary pricing-cta", busy && styles.openingButton].filter(Boolean).join(" ")}
+            type="submit"
+            aria-label={busy ? "Opening checkout…" : undefined}
+            disabled={phase !== "idle" || signedIn !== true || !priceReady}
+            aria-describedby={retryCheckout && err ? retryErrorId : undefined}
+          >
+            {busy ? <span className={styles.buttonContent}>
+              <progress className={styles.buttonSpinner} aria-label="Checkout loading" />
+              Opening checkout…
+            </span> : retryCheckout ? "Try again" : ctaLabel || checkoutLabel}
           </button>
+          {retryCheckout && err && <p className="notice" id={retryErrorId} role="alert">{err}</p>}
         </EnglishForm>
+      )}
+      <div className="visually-hidden" role="status">
+        {phase === "opening" ? "Opening checkout…" : showWait ? (
+          phase === "slow" ? waitingLonger : `Preparing your checkout. ${planName}, ${checkoutPrice}.`
+        ) : null}
+      </div>
+      {showWait && createPortal(
+        <div className={styles.wait} aria-hidden="true">
+          <span className={styles.waitRing} />
+          <div>
+            <p className={styles.title}>Preparing your checkout</p>
+            <p className={styles.plan}>{planName} <span>·</span> <strong>{checkoutPrice}</strong></p>
+            {phase === "slow" && <p className={styles.slow}>{waitingLonger}</p>}
+          </div>
+          <span className={styles.dots}><i /><i /><i /></span>
+        </div>,
+        document.body,
       )}
       {belowCta}
       <p className="notice">
         <Link href={paths.contact}>Contact support</Link>
       </p>
       <div role="status">
-        {busy && <span className="visually-hidden">Preparing secure checkout.</span>}
         {priceChanged && <p className="notice">Your available price has changed.</p>}
         {checkoutNote && <p className="notice" role="status">{checkoutNote}</p>}
         {learning && <p><Link href={learning.returnTo}>Return to your sample</Link></p>}
-        {err && (
+        {err && !retryCheckout && (
           <p className="notice">
             {err}{" "}
-            {(signedIn === null || (lifetime && !preview)) && (
+            {(signedIn === null || (signedIn && !priceReady)) && (
               <button className="link-button" type="button" onClick={() => {
                 setErr("");
-                void load(applyCredit).catch(() => setErr("Checkout information couldn't be loaded. Please try again."));
-              }}>Retry</button>
+                void (signedIn ? loadPrice(applyCredit) : loadAccount()).catch(showInfoError);
+              }}>Try again</button>
             )}
           </p>
         )}

@@ -1,6 +1,6 @@
 import { hasUnconfirmedPendingPurchase, recoverPendingPurchase } from "./analytics.ts";
 
-/** Starts at mount, on checkout creation/completion, and when the user returns. */
+/** Starts at mount, on checkout completion, and when the user returns. */
 export function observePendingPurchases() {
   let stopped = false;
   let inFlight = false;
