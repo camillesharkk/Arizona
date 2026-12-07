@@ -525,7 +525,7 @@ export function resetAnalyticsDedupe(store: Map<string, number> = recentEvents) 
 }
 
 function dedupeKey(name: string, params: Record<string, string | number | boolean>) {
-  return [name, params.page_path, params.mode, params.product_code, params.entry_point, params.transaction_id, params.article_id, params.entry_placement, params.attempt_ref].join("|");
+  return [name, params.page_path, params.mode, params.product_code, params.entry_point, params.transaction_id, params.article_id, params.entry_placement, params.attempt_ref, params.checkout_attempt_id].join("|");
 }
 
 const ARTICLE_ENTRY_KEY = "np_article_entry";

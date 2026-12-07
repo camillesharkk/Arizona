@@ -242,6 +242,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
     checkoutRun.current = run;
     const startedAt = performance.now();
     let orderAt: number | undefined;
+    let paddleReadyAt: number | undefined;
     let result = "order_error";
     let loaded = false;
     let abortStage = "order";
@@ -275,6 +276,9 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
         checkout_result: outcome,
         checkout_stage: abortStage,
         click_to_order_ms: orderAt === undefined ? undefined : Math.round(orderAt - startedAt),
+        click_to_paddle_ready_ms: paddleReadyAt === undefined ? undefined : Math.round(paddleReadyAt - startedAt),
+        order_to_paddle_ready_ms: paddleReadyAt === undefined || orderAt === undefined ? undefined : Math.round(paddleReadyAt - orderAt),
+        paddle_ready_to_loaded_ms: loaded && paddleReadyAt !== undefined ? Math.round(end - paddleReadyAt) : undefined,
         order_to_loaded_ms: loaded && orderAt !== undefined ? Math.round(end - orderAt) : undefined,
         click_to_loaded_ms: loaded ? Math.round(end - startedAt) : undefined,
         checkout_elapsed_ms: Math.round(end - startedAt),
@@ -397,6 +401,7 @@ export function CheckoutButton({ belowCta, ctaLabel, productCode = PRO_ITEM_ID, 
               setCheckoutNote("Checkout reported a payment error. You can retry in checkout.");
             }
           },
+          () => { paddleReadyAt = performance.now(); },
         )),
         signal,
       );

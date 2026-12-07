@@ -51,6 +51,14 @@ test("first page and product events survive a delayed Google script, configured 
   assert.equal(commands().filter((row) => row[0] === "config").length, 1);
 });
 
+test("checkout timing retains two fast opens for different checkout attempts", () => {
+  const first = { checkout_attempt_id: "attempt_1", checkout_result: "loaded", order_to_paddle_ready_ms: 500 };
+  analytics.trackAnalyticsEvent("checkout_timing", first);
+  analytics.trackAnalyticsEvent("checkout_timing", first);
+  analytics.trackAnalyticsEvent("checkout_timing", { ...first, checkout_attempt_id: "attempt_2", order_to_paddle_ready_ms: 0 });
+  assert.deepEqual(events("checkout_timing").map(event => event.order_to_paddle_ready_ms), [500, 0]);
+});
+
 test("checkout emits the standard ecommerce event with items, while preserving the old event", () => {
   assert.equal(typeof analytics.trackBeginCheckout, "function");
   analytics.trackBeginCheckout({ finalPriceCents: 1999, newcomerApplied: true }, "txn_test123");

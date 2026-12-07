@@ -145,6 +145,7 @@ export async function showPaddleOverlay(
   signal: AbortSignal,
   onLoaded: () => void,
   onPaymentStatus: (status: "completed" | "payment_error") => void,
+  onReady?: () => void,
 ): Promise<PaddleOverlayResult> {
   const instance = await loadBrowserPaddle();
   signal.throwIfAborted();
@@ -205,6 +206,7 @@ export async function showPaddleOverlay(
     });
     signal.addEventListener("abort", onAbort, { once: true });
     try {
+      onReady?.();
       instance.Checkout.open({ transactionId, settings: { ...PADDLE_OVERLAY_SETTINGS, successUrl } });
     } catch (error) {
       cleanup();
