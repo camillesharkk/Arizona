@@ -16,7 +16,7 @@ export function pathState(pathname: string): LiveCode | null {
   const free = freeStateCatalog.find(([, , slug]) => path === `/${slug}` || path.startsWith(`/${slug}/`));
   if (free) return free[0];
   if (path === "/indiana" || path.startsWith("/indiana/") || path.startsWith("/preview/indiana")) return "IN";
-  if (path === "/" || (isComingSoonPath(path) && !path.startsWith("/north-carolina"))) return null;
+  if (path === "/" || /^\/(?:canada(?:\/|$)|us\/notary(?:\/|$))/.test(path) || (isComingSoonPath(path) && !path.startsWith("/north-carolina"))) return null;
   if (path.startsWith("/api") || path.startsWith("/admin")) return null;
   if (isCaliforniaPath(path)) return "CA";
   if (isHawaiiPath(path)) return "HI";
@@ -38,7 +38,7 @@ export function parseStateCookie(value: string | undefined | null): LiveCode | n
 /** A state page wins. Otherwise use the saved choice. */
 export function resolveState(pathname: string, saved: LiveCode | null): LiveCode | null {
   const path = pathname.split(/[?#]/)[0] || "/";
-  if (path === "/") return null;
+  if (path === "/" || /^\/(?:canada(?:\/|$)|us\/notary(?:\/|$))/.test(path)) return null;
   return pathState(pathname) ?? saved;
 }
 

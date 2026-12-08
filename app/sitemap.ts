@@ -1,3 +1,5 @@
+import { droneModules } from "@/data/canada-drone-content";
+import { canadaDroneExam, canadaDroneHomePath, canadaPublicContentEnabled, globalCatalogEnabled, notaryHomePath } from "@/lib/learning-projects";
 import { fullStateSummary } from '@/data/full-state-summary';
 import { commissionGuides, notarialDutyTopics } from '@/data/state-commission-guides';
 import { laReferenceArticles } from '@/data/la-articles';
@@ -22,6 +24,17 @@ import { topics as arizonaTopics } from "@/data/exam-config";
 export default function sitemap(): MetadataRoute.Sitemap {
   const urls = [
     "/",
+    ...(globalCatalogEnabled() ? [notaryHomePath] : []),
+    ...(canadaPublicContentEnabled() ? [
+      canadaDroneHomePath,
+      canadaDroneExam.paths.home,
+      canadaDroneExam.paths.requirements,
+      canadaDroneExam.paths.guide,
+      canadaDroneExam.paths.practice,
+      canadaDroneExam.paths.resources,
+      canadaDroneExam.paths.cards,
+      ...droneModules.map(module => canadaDroneExam.paths.guide + module.id + "/"),
+    ] : []),
     ...freeStateCatalog.filter(([code]) => releasedFreeStates.includes(code)).flatMap(([code, , slug]) => {
       const site = freeStatePaths(slug);
       return [site.home, site.practice, site.study, site.become, site.resources, site.examGuide, site.laws, ...(fullStateSummary[code]?.ready ? [site.studyCards, ...(freeStateFeatures[code]?.purchase !== false ? [site.pricing] : [])] : [])];

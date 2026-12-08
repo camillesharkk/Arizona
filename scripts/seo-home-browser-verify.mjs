@@ -16,7 +16,7 @@ await mkdir(reportDir, { recursive: true });
 try {
   for (const width of widths) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
-    const response = await page.goto(origin, { waitUntil: "domcontentloaded" });
+    const response = await page.goto(origin + "/us/notary/", { waitUntil: "domcontentloaded" });
     assert.equal(response.status(), 200);
     assert.equal(await page.locator("main h1").textContent(), "Notary Practice Tests by State");
     assert.doesNotMatch(await response.text(), /Browse study tools by state/);

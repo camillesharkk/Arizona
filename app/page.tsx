@@ -1,133 +1,65 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { NotaryHome } from "@/components/NotaryHome";
 import { StatePicker } from "@/components/StatePicker";
-import { EditorialHomeCommunity } from "@/components/EditorialHomeCommunity";
-import { EditorialHomePlans } from "@/components/EditorialHomePlans";
-import { EditorialHomeTrust } from "@/components/EditorialHomeTrust";
-import { EditorialHomeReviews } from "@/components/EditorialHomeReviews";
-import { getHomeWebsiteReviews } from "@/lib/website-reviews-store";
-import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/HomeSample";
-import { JsonLd, faqJson } from "@/components/JsonLd";
-import { brandDescription, brandTagline, publicBrand } from "@/lib/brand";
+import { brandTagline } from "@/lib/brand";
+import { canadaDroneExam, canadaPublicContentEnabled, globalCatalogEnabled, notaryHomePath } from "@/lib/learning-projects";
 import { pageMeta } from "@/lib/seo";
-import { paths } from "@/lib/paths";
-import { stateByCode } from "@/lib/states";
-import { communityInsights, communityInsightsUpdatedAt, homepageCommunityInsights } from "@/data/community-insights";
-import { publishedNyQuestions } from "@/data/ny-content";
-import { guarantee } from "@/lib/pricing/membership-benefits";
-import { PRO_DURATION_DAYS } from "@/lib/pricing/catalog";
-import { publicSourceUrl, sourceDate, sourceLinkLabel } from "@/lib/community-source";
+import { getSession } from "@/lib/session";
 import "./national-home.css";
 import "./editorial-home.css";
 import "./learner-reviews.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = pageMeta({
-  title: "Notary Practice Tests by State",
-  description: "Prepare for your state's notary public exam with free practice questions, answer explanations, and state-specific study guides.",
-  path: "/",
-});
-
-const faqs = [
-  { q: "What can I try for free?", a: "Choose your state to find free practice questions, explanations and study resources where available. Available tools vary by state." },
-  { q: "How are the two Pro plans different?", a: `60-Day Pro provides ${PRO_DURATION_DAYS} days of access across available states. Lifetime Pro has no expiration and includes a separate official exam guarantee fee.`, href: paths.pricing, label: "Compare plans" },
-  { q: "Will my membership renew automatically?", a: "Both Pro plans are one-time purchases. Neither renews automatically.", href: paths.terms, label: "Terms of use" },
-  { q: "What are Community Insights?", a: "Our editors use public discussions to identify study topics and cite official sources for the rules. You can also join the separate on-site discussion.", href: paths.community, label: "Explore Community Insights" },
-  { q: "How does the Lifetime Pro exam guarantee work?", a: `If you fail a qualifying official notary exam taken after purchase, request a refund of the ${guarantee} guarantee fee within 30 days of the official result. Provide your order number, exam and result dates, and official proof. Lifetime Pro stays active.`, href: paths.refund + "#lifetime", label: "Read the full refund terms" },
-];
-
-function getSampleQuestion(): SampleQuestion {
-  const item = publishedNyQuestions().find(question => question.question_id === "ny-008" && question.is_free);
-  if (!item) throw new Error("The reviewed New York homepage sample must remain free.");
-  const options = [item.option_a, item.option_b, item.option_c, item.option_d];
-  return {
-    text: item.question_text,
-    options,
-    correct: ["A", "B", "C", "D"].indexOf(item.correct_option),
-    reason: item.explanation,
-    feedback: (["A", "B", "C", "D"] as const).map(option => item.option_feedback?.[option] ?? ""),
-    verified: item.last_verified_at,
-    questionId: item.question_id,
-    state: item.state,
-    version: item.version,
-  };
+export function generateMetadata() {
+  return pageMeta(globalCatalogEnabled() ? {
+    title: "Learning and Exam Practice",
+    description: canadaPublicContentEnabled()
+      ? "Choose a Reka study project, from U.S. Notary practice to the Canadian Drone Level 1 Complex preview."
+      : "Find study guides and practice resources for your next exam.",
+    path: "/",
+  } : {
+    title: "Notary Practice Tests by State",
+    description: "Prepare for your state's notary public exam with practice questions, answer explanations and state-specific study guides.",
+    path: "/",
+  });
 }
 
-const insightsByState = new Map(homepageCommunityInsights.map(item => [item.state, item]));
-for (const item of [...communityInsights].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))) {
-  if (item.state !== "General" && !insightsByState.has(item.state)) insightsByState.set(item.state, item);
+async function ContinueLearning() {
+  const session = await getSession().catch(() => null);
+  return session ? <p><Link href="/dashboard/" prefetch={false}>Continue my Notary study</Link></p> : null;
 }
-const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => ({
-  id: item.id, state: item.state, title: item.title, summary: item.summary,
-  platform: item.platform, checkedAt: item.checkedAt, postUrl: publicSourceUrl(item.platform, item.postUrl)?.href ?? "",
-  publishedAt: sourceDate(item.source) ?? null, sourceKind: item.source?.type === "comment" ? "public comment" : "public post",
-  sourceLabel: sourceLinkLabel(item.platform, item.source),
-  officialUrl: item.officialUrl, studyHref: item.studyHref, studyLabel: item.studyLabel,
-  stateName: stateByCode(item.state)?.name ?? item.state,
-}));
 
-const question = getSampleQuestion();
+export default function Page() {
+  if (!globalCatalogEnabled()) return <NotaryHome />;
 
-export default async function Page() {
-  const reviews = await getHomeWebsiteReviews();
-  return (
-    <main className="editorial-home">
-      <JsonLd data={faqJson(faqs)} />
-      <section className="editorial-wrap editorial-hero" aria-labelledby="home-title">
-        <div>
-          <p className="editorial-kicker">{publicBrand} · {brandTagline}</p>
-          <h1 id="home-title">Notary Practice Tests by State</h1>
-          <p className="editorial-lead"><strong>Know the rule. Know why.</strong> Prepare for your state’s notary public exam with practice questions, answer explanations, and study guides.</p>
-          <p>{publicBrand} is {brandDescription}</p>
-          <div>
-            <StatePicker indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
-            <noscript>
-              <style>{".editorial-home .home-state-form { display: none; }"}</style>
-            </noscript>
-          </div>
-          <a href="#community" className="editorial-hero-link">Explore Community Insights ↗</a>
-        </div>
-        <HomeSample question={question} />
+  return <main className="wrap hero">
+    <p className="kicker">{brandTagline}</p>
+    <h1 id="home-title">Choose what to learn</h1>
+    <p className="lede">Find focused study guides and practice for your next exam.</p>
+    <div className="grid grid-2">
+      <section className="card">
+        <h2>U.S. Notary Exam Prep</h2>
+        <p>Find your state’s study guide and practice questions.</p>
+        <Link className="btn btn-primary" href={notaryHomePath}>Explore U.S. Notary</Link>
       </section>
-      <EditorialHomeTrust />
-      <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
-      <HomeLearning question={question} />
-      <EditorialHomeReviews {...reviews} />
-      <EditorialHomePlans />
-      <section className="editorial-wrap editorial-section editorial-faq" id="faq" aria-labelledby="faq-heading">
-        <div>
-          <p className="editorial-kicker">FAQ</p>
-          <h2 id="faq-heading">Before you get started</h2>
-          <a href="#contact">Have another question? →</a>
-        </div>
-        <div className="editorial-faq-list">
-          {faqs.map(item => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}{item.href && <> <Link href={item.href}>{item.label}</Link>.</>}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-      <section className="editorial-wrap" id="contact" aria-labelledby="contact-heading">
-        <div className="editorial-contact">
-          <div>
-            <h2 id="contact-heading">A question? A suggestion?<br />We’re listening.</h2>
-            <p>Ask about a plan, report a question, or share an idea for Community Insights.</p>
-          </div>
-          <Link className="btn btn-primary" href={paths.contact}>Contact Us ↗</Link>
-        </div>
-      </section>
-      <section className="editorial-wrap editorial-final-wrap" aria-labelledby="final-heading">
-        <div className="editorial-final">
-          <div>
-            <h2 id="final-heading">Your next step<br />starts with <em>your state.</em></h2>
-            <p>Find your state. Try a free practice session.<br />See what you already know and what to study next.</p>
-          </div>
-          <a className="btn editorial-yellow-button" href="#state-selection" aria-label="Choose your state">Choose your state <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
-    </main>
-  );
+      {canadaPublicContentEnabled() && <section className="card">
+        <h2>{canadaDroneExam.title}</h2>
+        <p>Check the exam requirements and explore the English-language theory preview.</p>
+        <Link className="btn btn-ghost" href={canadaDroneExam.paths.home}>Explore the Canada drone preview</Link>
+      </section>}
+    </div>
+    <Suspense fallback={null}><ContinueLearning /></Suspense>
+    <section className="grid" aria-labelledby="state-selection-heading">
+      <h2 id="state-selection-heading">Choose a U.S. state</h2>
+      <StatePicker indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
+    </section>
+    <nav className="row" aria-label="U.S. Notary resources">
+      <Link id="plans" href={notaryHomePath + "#plans"}>Notary Pro plans</Link>
+      <Link id="community" href={notaryHomePath + "#community"}>Notary Community Insights</Link>
+      <Link id="faq" href={notaryHomePath + "#faq"}>Notary FAQ</Link>
+      <Link id="contact" href="/contact/">Contact Reka</Link>
+    </nav>
+  </main>;
 }

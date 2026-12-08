@@ -1,3 +1,4 @@
+import { canadaDroneExam, isCanadaDronePath, notaryHomePath } from "./learning-projects.ts";
 import { paths } from "./paths.ts";
 import { PRIMARY_SITE_ORIGIN } from "./site.ts";
 import { parseStateCookie, pathState, resolveState, STATE_COOKIE } from "./site-state.ts";
@@ -169,7 +170,7 @@ export function analyticsLocation(location: string, origin: string) {
 export function viewEventForPath(pathname: string): "landing_view" | "practice_view" | "register_view" | null {
   const bare = String(pathname || "").split("?")[0];
   const path = bare.endsWith("/") ? bare : `${bare}/`;
-  if (path === paths.home || path === "/") return "landing_view";
+  if (path === paths.home || path === "/" || path === notaryHomePath) return "landing_view";
   if (path === paths.practice || path === paths.practiceFree) return "practice_view";
   if (path === paths.register) return "register_view";
   const state = stateByCode(pathState(path) || "");
@@ -305,14 +306,14 @@ export function applyCommonParams(params?: Record<string, string | number | bool
     } catch { /* cookies are optional */ }
     state = resolveState(window.location.pathname, saved) || ANALYTICS_STATE;
   }
-  const out: Record<string, string | number | boolean> = {
-    state,
-    site: ANALYTICS_SITE,
-  };
+  const canadaDrone = typeof window !== "undefined" && isCanadaDronePath(window.location.pathname);
+  const out: Record<string, string | number | boolean> = canadaDrone
+    ? { site: ANALYTICS_SITE, exam_id: canadaDroneExam.id, country: canadaDroneExam.country, content_version: canadaDroneExam.contentVersion }
+    : { state, site: ANALYTICS_SITE };
   if (typeof window !== "undefined" && window.location?.pathname) {
     out.page_path = window.location.pathname;
   }
-  Object.assign(out, readAttribution(), readUpgradeSource(), readArticleEntry(params?.state || state), params || {});
+  Object.assign(out, readAttribution(), ...(canadaDrone ? [] : [readUpgradeSource(), readArticleEntry(params?.state || state)]), params || {});
   const { debug, probe, acceptance, internal } = browserTrafficFlags();
   if (debug) out.debug_mode = true;
   if (internal) {

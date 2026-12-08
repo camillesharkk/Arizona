@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { HeaderAccessFeedback } from "@/components/LoadingFeedback";
 import { resetAnalyticsUser, syncAnalyticsIdentity } from "@/lib/analytics";
 import { paths } from "@/lib/paths";
+import { isCanadaDronePath, notaryHomePath } from "@/lib/learning-projects";
 import { caPaths } from "@/lib/ca-site";
 import { hiPaths } from "@/lib/hi-site";
 import { packNavigationFor } from "@/lib/prep-navigation";
@@ -202,7 +203,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   }
 
   const signInHref = `${paths.login}?next=${encodeURIComponent(returnTo)}`;
-  const isNationalHome = pathname === "/";
+  const isNationalHome = pathname === "/" || pathname === notaryHomePath;
   const announcement = announcementPath === pathname && (
     <SiteAnnouncementDialog onClose={() => {
       setAnnouncementPath(null);
@@ -210,7 +211,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
     }} />
   );
 
-  if (usesStudyWorkspace(pathname)) return <>
+  if (!isNationalHome && !isCanadaDronePath(pathname) && usesStudyWorkspace(pathname)) return <>
     <StudyWorkspace pathname={pathname} state={state} nav={nav} indianaPreview={indianaPreview}
       initialCollapsed={initialCollapsed} brand={<BrandMark size={36} />} user={me}
       loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} signInHref={signInHref} onLogout={logout}
@@ -246,7 +247,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   );
 
   const header = (
-    <header className={`site-header${pathname === "/" ? " national-header" : !state && active(pathname, paths.community) ? " community-guest-header" : ""}`}>
+    <header className={`site-header${isNationalHome ? " national-header" : !state && active(pathname, paths.community) ? " community-guest-header" : ""}`}>
       <div className="wrap header-inner">
         <div className="header-left">
           <Link href="/" className="logo" aria-label={`${publicBrand} home`}>
@@ -306,7 +307,7 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
               <Link prefetch={false} href={nav.mistakes}>Wrong Answers</Link>
             </>
           ) : (
-            <Link prefetch={false} href="/">Choose another state</Link>
+            <Link prefetch={false} href={notaryHomePath}>U.S. Notary</Link>
           )}
           <Link prefetch={false} href={paths.community}>Community Insights</Link>
           <Link prefetch={false} href={paths.privacy}>Privacy</Link>

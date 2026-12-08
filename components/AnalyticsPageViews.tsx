@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { isPricingPath, pageViewKey, trackAnalyticsEvent, trackPageView, viewEventForPath } from "@/lib/analytics";
 import { freeStateFeatures, isFreeState } from "@/lib/free-state-catalog";
 import { LIFETIME_PRO_PRODUCT_CODE } from "@/lib/pro-products";
+import { canadaDroneExam, isCanadaDronePath } from "@/lib/learning-projects";
 import { pathState } from "@/lib/site-state";
 
 export function AnalyticsPageViews() {
@@ -30,7 +31,15 @@ export function AnalyticsPageViews() {
     const path = pathname.replace(/\/+$/, "") || "/";
     if (lastPath.current === path) return;
     lastPath.current = path;
-    if (view === "practice_view") {
+    if (isCanadaDronePath(pathname)) {
+      const route = path + "/";
+      const event = route === canadaDroneExam.paths.practice ? "project_practice_view"
+        : route === canadaDroneExam.paths.pricing ? "project_plan_view"
+        : route.startsWith(canadaDroneExam.paths.guide) && route !== canadaDroneExam.paths.guide ? "project_module_view"
+        : "project_view";
+      trackAnalyticsEvent(event, { page_path: pathname, exam_id: canadaDroneExam.id,
+        country: canadaDroneExam.country, content_version: canadaDroneExam.contentVersion, membership_scope: "public_preview" });
+    } else if (view === "practice_view") {
       trackAnalyticsEvent(view, { page_path: pathname, state, mode, ...(mode === "quick10" ? { question_count: 10 } : {}) });
     } else if (view) {
       trackAnalyticsEvent(view, { page_path: key });

@@ -100,7 +100,7 @@ export function StudyWorkspace(props: Props) {
     { href: nav.study, label: "Study Guide", icon: "guide" },
     ...(nav.studyCards !== nav.study ? [{ href: nav.studyCards, label: "Study Cards", icon: "cards" as const, pro: true }] : []),
     { href: nav.daily, label: "Daily Study", icon: "daily", pro: true },
-  ] : [{ href: "/#state-selection", label: "Choose a state to practice", icon: "practice" }];
+  ] : [{ href: "/us/notary/#state-selection", label: "Choose a state to practice", icon: "practice" }];
   const resources: Item[] = state ? [
     { href: nav.examPrep, label: "Exam Guide", icon: "guide" },
     { href: nav.become, label: "Become a Notary", icon: "account" },
