@@ -17,7 +17,7 @@ assert.equal(new Set(droneModules.map(module => module.id)).size, 8);
 const ignored = [exam.paths.pricing, exam.paths.progress, exam.paths.review, exam.paths.daily, exam.paths.community, exam.paths.mock];
 const sitemap = await (await fetch(base + "/sitemap.xml")).text();
 const routes = [
-  ["/", "Notary Practice Tests by State"],
+  ["/", "Get exam-ready with Reka."],
   ["/us/notary/", "Notary Practice Tests by State"],
   ["/canada/drone/", "Canada drone pilot study"],
   [exam.paths.home, "Level 1 Complex drone exam prep"],
@@ -46,6 +46,9 @@ for (const [path, label] of routes) {
   assert.equal(sitemap.includes("<loc>" + canonical + path + "</loc>"), !ignored.includes(path), path + " sitemap");
   if (ignored.includes(path)) assert.match(html, /<meta name="robots" content="noindex/, path + " noindex");
   if (path === "/") {
+    assert.match(html, /<title>Reka \| Exam Practice &amp; Study Tools<\/title>/);
+    assert.ok(html.includes("Explore US notary exams and Canada drone exam preparation."));
+    assert.ok(html.includes("/images/brand/reka-home-share.png"));
     for (const id of ["state-selection", "plans", "community", "faq"]) assert.ok(html.includes(`id="${id}"`), id);
     assert.ok(html.includes(`href="${exam.paths.home}"`), "Canada home link in server HTML");
     assert.ok(html.indexOf('id="state-selection"') < html.indexOf('id="canada-project-heading"'));

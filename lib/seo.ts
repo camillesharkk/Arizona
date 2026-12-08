@@ -7,9 +7,12 @@ export function pageMeta(opts: {
   path: string;
   keywords?: string;
   index?: boolean;
+  brandFirst?: boolean;
+  shareImage?: { url: string; width: number; height: number; alt: string };
 }) {
   const url = canonicalUrl(opts.path);
-  const title = brandedTitle(opts.title);
+  const title = opts.brandFirst ? publicBrand + " | " + opts.title : brandedTitle(opts.title);
+  const shareImage = opts.shareImage ?? brandAssets.share;
   return {
     title: { absolute: title },
     description: opts.description,
@@ -21,11 +24,11 @@ export function pageMeta(opts: {
       siteName: publicBrand,
       type: "website" as const,
       locale: "en_US",
-      images: [brandAssets.share],
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image" as const,
-      images: [brandAssets.share],
+      images: [shareImage],
       title,
       description: opts.description,
     },

@@ -13,6 +13,7 @@ import {
 import { stateEntry } from "@/lib/state-entry";
 import { MessageDialog } from "@/components/MessageDialog";
 import {
+  availableStates,
   prepStates,
   recommendStates,
   stateByCode,
@@ -41,10 +42,16 @@ const noticeCopy: Record<Exclude<Notice, null>, string> = {
   outside: "That location isn't in a listed U.S. state. Choose a state below.",
 };
 
+type CanadaExamChoice = { overviewHref: string; freeHref?: string };
+
 export function StatePicker({
   indianaPreview = false,
+  examMode = false,
+  canadaExam,
 }: {
   indianaPreview?: boolean;
+  examMode?: boolean;
+  canadaExam?: CanadaExamChoice;
 }) {
   const states = useMemo(
     () =>
@@ -63,15 +70,33 @@ export function StatePicker({
       ),
     [indianaPreview],
   );
+  const choices = useMemo(() => {
+    const notary = (examMode ? availableStates(states) : states).map(state => {
+      const entry = stateEntry(state);
+      return {
+        id: state.code, name: examMode ? state.name + " Notary" : state.name,
+        value: examMode ? state.name + " Notary" : stateLabel(state),
+        keywords: state.name, group: "US Notary Exams", comingSoon: state.status !== "available",
+        ...entry,
+        label: examMode ? (entry.hasFreePractice ? "Start free" : "Explore exam") : entry.label,
+      };
+    });
+    return examMode && canadaExam ? [...notary, {
+      id: "canada-drone-level-1-complex", name: "Canada Drone — Level 1 Complex",
+      value: "Canada Drone — Level 1 Complex", keywords: "Canada Canadian drone level 1 complex RPAS pilot",
+      group: "Canada Drone Exams", comingSoon: false,
+      href: canadaExam.freeHref ?? canadaExam.overviewHref, label: canadaExam.freeHref ? "Start free" : "Explore exam",
+      task: canadaExam.freeHref ? "Free Quick 10" : "Exam overview",
+    }] : notary;
+  }, [states, examMode, canadaExam]);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<PrepState | null>(null);
+  const [selected, setSelected] = useState<(typeof choices)[number] | null>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [selectionHint, setSelectionHint] = useState(false);
   const [listHeight, setListHeight] = useState(320);
   const container = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLUListElement>(null);
   const listId = useId();
   const inputId = "state-selection";
   const [finding, setFinding] = useState(false);
@@ -82,11 +107,18 @@ export function StatePicker({
   const requestId = useRef(0);
   const filtered = useMemo(() => {
     const term = selected ? "" : query.trim().toLowerCase();
-    if (!term) return states;
-    const exactCode = states.find((state) => state.code.toLowerCase() === term);
+    if (!term) return choices;
+    const exactCode = choices.find(choice => choice.id.toLowerCase() === term);
     if (exactCode) return [exactCode];
-    return states.filter((state) => state.name.toLowerCase().includes(term));
-  }, [query, selected, states]);
+    if (!examMode) return choices.filter(choice => choice.keywords.toLowerCase().includes(term));
+    const tokens = term.match(/[a-z0-9]+/g) ?? [];
+    return choices.filter(choice => {
+      const country = choice.group === "US Notary Exams" ? "US USA United States American" : "Canada Canadian";
+      const searchable = [choice.name, choice.keywords, choice.group, country].join(" ").toLowerCase();
+      return tokens.length > 0 && tokens.every(token => searchable.includes(token));
+    });
+  }, [query, selected, choices, examMode]);
+  const examGroups = examMode ? ["US Notary Exams", "Canada Drone Exams"] : [];
 
   useEffect(() => {
     if (!open) return;
@@ -124,18 +156,18 @@ export function StatePicker({
 
   useEffect(() => {
     if (open && activeIndex >= 0) {
-      list.current?.children[activeIndex]?.scrollIntoView({
+      document.getElementById(listId + "-" + filtered[activeIndex]?.id)?.scrollIntoView({
         block: "nearest",
         inline: "nearest",
         behavior: "instant",
       });
     }
-  }, [open, activeIndex]);
+  }, [open, activeIndex, filtered, listId]);
 
-  function selectState(state: PrepState) {
+  function selectChoice(choice: (typeof choices)[number]) {
     cancelLocate();
-    setSelected(state);
-    setQuery(stateLabel(state));
+    setSelected(choice);
+    setQuery(choice.value);
     setOpen(false);
     setSelectionHint(false);
   }
@@ -168,7 +200,7 @@ export function StatePicker({
       );
     } else if (event.key === "Enter" && open) {
       event.preventDefault();
-      if (filtered[activeIndex]) selectState(filtered[activeIndex]);
+      if (filtered[activeIndex]) selectChoice(filtered[activeIndex]);
     } else if (event.key === "Tab") {
       setOpen(false);
     }
@@ -178,7 +210,7 @@ export function StatePicker({
     event.preventDefault();
     if (selected) {
       cancelLocate();
-      window.location.assign(stateEntry(selected).href);
+      window.location.assign(selected.href);
       return;
     }
     setSelectionHint(true);
@@ -244,8 +276,9 @@ export function StatePicker({
         setNotice("unlisted");
         return;
       }
-      if (state.status === "available" && state.homePath) {
-        selectState(state);
+      const matchedChoice = choices.find(choice => choice.id === state.code && !choice.comingSoon);
+      if (matchedChoice) {
+        selectChoice(matchedChoice);
         return;
       }
       setDetected(state);
@@ -263,13 +296,31 @@ export function StatePicker({
   }
 
   const hasPrimary = Boolean(recommendation?.primary.length);
+  const pickerLabel = examMode ? "Choose your exam" : "Choose your state";
+  const itemName = examMode ? "exam" : "state";
+  const helpId = listId + "-help";
+
+  function renderOption(choice: (typeof choices)[number], index: number) {
+    return <li key={choice.id} role="presentation">
+      <button
+        id={listId + "-" + choice.id} type="button" role="option" tabIndex={-1}
+        aria-selected={selected?.id === choice.id}
+        className={index === activeIndex ? "is-active" : undefined}
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={() => selectChoice(choice)}
+      >
+        <span>{choice.name}{choice.group === "US Notary Exams" && <> <span className="home-state-code">{choice.id}</span></>}</span>
+        <small>{choice.task}</small>
+      </button>
+    </li>;
+  }
 
   return (
     <>
       <form className="home-state-form" onSubmit={start} data-home-enter>
         <div className="home-state-combobox" ref={container}>
           <label className="home-state-label" htmlFor={inputId}>
-            Choose your state
+            {pickerLabel}
           </label>
           <div className="home-state-field">
             <input
@@ -280,23 +331,23 @@ export function StatePicker({
               autoComplete="off"
               spellCheck={false}
               value={query}
-              placeholder="Search states"
+              placeholder={examMode ? "Search exams" : "Search states"}
               aria-expanded={open}
               aria-haspopup="listbox"
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={
                 open && filtered[activeIndex]
-                  ? listId + "-" + filtered[activeIndex].code
+                  ? listId + "-" + filtered[activeIndex].id
                   : undefined
               }
-              aria-describedby={selectionHint ? listId + "-hint" : undefined}
+              aria-describedby={selectionHint ? helpId + " " + listId + "-hint" : helpId}
               onFocus={() => {
                 setOpen(true);
                 setActiveIndex(
                   selected
                     ? filtered.findIndex(
-                        (state) => state.code === selected.code,
+                        (choice) => choice.id === selected.id,
                       )
                     : 0,
                 );
@@ -309,7 +360,7 @@ export function StatePicker({
               <button
                 className="home-state-clear"
                 type="button"
-                aria-label="Clear state selection"
+                aria-label={"Clear " + itemName + " selection"}
                 onClick={() => {
                   editQuery("");
                   input.current?.focus();
@@ -327,59 +378,47 @@ export function StatePicker({
             className="home-state-list"
             id={listId}
             role="listbox"
-            aria-label="States"
-            ref={list}
+            aria-label={examMode ? "Exams" : "States"}
             hidden={!open}
             style={{ maxHeight: listHeight }}
           >
-            {filtered.map((state, index) => (
-              <li key={state.code} role="presentation">
-                <button
-                  id={listId + "-" + state.code}
-                  type="button"
-                  role="option"
-                  tabIndex={-1}
-                  aria-selected={selected?.code === state.code}
-                  className={index === activeIndex ? "is-active" : undefined}
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={() => selectState(state)}
-                >
-                  <span>
-                    {state.name}{" "}
-                    <span className="home-state-code">{state.code}</span>
-                  </span>
-                  <small>{stateEntry(state).task}</small>
-                </button>
-              </li>
-            ))}
+            {examMode ? examGroups.map(group => {
+              const options = filtered.flatMap((choice, index) => choice.group === group ? [renderOption(choice, index)] : []);
+              return options.length > 0 && <li key={group} role="group" aria-label={group}>
+                <span className="home-exam-group-label" aria-hidden="true">{group}</span>
+                <ul className="home-exam-group-options" role="presentation">{options}</ul>
+              </li>;
+            }) : filtered.map(renderOption)}
             {!filtered.length ? (
               <li className="home-state-empty" role="presentation">
-                No matching states found
+                {examMode ? "No matching exams found" : "No matching states found"}
               </li>
             ) : null}
           </ul>
           <span className="home-sr-only" role="status">
-            {open ? filtered.length + " states found" : ""}
+            {open ? filtered.length + (filtered.length === 1 ? " " + itemName : " " + itemName + "s") + " found" : ""}
           </span>
         </div>
         {selectionHint ? (
           <p id={listId + "-hint"} className="home-state-hint" role="status">
-            Select your state to continue
+            {examMode ? "Choose an exam to continue" : "Select your state to continue"}
           </p>
         ) : null}
-        {selected && selected.status !== "available" ? (
+        {selected?.comingSoon ? (
           <p className="home-state-hint" role="status">
             Prep for {selected.name} is coming soon. View the current updates.
           </p>
         ) : null}
         <button className="home-primary" type="submit">
-          <MemberCopy member={selected ? stateEntry(selected).label : "Start practice"}>{selected ? stateEntry(selected).label : "Start free"}</MemberCopy>
+          {examMode ? selected?.label ?? "Start free" : (
+            <MemberCopy member={selected?.label ?? "Start practice"}>{selected?.label ?? "Start free"}</MemberCopy>
+          )}
           <span aria-hidden="true">→</span>
         </button>
-        <p className="picker-help">Select a state to find its practice tools.</p>
+        <p className="picker-help" id={helpId}>{examMode ? "Find your exam and explore its practice tools." : "Select a state to find its practice tools."}</p>
         <div className="home-location">
           <button type="button" onClick={locate} disabled={finding}>
-            {finding ? "Finding your state…" : "Use My Location"}
+            {finding ? "Finding your state…" : examMode ? "Find my US state" : "Use My Location"}
           </button>
         </div>
         {notice ? (

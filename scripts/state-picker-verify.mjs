@@ -26,6 +26,7 @@ const catalog = realStates.prepStates.map(state => state.code === "RI" ? { ...st
 const load = testLoader({
   react,
   "react/jsx-runtime": { jsx, jsxs: jsx },
+  "@/components/MemberCopy": { MemberCopy: "span" },
   "@/components/MessageDialog": { MessageDialog: "dialog" },
   "@/lib/states": { ...realStates, prepStates: catalog },
 }, {
@@ -34,7 +35,8 @@ const load = testLoader({
 });
 const { StatePicker } = load("components/StatePicker.tsx");
 const { stateEntry } = load("lib/state-entry.ts");
-function render() { hookIndex = 0; return StatePicker({}); }
+let props = {};
+function render() { hookIndex = 0; return StatePicker(props); }
 function nodes(tree) {
   if (Array.isArray(tree)) return tree.flatMap(nodes);
   if (!tree || typeof tree !== "object") return [];
@@ -48,7 +50,7 @@ function text(tree) {
 function input() { return nodes(render()).find(node => node.props.role === "combobox"); }
 function options() { return nodes(render()).filter(node => node.props.role === "option"); }
 function search(value) { input().props.onChange({ target: { value } }); }
-function key(value) { input().props.onKeyDown({ key: value, preventDefault() {} }); }
+function key(value) { input().props.onKeyDown({ key: value, nativeEvent: {}, preventDefault() {} }); }
 function start() { nodes(render()).find(node => node.type === "form").props.onSubmit({ preventDefault() {} }); }
 function button(label) { return nodes(render()).find(node => node.type === "button" && text(node).replace(/→$/, "").trim() === label); }
 
@@ -106,4 +108,44 @@ assert.equal(locationRequests, 1);
 assert.ok(nodes(render()).some(node => node.props.role === "status" && text(node).includes("permission was blocked")));
 search("az");
 assert.equal(options().length, 1, "Search remains available after location denial");
+hooks.length = 0;
+destination = null;
+const canada = "/canada/drone/level-1-complex/";
+props = { examMode: true, canadaExam: { overviewHref: canada, freeHref: canada + "practice/?session=quick" } };
+start();
+assert.equal(destination, null);
+assert.equal(input().props.placeholder, "Search exams");
+assert.equal(options().length, realStates.availableStates(catalog).length + 1);
+for (const query of ["Canada", "Canadian Level 1 Complex", "Level 1 Complex"]) {
+  search(query);
+  assert.equal(options().length, 1);
+  assert.match(text(options()[0]), /^Canada Drone/);
+}
+key("Enter");
+assert.ok(button("Start free"));
+start();
+assert.equal(destination, canada + "practice/?session=quick");
+search("CA");
+assert.equal(options().length, 1);
+assert.match(text(options()[0]), /^California Notary/);
+search("US New York Notary");
+assert.equal(options().length, 1);
+assert.match(text(options()[0]), /^New York Notary/);
+search("North Carolina");
+key("Enter");
+assert.ok(button("Explore exam"));
+start();
+assert.equal(destination, "/north-carolina/#courses");
+search("does-not-exist");
+assert.ok(nodes(render()).some(node => text(node) === "No matching exams found"));
+button("Find my US state").props.onClick();
+assert.equal(locationRequests, 2);
+hooks.length = 0;
+props = { examMode: true, canadaExam: { overviewHref: canada } };
+search("Canada");
+key("Enter");
+assert.ok(button("Explore exam"));
+start();
+assert.equal(destination, canada);
+console.log("Global exam selection passed: live-state catalog, separate countries, free destinations and explore-only fallback.");
 console.log("StatePicker passed: complete registry, code/name filtering, empty/no-result states, keyboard selection, stale selection, task navigation, coming-soon fixture and permission-denial fallback.");

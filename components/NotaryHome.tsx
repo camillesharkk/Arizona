@@ -57,19 +57,33 @@ const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => (
 
 const question = getSampleQuestion();
 
-export async function NotaryHome({ continueLearning, afterHero }: { continueLearning?: ReactNode; afterHero?: ReactNode } = {}) {
+export async function NotaryHome({ continueLearning, afterHero, examMode = false, canadaExam }: {
+  continueLearning?: ReactNode;
+  afterHero?: ReactNode;
+  examMode?: boolean;
+  canadaExam?: { overviewHref: string; freeHref?: string };
+} = {}) {
   const reviews = await getHomeWebsiteReviews();
+  const pickerLabel = examMode ? "Choose your exam" : "Choose your state";
+  const homeFaqs = examMode ? faqs.map((item, index) => index === 0 ? {
+    ...item, a: "Choose your exam to find free practice questions, explanations and study resources where available. Tools vary by exam.",
+  } : item) : faqs;
   return (
     <main className="editorial-home">
-      <JsonLd data={faqJson(faqs)} />
+      <JsonLd data={faqJson(homeFaqs)} />
       <section className="editorial-wrap editorial-hero" aria-labelledby="home-title">
         <div>
           <p className="editorial-kicker">{publicBrand} · {brandTagline}</p>
-          <h1 id="home-title">Notary Practice Tests by State</h1>
-          <p className="editorial-lead"><strong>Know the rule. Know why.</strong> Prepare for your state’s notary public exam with practice questions, answer explanations, and study guides.</p>
-          <p>{publicBrand} is {brandDescription}</p>
+          {examMode ? <>
+            <h1 id="home-title" className="editorial-exam-title"><span>Learn. Practice.</span>{" Get exam-ready with " + publicBrand + "."}</h1>
+            <p className="editorial-lead">{"Build your knowledge with practice questions, clear answer explanations, and focused study tools. Choose your exam and take the next step with " + publicBrand + "."}</p>
+          </> : <>
+            <h1 id="home-title">Notary Practice Tests by State</h1>
+            <p className="editorial-lead"><strong>Know the rule. Know why.</strong> Prepare for your state’s notary public exam with practice questions, answer explanations, and study guides.</p>
+            <p>{publicBrand} is {brandDescription}</p>
+          </>}
           <div>
-            <StatePicker indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
+            <StatePicker examMode={examMode} canadaExam={canadaExam} indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
             <noscript>
               <style>{".editorial-home .home-state-form { display: none; }"}</style>
             </noscript>
@@ -80,7 +94,7 @@ export async function NotaryHome({ continueLearning, afterHero }: { continueLear
         <HomeSample question={question} />
       </section>
       {afterHero}
-      <EditorialHomeTrust />
+      <EditorialHomeTrust examMode={examMode} />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />
       <EditorialHomeReviews {...reviews} />
@@ -92,7 +106,7 @@ export async function NotaryHome({ continueLearning, afterHero }: { continueLear
           <a href="#contact">Have another question? →</a>
         </div>
         <div className="editorial-faq-list">
-          {faqs.map(item => (
+          {homeFaqs.map(item => (
             <details key={item.q}>
               <summary>{item.q}</summary>
               <p>{item.a}{item.href && <> <Link href={item.href}>{item.label}</Link>.</>}</p>
@@ -112,10 +126,10 @@ export async function NotaryHome({ continueLearning, afterHero }: { continueLear
       <section className="editorial-wrap editorial-final-wrap" aria-labelledby="final-heading">
         <div className="editorial-final">
           <div>
-            <h2 id="final-heading">Your next step<br />starts with <em>your state.</em></h2>
-            <p>Find your state. Try a free practice session.<br />See what you already know and what to study next.</p>
+            <h2 id="final-heading">Your next step<br />starts with <em>{examMode ? "your exam." : "your state."}</em></h2>
+            <p>{examMode ? "Find your exam." : "Find your state."} Try a free practice session.<br />See what you already know and what to study next.</p>
           </div>
-          <a className="btn editorial-yellow-button" href="#state-selection" aria-label="Choose your state">Choose your state <span aria-hidden="true">→</span></a>
+          <a className="btn editorial-yellow-button" href="#state-selection">{pickerLabel} <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </main>

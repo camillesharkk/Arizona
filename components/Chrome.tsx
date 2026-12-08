@@ -212,7 +212,8 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
   const search = params.toString();
   const next = project ? pathname + (search ? `?${search}` : "") : returnTo;
   const signInHref = `${paths.login}?next=${encodeURIComponent(next)}`;
-  const isNationalHome = pathname === "/" || pathname === notaryHomePath;
+  const isGlobalHome = pathname === "/";
+  const isNationalHome = isGlobalHome || pathname === notaryHomePath;
   const announcement = announcementPath === pathname && (
     <SiteAnnouncementDialog onClose={() => {
       setAnnouncementPath(null);
@@ -266,7 +267,9 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
         </div>
         {isNationalHome ? (
           <nav className="editorial-national-nav" aria-label="Primary">
-            <a href="#state-selection">Practice</a>
+            <a href="#state-selection">
+              {isGlobalHome ? <><span className="editorial-desktop-practice">Practice</span><span className="editorial-mobile-exams">Choose your exam</span></> : "Practice"}
+            </a>
             <a href="#community">Community Insights</a>
             <a href="#plans">Pro plans</a>
             <a href="#faq">FAQ</a>
@@ -274,7 +277,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
         ) : null}
         <div className="header-right">
           {isNationalHome ? moreMenu : null}
-          {isNationalHome ? <a className="editorial-state-link" href="#state-selection">Choose your state</a> : null}
+          {isNationalHome ? <a className="editorial-state-link" href="#state-selection">{isGlobalHome ? "Choose your exam" : "Choose your state"}</a> : null}
           {authStatus === "loading" && <HeaderAccessFeedback />}
           {authStatus === "error" && <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button>}
           {authStatus === "signed-out" && (

@@ -31,6 +31,7 @@
 .editorial-national-nav a:focus-visible { text-decoration: underline; }
 .editorial-state-link { border: 1px solid var(--control-line); border-radius: 8px; padding-inline: 12px; }
 .editorial-state-link:hover { background: var(--brand-soft); }
+.editorial-mobile-exams { display: none; }
 .national-header .more-btn { font-size: .875rem; min-height: 44px; }
 
 .editorial-home :is([id], #state-selection) { scroll-margin-top: 126px; }
@@ -55,6 +56,12 @@
   letter-spacing: -.052em;
   margin: 20px 0 24px;
 }
+
+.editorial-home .editorial-exam-title {
+  font-size: clamp(2.55rem, 6vw, 5.5rem);
+  overflow-wrap: break-word;
+}
+.editorial-exam-title > span { display: block; }
 
 .editorial-home h2 {
   font-size: clamp(2.15rem, 4.2vw, 3.65rem);
@@ -99,6 +106,14 @@
 .editorial-home .home-state-field input:hover { border-color: var(--line); }
 .editorial-home #state-selection:target:focus { outline: 3px solid var(--focus-color); outline-offset: 2px; }
 .editorial-home .home-state-list { background: var(--surface); box-shadow: var(--shadow); z-index: 24; }
+.editorial-home .home-exam-group-label {
+  display: block;
+  padding: 8px 12px 3px;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--home-muted);
+}
+.editorial-home .home-exam-group-options { list-style: none; padding: 0; margin: 0; }
 .editorial-home .home-state-list button { background: var(--surface); }
 .editorial-home .home-state-list button:is(:hover, .is-active) { background: var(--brand-soft); }
 .editorial-home .home-primary {
@@ -345,7 +360,8 @@
 
 @media (max-width: 600px) {
   .national-header .logo-label { display: inline; overflow-wrap: normal; }
-  .national-header .editorial-state-link { display: none; }
+  .national-header :is(.editorial-state-link, .editorial-desktop-practice) { display: none; }
+  .national-header .editorial-mobile-exams { display: inline; }
   .national-header .more-btn { font-size: .8125rem; }
   .editorial-national-nav a { font-size: .875rem; }
   .editorial-hero { gap: 22px; }
