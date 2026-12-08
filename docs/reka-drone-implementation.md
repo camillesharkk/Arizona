@@ -1,5 +1,7 @@
 # Reka catalog and Canada Drone Level 1 Complex
 
+This page records the initial catalog release. See [workspace alignment](reka-drone-workspace.md) for the current Canada routes and acceptance scope.
+
 ## Release scope
 
 - Keep the current canonical host and every published Notary URL. The homepage at `/` uses the Notary layout from `73a7b26` and adds one Canada project card immediately below the hero. The original homepage anchors point to the restored sections. `/us/notary/` continues to show the dedicated Notary page.

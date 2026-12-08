@@ -7,11 +7,11 @@ import { syncGuestProgress } from "@/lib/ca-sync";
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { HeaderAccessFeedback } from "@/components/LoadingFeedback";
 import { resetAnalyticsUser, syncAnalyticsIdentity } from "@/lib/analytics";
 import { paths } from "@/lib/paths";
-import { isCanadaDronePath, notaryHomePath } from "@/lib/learning-projects";
+import { canadaDroneExam, isCanadaDronePath, notaryHomePath } from "@/lib/learning-projects";
 import { caPaths } from "@/lib/ca-site";
 import { hiPaths } from "@/lib/hi-site";
 import { packNavigationFor } from "@/lib/prep-navigation";
@@ -21,7 +21,7 @@ import { useSetMemberCopy } from "@/components/MemberCopy";
 import { AccountMenu, accountTier, type HeaderUser } from "@/components/AccountMenu";
 import { SiteAnnouncementDialog } from "@/components/SiteAnnouncements";
 import { openQuestionUpdates } from "@/lib/open-question-updates";
-import { StudyWorkspace, usesStudyWorkspace } from "@/components/StudyWorkspace";
+import { StudyWorkspace, canadaWorkspaceSharedHref, usesStudyWorkspace } from "@/components/StudyWorkspace";
 
 type AuthStatus = "loading" | "signed-in" | "signed-out" | "error";
 
@@ -68,9 +68,16 @@ function navFor(state: LiveCode | null) {
   };
 }
 
+function isCanadaWorkspace(pathname: string, project: string | null) {
+  return isCanadaDronePath(pathname) || (project === canadaDroneExam.id && /^\/(?:account|contact)(?:\/|$)/.test(pathname));
+}
+
 export function SiteHeader({ savedState, indianaPreview = false, initialCollapsed = false }: { savedState: LiveCode | null; indianaPreview?: boolean; initialCollapsed?: boolean }) {
   const pathname = usePathname() || "";
-  const state = useResolvedState(savedState);
+  const params = useSearchParams();
+  const project = isCanadaWorkspace(pathname, params.get("project")) ? canadaDroneExam : undefined;
+  const resolvedState = useResolvedState(savedState);
+  const state = project ? null : resolvedState;
   const nav = navFor(state);
   const [openMore, setOpenMore] = useState(false);
   const [announcementPath, setAnnouncementPath] = useState<string | null>(null);
@@ -130,7 +137,6 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
             }
             void syncAnalyticsIdentity({ id: d.user.id, plan: d.user.plan });
             setMe(d.user);
-            setMemberCopy(accountTier(d.user) !== "starter");
             setAuthStatus("signed-in");
           } else {
             syncOwner.current = null;
@@ -158,6 +164,7 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
     setAnnouncementPath(null);
   }, [pathname]);
   useEffect(() => setReturnTo(`${pathname}${window.location.search}`), [pathname]);
+  useEffect(() => { setMemberCopy(!project && !!me && accountTier(me) !== "starter"); }, [me, project, setMemberCopy]);
   useEffect(() => {
     if (state && state !== "AZ") document.documentElement.dataset.state = state;
     else delete document.documentElement.dataset.state;
@@ -199,10 +206,12 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
     setMe(null);
     setMemberCopy(false);
     setAuthStatus("signed-out");
-    window.location.href = state ? nav.home : "/";
+    window.location.href = project?.paths.home ?? (state ? nav.home : "/");
   }
 
-  const signInHref = `${paths.login}?next=${encodeURIComponent(returnTo)}`;
+  const search = params.toString();
+  const next = project ? pathname + (search ? `?${search}` : "") : returnTo;
+  const signInHref = `${paths.login}?next=${encodeURIComponent(next)}`;
   const isNationalHome = pathname === "/" || pathname === notaryHomePath;
   const announcement = announcementPath === pathname && (
     <SiteAnnouncementDialog onClose={() => {
@@ -211,8 +220,8 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
     }} />
   );
 
-  if (!isNationalHome && !isCanadaDronePath(pathname) && usesStudyWorkspace(pathname)) return <>
-    <StudyWorkspace pathname={pathname} state={state} nav={nav} indianaPreview={indianaPreview}
+  if (!isNationalHome && usesStudyWorkspace(pathname)) return <>
+    <StudyWorkspace pathname={pathname} state={state} nav={nav} project={project} indianaPreview={indianaPreview}
       initialCollapsed={initialCollapsed} brand={<BrandMark size={36} />} user={me}
       loading={authStatus === "loading"} retryAccount={authStatus === "error" ? retryAccount : undefined} signInHref={signInHref} onLogout={logout}
       onQuestionUpdates={openQuestionUpdates} onAnnouncements={() => setAnnouncementPath(pathname)} />
@@ -288,6 +297,9 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
 }
 
 export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
+  const pathname = usePathname() || "";
+  const params = useSearchParams();
+  const projectPaths = isCanadaWorkspace(pathname, params.get("project")) ? canadaDroneExam.paths : null;
   const state = useResolvedState(savedState);
   const nav = navFor(state);
   return (
@@ -298,7 +310,15 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
           <small>© {publicBrand} · {brandTagline}</small>
         </div>
         <nav className="footer-links" aria-label="Help and legal">
-          {state ? (
+          {projectPaths ? (
+            <>
+              <Link prefetch={false} href={projectPaths.practice}>Practice</Link>
+              <Link prefetch={false} href={projectPaths.guide}>Study Guide</Link>
+              <Link prefetch={false} href={projectPaths.requirements}>Requirements</Link>
+              <Link prefetch={false} href={projectPaths.resources}>Official sources</Link>
+              <Link prefetch={false} href={projectPaths.review}>Wrong Answers</Link>
+            </>
+          ) : state ? (
             <>
               <Link prefetch={false} href={nav.practice}>Practice Test</Link>
               <Link prefetch={false} href={nav.study}>Study Guide</Link>
@@ -309,13 +329,13 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
           ) : (
             <Link prefetch={false} href={notaryHomePath}>U.S. Notary</Link>
           )}
-          <Link prefetch={false} href={paths.community}>Community Insights</Link>
+          <Link prefetch={false} href={projectPaths?.community ?? paths.community}>Community Insights</Link>
           <Link prefetch={false} href={paths.privacy}>Privacy</Link>
           <Link prefetch={false} href={`${paths.cookies}#performance-analytics`}>Cookie settings</Link>
           <Link prefetch={false} href={paths.terms}>Terms</Link>
           <Link prefetch={false} href={paths.refund}>Refund Policy</Link>
           <Link prefetch={false} href={paths.affiliate}>Affiliate Disclosure</Link>
-          <Link prefetch={false} href={paths.contact}>Contact</Link>
+          <Link prefetch={false} href={projectPaths ? canadaWorkspaceSharedHref(paths.contact) : paths.contact}>Contact</Link>
         </nav>
       </div>
     </footer>

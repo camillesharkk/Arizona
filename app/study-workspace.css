@@ -187,3 +187,71 @@ body:has(.study-sidebar) .site-workspace .q-option.wrong::before { content: "×"
 }
 .study-sidebar[data-collapsed] .study-unlocked { block-size: 1.15rem; }
 .study-sidebar[data-collapsed] .study-unlocked img { inline-size: .8rem; block-size: .8rem; }
+
+.study-project-menu {
+  position: relative;
+  z-index: 3;
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.study-project-menu > .study-disclosure {
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+}
+.study-project-menu > .study-group-content {
+  position: absolute;
+  inset: calc(100% + 4px) auto auto 0;
+  inline-size: max(100%, 220px);
+  padding: 4px;
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.study-group-note {
+  margin: 6px 9px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+@media (min-width: 851px) {
+  .study-sidebar[data-collapsed] .study-project-menu .study-group-content .study-item {
+    justify-content: start;
+    padding-inline: 9px;
+  }
+  .study-sidebar[data-collapsed] .study-project-menu .study-group-content .study-label {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+  .study-sidebar[data-collapsed] .study-project-menu .study-group-content .study-item::before {
+    content: none;
+  }
+  .study-sidebar[data-collapsed] .study-group-note {
+    margin-inline: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+:is(.study-sidebar, .study-drawer)[data-project] .study-item[aria-current="page"] {
+  --focus-color: var(--brand-dark);
+}
+@media (min-width: 851px) {
+  .study-sidebar[data-project][data-collapsed] .study-item[aria-current="page"] {
+    position: relative;
+  }
+  .study-sidebar[data-project][data-collapsed] .study-item[aria-current="page"]::after {
+    display: block;
+    position: absolute;
+    inset-block-start: .35rem;
+    inset-inline-end: .35rem;
+  }
+}
+@media (forced-colors: active) {
+  :is(.study-sidebar, .study-drawer)[data-project] .study-item[aria-current="page"] {
+    --focus-color: Highlight;
+    border: 1px solid Highlight;
+  }
+}

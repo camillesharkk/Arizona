@@ -22,6 +22,11 @@ export const canadaDroneExam = {
     practice: droneRoot + "practice/",
     resources: droneRoot + "resources/",
     cards: droneRoot + "study-cards/",
+    daily: droneRoot + "daily-study/",
+    review: droneRoot + "review/",
+    progress: droneRoot + "progress/",
+    community: droneRoot + "community-insights/",
+    mock: droneRoot + "mock-exam/",
     pricing: droneRoot + "pricing/",
   },
 } as const;

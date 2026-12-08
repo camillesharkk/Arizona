@@ -19,6 +19,7 @@ export const practiceSourcesChecked = "2026-12-08";
 type PracticeQuestion = {
   id: string;
   topic: string;
+  domain: string;
   prompt: string;
   options: readonly [string, string, string, string];
   correct: 0 | 1 | 2 | 3;
@@ -32,6 +33,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "exam-entry",
     topic: "Exam prerequisites",
+    domain: "air-law",
     prompt: "Which two steps does Transport Canada require before writing the Level 1 Complex online exam?",
     options: [
       "Finish the flight review and apply for the certificate.",
@@ -53,6 +55,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "flight-review",
     topic: "Certification",
+    domain: "air-law",
     prompt: "Which date anchors the 12-month window for a successful flight review when applying for a Level 1 Complex pilot certificate?",
     options: [
       "The date the candidate passed the Advanced Operations exam.",
@@ -74,6 +77,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "control-link",
     topic: "RPAS terminology",
+    domain: "systems",
     prompt: "Which part of an RPAS connects the remote aircraft and its control station for managing the flight?",
     options: [
       "The command and control link.",
@@ -98,6 +102,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "link-latency",
     topic: "RPAS systems",
+    domain: "systems",
     prompt: "In a classroom network diagram, a message arrives 300 milliseconds after it is sent. What does that interval describe?",
     options: [
       "The capacity of the data link.",
@@ -122,6 +127,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "fatigue",
     topic: "Human factors",
+    domain: "human-factors",
     prompt: "Which pair of changes is consistent with fatigue during a sustained monitoring exercise?",
     options: [
       "Faster responses and fewer attention lapses.",
@@ -146,6 +152,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "observations",
     topic: "Meteorology",
+    domain: "meteorology",
     prompt: "In an aviation weather lesson, which product describes conditions observed at an aerodrome at the report time?",
     options: [
       "A METAR.",
@@ -170,6 +177,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "height-reference",
     topic: "Navigation",
+    domain: "navigation",
     prompt: "An aviation diagram labels a height “AGL.” What is its vertical reference?",
     options: [
       "Mean sea level.",
@@ -194,6 +202,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "operating-weight",
     topic: "Airframes and systems",
+    domain: "systems",
     prompt: "An airline museum exhibit describes a remotely piloted aircraft with an attached inspection camera and safety equipment. What belongs in operating weight for this configuration?",
     options: [
       "The aircraft alone, with both attachments excluded.",
@@ -215,6 +224,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "lift-direction",
     topic: "Theory of flight",
+    domain: "theory-of-flight",
     prompt: "In the standard four-forces diagram of a fixed-wing aircraft, which force acts at right angles to its direction through the air?",
     options: ["Lift.", "Drag.", "Weight.", "Forward thrust."],
     correct: 0,
@@ -234,6 +244,7 @@ const practiceQuestions: readonly PracticeQuestion[] = [
   {
     id: "conops",
     topic: "Flight operations vocabulary",
+    domain: "flight-operations",
     prompt: "During a classroom exercise, which term refers to a description of the intended RPAS operation and the environment it is designed for?",
     options: [
       "Aircraft registration record.",
@@ -259,32 +270,51 @@ const practiceQuestions: readonly PracticeQuestion[] = [
 
 export type PublicPracticeQuestion = Pick<PracticeQuestion, "id" | "topic" | "prompt" | "options">;
 
-export function getPracticeQuestions(): PublicPracticeQuestion[] {
-  return practiceQuestions.map(({ id, topic, prompt, options }) => ({ id, topic, prompt, options }));
+function selectQuestions(domain?: string) {
+  return domain === undefined ? practiceQuestions : practiceQuestions.filter((question) => question.domain === domain);
 }
 
-export function gradePractice(formData: FormData) {
-  const items = [];
-  let score = 0;
+export function getPracticeQuestions(domain?: string): PublicPracticeQuestion[] {
+  return selectQuestions(domain).map(({ id, topic, prompt, options }) => ({ id, topic, prompt, options }));
+}
 
-  for (const question of practiceQuestions) {
+export function getPracticeTopics() {
+  const questionIdsByTopic = new Map<string, string[]>();
+  for (const { id, domain } of practiceQuestions) {
+    const ids = questionIdsByTopic.get(domain) ?? [];
+    ids.push(id);
+    questionIdsByTopic.set(domain, ids);
+  }
+  return questionIdsByTopic;
+}
+
+export const practiceTopics = getPracticeTopics();
+
+export function getPracticeFeedback(questionId: string, selected: number, domain?: string) {
+  const question = selectQuestions(domain).find(({ id }) => id === questionId);
+  if (!question || !Number.isInteger(selected) || selected < 0 || selected >= question.options.length) return null;
+  const { id, domain: topic, correct, rule, reasoning, optionFeedback, source } = question;
+  return { id, topic, selected, correct, rule, reasoning, optionFeedback, source };
+}
+
+export type PracticeFeedback = NonNullable<ReturnType<typeof getPracticeFeedback>>;
+
+export function gradePractice(formData: FormData, domain?: string) {
+  const questions = selectQuestions(domain);
+  if (questions.length === 0 || practiceQuestions.some(({ id }) => formData.has(id) && !questions.some((question) => question.id === id))) {
+    return null;
+  }
+
+  const items: PracticeFeedback[] = [];
+  let score = 0;
+  for (const question of questions) {
     const entries = formData.getAll(question.id);
     const answer = entries[0];
-    if (entries.length !== 1 || typeof answer !== "string" || !/^[0-3]$/.test(answer)) {
-      return null;
-    }
-
-    const selected = Number(answer);
-    if (selected === question.correct) score += 1;
-    items.push({
-      id: question.id,
-      selected,
-      correct: question.correct,
-      rule: question.rule,
-      reasoning: question.reasoning,
-      optionFeedback: question.optionFeedback,
-      source: question.source,
-    });
+    if (entries.length !== 1 || typeof answer !== "string" || !/^[0-3]$/.test(answer)) return null;
+    const feedback = getPracticeFeedback(question.id, Number(answer), domain);
+    if (!feedback) return null;
+    if (feedback.selected === feedback.correct) score += 1;
+    items.push(feedback);
   }
 
   return { score, items, sourcesChecked: practiceSourcesChecked };

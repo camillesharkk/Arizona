@@ -14,7 +14,7 @@ assert.equal(resolveState(exam.paths.practice, "CA"), null);
 assert.ok(isCanadaDronePath(exam.paths.practice));
 assert.equal(new Set(droneModules.map(module => module.id)).size, 8);
 
-const ignored = [exam.paths.pricing, "/canada/drone/level-1-complex/progress/"];
+const ignored = [exam.paths.pricing, exam.paths.progress, exam.paths.review, exam.paths.daily, exam.paths.community, exam.paths.mock];
 const sitemap = await (await fetch(base + "/sitemap.xml")).text();
 const routes = [
   ["/", "Notary Practice Tests by State"],
@@ -23,10 +23,15 @@ const routes = [
   [exam.paths.home, "Level 1 Complex drone exam prep"],
   [exam.paths.requirements, "Level 1 Complex requirements"],
   [exam.paths.guide, "Level 1 Complex study guide"],
-  [exam.paths.cards, "Sample study cards"],
+  [exam.paths.cards, "Level 1 Complex study cards"],
   [exam.paths.resources, "Official Level 1 Complex resources"],
   [exam.paths.pricing, "Level 1 Complex full-access plan"],
   [exam.paths.practice, "Quick 10"],
+  [exam.paths.progress, "Level 1 Complex progress"],
+  [exam.paths.review, "Level 1 Complex wrong answers"],
+  [exam.paths.daily, "Level 1 Complex daily study"],
+  [exam.paths.community, "Level 1 Complex Community Insights"],
+  [exam.paths.mock, "Level 1 Complex mock exam"],
   ...droneModules.map(module => [exam.paths.guide + module.id + "/", module.title]),
   ["/arizona-notary-practice-test/", "Arizona Notary Practice Test"],
   ["/california/practice/", "California Notary Practice Test"],
@@ -39,6 +44,7 @@ for (const [path, label] of routes) {
   assert.ok(visible.includes(label) || html.includes(label), path + " visible heading");
   assert.equal([...html.matchAll(/<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="([^"]+)"/g)].map(match => match[1]).join(""), canonical + path, path);
   assert.equal(sitemap.includes("<loc>" + canonical + path + "</loc>"), !ignored.includes(path), path + " sitemap");
+  if (ignored.includes(path)) assert.match(html, /<meta name="robots" content="noindex/, path + " noindex");
   if (path === "/") {
     for (const id of ["state-selection", "plans", "community", "faq"]) assert.ok(html.includes(`id="${id}"`), id);
     assert.ok(html.includes(`href="${exam.paths.home}"`), "Canada home link in server HTML");

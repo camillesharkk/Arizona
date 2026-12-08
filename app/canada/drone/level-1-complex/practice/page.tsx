@@ -1,36 +1,66 @@
 import Link from "next/link";
+import { droneModules } from "@/data/canada-drone-content";
 import { canadaDroneExam as exam } from "@/lib/learning-projects";
 import { pageMeta } from "@/lib/seo";
-import { getPracticeQuestions, officialComplexExam } from "@/lib/canada-drone-practice";
-import { PracticeForm } from "./practice-form";
+import { getPracticeQuestions, officialComplexExam, practiceSourcesChecked, practiceTopics } from "@/lib/canada-drone-practice";
+import { PracticeForm, PlainPracticeForm } from "./practice-form";
+import { PracticeMenu } from "./practice-menu";
 import styles from "./practice.module.css";
 
 export const metadata = pageMeta({
   title: "Canada Drone Level 1 Complex Practice Test | Free Quick 10",
-  description: "Try 10 original Level 1 Complex drone exam practice questions. See your score and source-linked explanations. Free and untimed.",
+  description: "Try 10 original Level 1 Complex drone exam practice questions or focus on a topic. See your score and source-linked explanations.",
   path: exam.paths.practice,
 });
 
-export default function CanadaDroneLevelOnePractice() {
-  const questions = getPracticeQuestions();
+export default async function CanadaDroneLevelOnePractice({
+  searchParams,
+}: {
+  searchParams: Promise<{ session?: string | string[]; topic?: string | string[] }>;
+}) {
+  const query = await searchParams;
+  const domain = typeof query.topic === "string" ? droneModules.find((module) => module.id === query.topic) : undefined;
+  const quick = query.session === "quick" && query.topic === undefined;
+  const questions = getPracticeQuestions(domain?.id);
+  const topics = droneModules.map(({ id, title }) => ({ id, title, questions: practiceTopics.get(id) ?? [] }));
+  const sessionPath = domain ? exam.paths.practice + "?topic=" + domain.id : exam.paths.practice + "?session=quick";
+  const isRunning = (quick || domain) && questions.length > 0;
 
   return (
     <main className={`wrap hero ${styles.practice}`} data-canada-drone-practice>
-      <Link href={exam.paths.home}>Back to Level 1 Complex exam prep</Link>
       <header>
+        {isRunning && <Link href={exam.paths.practice}>All practice options</Link>}
         <p className="kicker">Canada · Drone pilot exam prep</p>
-        <h1>Level 1 Complex Practice Test</h1>
-        <p className={styles.intro}>
-          Try 10 original, untimed questions for free. Choose one answer per question, then submit for your score and
-          explanations. This preview shows the result for the current attempt and has no result history.
-        </p>
-        <p className={styles.intro}>
-          The official exam has {exam.questions} multiple-choice questions, a {exam.minutes}-minute time limit and an{" "}
-          {exam.passPercent}% passing score. This independent practice preview covers selected concepts for study.{" "}
-          <a href={officialComplexExam.url}>See the Transport Canada exam details</a>.
-        </p>
+        <h1>{isRunning ? domain?.title ?? "Quick 10" : "Level 1 Complex Practice Test"}</h1>
+        {isRunning ? (
+          <p className={styles.intro}>{questions.length} original questions · Free · Untimed</p>
+        ) : (
+          <p className={styles.intro}>Practise with original questions and review each answer with source-linked explanations.</p>
+        )}
       </header>
-      <PracticeForm questions={questions} practicePath={exam.paths.practice} />
+      {isRunning ? (
+        <>
+          <PracticeForm
+            questions={questions}
+            domain={domain?.id}
+            sessionPath={sessionPath}
+            sourceChecked={practiceSourcesChecked}
+            topicTitles={Object.fromEntries(topics.map(({ id, title }) => [id, title]))}
+          />
+          <noscript>
+            <PlainPracticeForm questions={questions} domain={domain?.id} sessionPath={sessionPath} />
+          </noscript>
+        </>
+      ) : (
+        <>
+          {query.topic !== undefined && <p>There is no published practice set for this topic yet.</p>}
+          <PracticeMenu count={getPracticeQuestions().length} topics={topics} />
+          <p className={styles.intro}>
+            The official exam has {exam.questions} questions, a {exam.minutes}-minute time limit and an{" "}
+            {exam.passPercent}% passing score. <a href={officialComplexExam.url}>Transport Canada exam details</a>
+          </p>
+        </>
+      )}
     </main>
   );
 }

@@ -14,7 +14,7 @@ export default function CanadaDroneProject() {
     <h1>Level 1 Complex drone exam prep</h1>
     <p className="lede">Review the theory behind Transport Canada’s Level 1 Complex exam and check which step applies to you.</p>
     <div className="row">
-      <Link className="btn btn-primary" href={exam.paths.practice}>Try 10 free questions</Link>
+      <Link className="btn btn-primary" href={exam.paths.practice + "?session=quick"}>Try 10 free questions</Link>
       <a className="btn btn-ghost" href="#next-step">Find my next step</a>
     </div>
     <section className="card" aria-labelledby="official-format">

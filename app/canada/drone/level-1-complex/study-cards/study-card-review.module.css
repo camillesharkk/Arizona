@@ -1,0 +1,9 @@
+.filters > div {
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.prompt {
+  min-height: 44px;
+  cursor: pointer;
+}

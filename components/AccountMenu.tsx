@@ -35,21 +35,34 @@ export function accountTier(me: HeaderUser) {
   return me.plan === "pro" || me.indianaPro || me.connecticutPro || me.ncPro ? "pro" : "starter";
 }
 
-export function AccountMenu({ me, onLogout, stateCode = null }: { me: HeaderUser; onLogout: () => void; stateCode?: LiveCode | null }) {
+type ProjectAccountLinks = {
+  progress: string;
+  review: string;
+  pricing: string;
+  account: string;
+  deleteAccount: string;
+};
+
+export function AccountMenu({ me, onLogout, stateCode = null, project }: {
+  me: HeaderUser;
+  onLogout: () => void;
+  stateCode?: LiveCode | null;
+  project?: ProjectAccountLinks;
+}) {
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = "account-menu-dropdown";
-  const isPro = Boolean(me.lifetimePro || (stateCode === "IN" ? me.indianaPro : stateCode === "NC" ? me.ncPro : stateCode === "CT" ? me.connecticutPro : me.plan === "pro"));
+  const isPro = !project && Boolean(me.lifetimePro || (stateCode === "IN" ? me.indianaPro : stateCode === "NC" ? me.ncPro : stateCode === "CT" ? me.connecticutPro : me.plan === "pro"));
   const expiresAt = stateCode === "IN" ? me.indianaProExpiresAt : stateCode === "NC" ? me.ncPlanExpiresAt : stateCode === "CT" ? me.connecticutProExpiresAt : me.planExpiresAt;
   const pack = packNavigationFor(stateCode);
   const settingsHref = paths.studySettings + (stateCode ? "?state=" + stateCode : "");
   const pricing = pack ? pack.paths.pricing : stateCode === "HI" ? hiPaths.pricing : stateCode === "CA" ? caPaths.pricing : paths.pricing;
   const mistakes = pack ? pack.paths.mistakes : stateCode === "HI" ? hiPaths.mistakes : stateCode === "CA" ? caPaths.mistakes : paths.mistakes;
   const pricingLabel = stateCode === "HI" ? "Hawaii access" : stateCode === "CA" ? "California access" : isPro ? "Pro Access" : "Upgrade to Pro";
-  const tier = accountTier(me);
-  const planLabel = tier === "lifetime" ? "Lifetime Pro" : tier === "pro" ? "Pro" : "Free plan";
+  const tier = project ? "starter" : accountTier(me);
+  const planLabel = project ? "Canada Drone" : tier === "lifetime" ? "Lifetime Pro" : tier === "pro" ? "Pro" : "Free plan";
 
   useEffect(() => {
     setOpen(false);
@@ -95,9 +108,9 @@ export function AccountMenu({ me, onLogout, stateCode = null }: { me: HeaderUser
           <div className="account-dropdown-id">
             {me.name?.trim() ? <p className="account-menu-name">{me.name.trim()}</p> : null}
             <p className="account-dropdown-email">{me.email}</p>
-            <p className="account-plan-row">
+            {!project && <p className="account-plan-row">
               <span className={`badge account-tier-${tier}`}>{planLabel}</span>
-            </p>
+            </p>}
             {isPro && (me.lifetimePro || expiresAt) ? (
               <p className="notice" style={{ margin: "6px 0 0" }}>
                 <ProAccessNote plan="pro" lifetimePro={me.lifetimePro} planExpiresAt={expiresAt} compact purchaseEnabled={!isFreeState(stateCode) || freeStateFeatures[stateCode]?.purchase !== false} />
@@ -105,30 +118,32 @@ export function AccountMenu({ me, onLogout, stateCode = null }: { me: HeaderUser
             ) : null}
           </div>
           <div className="account-menu-sep" role="separator" />
-          <Link href={paths.dashboard} onClick={() => setOpen(false)}>
-            Dashboard
+          <Link href={project?.progress ?? paths.dashboard} onClick={() => setOpen(false)}>
+            {project ? "Progress" : "Dashboard"}
           </Link>
-          <Link href={stateCode ? mistakes : "/"} onClick={() => setOpen(false)}>
+          <Link href={project?.review ?? (stateCode ? mistakes : "/")} onClick={() => setOpen(false)}>
             Wrong Answers
           </Link>
-          <Link href={settingsHref} onClick={() => setOpen(false)}>
+          {!project && <Link href={settingsHref} onClick={() => setOpen(false)}>
             Study Settings
-          </Link>
-          <Link href={stateCode && stateCode !== "AZ" ? `${paths.account}?state=${stateCode}` : paths.account} onClick={() => setOpen(false)}>
+          </Link>}
+          <Link href={project?.account ?? (stateCode && stateCode !== "AZ" ? `${paths.account}?state=${stateCode}` : paths.account)} onClick={() => setOpen(false)}>
             Account Settings
           </Link>
-          <Link href={paths.referrals} onClick={() => setOpen(false)}>
-            Invite & Credits
-          </Link>
-          <Link href={paths.billing} onClick={() => setOpen(false)}>
-            Billing & Access
-          </Link>
-          {(!isFreeState(stateCode) || (fullStateReady[stateCode] && freeStateFeatures[stateCode]?.purchase !== false)) ? <Link href={stateCode ? pricing : "/"} onClick={() => setOpen(false)}>{pricingLabel}</Link> : null}
+          {project ? <Link href={project.pricing} onClick={() => setOpen(false)}>Pro plans</Link> : <>
+            <Link href={paths.referrals} onClick={() => setOpen(false)}>
+              Invite & Credits
+            </Link>
+            <Link href={paths.billing} onClick={() => setOpen(false)}>
+              Billing & Access
+            </Link>
+            {(!isFreeState(stateCode) || (fullStateReady[stateCode] && freeStateFeatures[stateCode]?.purchase !== false)) ? <Link href={stateCode ? pricing : "/"} onClick={() => setOpen(false)}>{pricingLabel}</Link> : null}
+          </>}
           <div className="account-menu-sep" role="separator" />
           <button className="account-signout" type="button" onClick={onLogout}>
             Sign out
           </button>
-          <Link className="account-delete-link" href={paths.accountDelete} onClick={() => setOpen(false)}>
+          <Link className="account-delete-link" href={project?.deleteAccount ?? paths.accountDelete} onClick={() => setOpen(false)}>
             Delete Account
           </Link>
         </nav>

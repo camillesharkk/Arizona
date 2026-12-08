@@ -33,4 +33,19 @@ assert.equal(gradePractice(response), null);
 response.set(questions[0]!.id, new Blob(["1"]));
 assert.equal(gradePractice(response), null);
 
-console.log("Canada drone practice: question visibility, score and malformed submissions verified.");
+const systems = getPracticeQuestions("systems");
+assert.deepEqual(systems.map((question) => question.id), ["control-link", "link-latency", "operating-weight"]);
+assert.deepEqual(getPracticeQuestions("radiotelephony"), []);
+const topicSubmission = new FormData();
+topicSubmission.set("control-link", "0");
+topicSubmission.set("link-latency", "2");
+topicSubmission.set("operating-weight", "0");
+assert.equal(gradePractice(topicSubmission, "systems")?.score, 2);
+assert.equal(gradePractice(topicSubmission, "systems")?.items.length, 3);
+assert.equal(gradePractice(topicSubmission, "navigation"), null);
+assert.equal(gradePractice(new FormData(), "radiotelephony"), null);
+assert.equal(gradePractice(new FormData(), "unknown"), null);
+topicSubmission.set("exam-entry", "1");
+assert.equal(gradePractice(topicSubmission, "systems"), null);
+
+console.log("Canada drone practice: question visibility, topic selection, score and malformed submissions verified.");
