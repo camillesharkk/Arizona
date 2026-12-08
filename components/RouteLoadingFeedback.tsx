@@ -34,8 +34,11 @@ export function RouteLoadingFeedback() {
     };
   }, []);
 
-  return <div className="route-wait">
-    <LoadingFeedback key={destination} pending={Boolean(destination)} label="Opening the page…"
+  const page = destination?.split(/[?#]/, 1)[0].split("/").filter(Boolean).at(-1);
+  const feature = page === "study-cards" ? "Study Cards" : page === "daily-study" ? "Daily Study" : page === "community-insights" ? "Community Insights" : null;
+
+  return <div className={feature ? "route-wait route-wait-centered" : "route-wait"}>
+    <LoadingFeedback key={destination} pending={Boolean(destination)} label={feature ? `Opening ${feature}…` : "Opening the page…"}
       detail="Still waiting for the requested page." onRetry={destination ? () => location.assign(destination) : undefined} />
   </div>;
 }

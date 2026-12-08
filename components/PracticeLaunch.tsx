@@ -310,12 +310,7 @@ export function PracticeLaunch({ stateCode, topicSummary }: {
   }
 
   return (
-    <div>
-      <button className="btn btn-ghost" type="button" onClick={leaveExam} style={{ marginBottom: 16 }}>
-        Change mode
-      </button>
-      <ExamRunner key={`${stateCode}:${mode}:${focusArea}`} mode={mode} practice={mode !== "full"} isPro={isPro} sittingMode={focusArea ? `area-${focusArea}` : mode} stateCode={stateCode} focusArea={focusArea || undefined}
+      <ExamRunner onChangeMode={leaveExam} key={`${stateCode}:${mode}:${focusArea}`} mode={mode} practice={mode !== "full"} isPro={isPro} sittingMode={focusArea ? `area-${focusArea}` : mode} stateCode={stateCode} focusArea={focusArea || undefined}
         onRecorded={mode === "full" ? count => setFullExamCount(current => count ?? Math.max(current, FREE_FULL_EXAMS)) : undefined} />
-    </div>
   );
 }

@@ -50,6 +50,7 @@ export function ExamRunner({
   sittingMode,
   review = false,
   onRecorded,
+  onChangeMode,
   stateCode = "AZ",
   focusArea,
   questionReason,
@@ -66,6 +67,7 @@ export function ExamRunner({
   sittingMode?: string;
   /** Wrong-answer practice. A normal practice correct does not move the review plan. */
   review?: boolean;
+  onChangeMode?: () => void;
   onRecorded?: (fullExamCount?: number) => void;
   stateCode?: SittingState;
   focusArea?: string;
@@ -1083,14 +1085,17 @@ export function ExamRunner({
   const nextLocked = checking || pastIndex != null || submitting || (layout === "compact" ? false : practice ? !selected : false);
   return (
     <div className="home-exam" data-editorial-quiz-active="">
-      <div className="row space">
+      <div className={onChangeMode ? "row space practice-session-toolbar" : "row space"}>
         <span className="notice">
           Question {idx + 1} of {questions.length}
           {restored ? " · Resumed" : ""}
         </span>
         <span className="row">
           {timed ? <span className="badge">{formatTime(remain)}</span> : <span className="badge">{mode === "full" ? "No time limit" : "Practice mode — instant feedback"}</span>}
-          <button className="btn btn-ghost" type="button" disabled={checking} onClick={() => setConfirmRestart(true)}>Start new</button>
+          {onChangeMode && <button className="practice-mode-link" type="button" onClick={onChangeMode}>
+            <span aria-hidden="true">←</span> Change mode
+          </button>}
+          <button className={onChangeMode ? "btn btn-ghost practice-restart" : "btn btn-ghost"} type="button" disabled={checking} onClick={() => setConfirmRestart(true)}>Start new</button>
         </span>
       </div>
       <div className="progress-bar" style={{ margin: "10px 0 18px" }}>

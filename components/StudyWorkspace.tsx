@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HeaderAccessFeedback, LoadingFeedback } from "@/components/LoadingFeedback";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import { MemberUnlocked } from "@/components/MemberUnlocked";
 import { AccountMenu, accountTier, type HeaderUser } from "@/components/AccountMenu";
 import { StateMenu } from "@/components/StateMenu";
 import { stateByCode } from "@/lib/states";
@@ -136,11 +137,20 @@ export function StudyWorkspace(props: Props) {
 
   function link(item: Item, selected = matches(pathname, item.href), href = item.href) {
     const offer = item.pro && !loading && !retryAccount && tier === "starter";
-    const label = offer ? item.label + " (Pro, free sample available)" : item.label;
+    const unlocked = item.pro && tier !== "starter" && !loading && !retryAccount;
+    const showCrown = item === account && tier !== "starter";
+    const membership = tier === "lifetime" ? "Lifetime Pro" : "Pro";
+    const label = offer ? item.label + " (Pro, free sample available)"
+      : unlocked ? item.label + " (unlocked with " + membership + ")"
+      : showCrown ? item.label + " (" + membership + ")" : item.label;
     const attributes = { className: "study-item", href, title: label, "aria-current": selected ? "page" as const : undefined, "aria-label": label };
     const content = <><Icon name={item.icon} /><span className="study-label">{item.label}</span>
-      {offer && <span className="study-pro-badge" aria-hidden="true">Pro</span>}</>;
-    if (item.pro || href === planHref) return <a key={item.href} {...attributes}>{content}</a>;
+      {offer && <span className="study-pro-badge" aria-hidden="true">Pro</span>}
+      {unlocked && <MemberUnlocked compact />}
+      {showCrown && <img className="study-account-crown" src={`/membership/${tier}-crown.webp`} alt="" width={25} height={16} />}</>;
+    if (item.pro || href === planHref) return <a key={item.href} {...attributes} onClick={event => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
+    }}>{content}</a>;
     return <Link key={item.href} {...attributes} prefetch={false}>{content}</Link>;
   }
 

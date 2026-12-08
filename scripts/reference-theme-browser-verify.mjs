@@ -9,7 +9,7 @@ const { chromium } = await import(pathToFileURL(resolve(playwright)).href);
 const output = process.env.THEME_OUTPUT;
 if (output) await mkdir(output, { recursive: true });
 
-const canvas = 'rgb(246, 245, 238)';
+const canvas = 'rgb(255, 255, 255)';
 const ivory = 'rgb(255, 254, 250)';
 const sage = 'rgb(232, 237, 225)';
 const cases = [

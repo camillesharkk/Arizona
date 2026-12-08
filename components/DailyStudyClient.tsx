@@ -276,7 +276,7 @@ export function DailyStudyClient({ stateCode = "AZ" }: { stateCode?: StateCode }
   const feedback = <LoadingFeedback pending={loading}
     label={view ? "Updating your study plan…" : "Checking your access…"}
     detail="Loading today’s cards and scheduled reviews."
-    onRetry={() => void load()} variant={view ? "inline" : "panel"} />;
+    onRetry={() => void load()} variant={view ? "inline" : "centered"} />;
   if (accessStatus) return <LearningUpgrade feature="daily_study" stateCode={stateCode} signedOut={accessStatus === "signed-out"}
     returnTo={site.daily} onBack={() => void load()} backLabel="Check access again" />;
   const failure = loadError && <div className="card">

@@ -126,3 +126,15 @@ a.card:hover .action {
   gap: .625rem;
   margin-block-start: 1rem;
 }
+
+.art {
+  border-color: #c9d9da;
+  background:
+    radial-gradient(ellipse at 30% 16%, #fff 0%, transparent 58%),
+    linear-gradient(148deg, #e5f6f3 28%, #e4e2f4 100%);
+  box-shadow: inset 1px 1px 0 #fff;
+}
+.art img {
+  padding: .2rem;
+  filter: drop-shadow(1px 2px 0 #a1c9cf);
+}

@@ -9,6 +9,7 @@ import { LearningUpgrade } from "@/components/LearningUpgrade";
 import { communityDiscussionPath } from "@/lib/community-links";
 import { communityStore, COMMUNITY_MAX_DEPTH, COMMUNITY_SAMPLE_POSTS, type CommunityInsightActivity, type CommunityPost } from "@/lib/community-store";
 import { paths } from "@/lib/paths";
+import { MemberUnlocked } from "@/components/MemberUnlocked";
 import { getSession } from "@/lib/session";
 import { CommunityComposer, CommunityLike, CommunityNickname, CommunityRemove, CommunityReport, CommunityShare } from "./CommunityPostForms";
 import { CommunityInsightFeed } from "./CommunityInsightFeed";
@@ -227,6 +228,7 @@ export async function CommunityDiscussions({ params }: { params: CommunitySearch
       <div className="community-discussions-header">
         <Image src="/images/glass-demo/community-chat.png" alt="" width={72} height={48} sizes="72px" />
         <h2 id="community-discussions-heading">{heading}</h2>
+        {memberAccess && <MemberUnlocked />}
       </div>
       {!memberAccess && <div id="community-upgrade">
         <LearningUpgrade feature="community_insights" stateCode={stateCode} returnTo={upgradeReturn} signedOut={!session} sampleHref={posts.length ? "#community-message-" + posts[0].id : undefined} />

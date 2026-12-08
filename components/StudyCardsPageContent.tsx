@@ -1,5 +1,6 @@
 import "server-only";
 import type { ReactNode } from "react";
+import { MemberUnlocked } from "@/components/MemberUnlocked";
 import { PublicStudyCardExamples } from "@/components/PublicStudyCardExamples";
 import { StudyCardsClient } from "@/components/StudyCardsClient";
 import { caCards } from "@/data/ca-cards";
@@ -42,7 +43,7 @@ export async function StudyCardsPageContent({ stateCode, title, topics, paths, q
 
   return (
     <main className="wrap hero public-learning-page">
-      <h1>{title}</h1>
+      <div className="feature-title"><h1>{title}</h1>{pro && <MemberUnlocked />}</div>
       <p className="lede">{pro
         ? "Flip each card to review the rule and its official source. Use Previous and Next to move through the deck."
         : "Flip all " + sample.length + " free sample cards to see the rule and official source. Pro and Lifetime Pro unlock the full deck."}</p>

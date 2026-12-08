@@ -31,11 +31,11 @@ export function LoadingFeedback({ pending, label, detail, onRetry, onBack, varia
   detail?: string;
   onRetry?: () => void;
   onBack?: () => void;
-  variant?: "inline" | "panel";
+  variant?: "inline" | "panel" | "centered";
 }) {
   const phase = useWaitingPhase(pending);
   return (
-    <div className={variant === "panel" && pending ? "card wait-panel" : undefined}>
+    <div className={variant === "centered" && pending ? "feature-wait" : variant === "panel" && pending ? "card wait-panel" : undefined}>
       {variant === "panel" && (phase === "loading" || phase === "detailed") && (
         <section className="wait-skeleton" aria-busy="true" aria-hidden="true" inert>
           <h2 /><p />

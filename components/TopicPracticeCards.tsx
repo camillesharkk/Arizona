@@ -3,6 +3,9 @@ import type { topicPracticeSummary } from "@/lib/practice-draw";
 import styles from "./TopicPracticeCards.module.css";
 
 function iconForTopic(id: string) {
+  if (/oath|affirm/.test(id)) return "oath";
+  if (/self-notar|signature|signatory/.test(id)) return "signature";
+  if (/unexpired|\bid\b|proof-of-identity/.test(id)) return "identity";
   if (/remote|electronic|(^|-)ron($|-)/.test(id)) return "remote";
   if (/relative|conflict|impartial|disqualif/.test(id)) return "relatives";
   if (/ident|witness|appearance/.test(id)) return "identity";
@@ -39,11 +42,11 @@ export function TopicPracticeCards({ sectionId, summary, practiceHref, isPro, ac
       <ul className={styles.grid} role="list">
         {summary.topics.map(topic => {
           const available = isPro ? topic.total : topic.free;
-          const icon = `/images/topic-practice/icons/${iconForTopic(topic.id)}`;
+          const icon = `/images/topic-practice/tabler/${iconForTopic((topic.id + " " + topic.label).toLowerCase())}`;
           const content = (
             <>
               <span className={styles.art} aria-hidden="true">
-                <img src={`${icon}.webp`} srcSet={`${icon}@2x.webp 2x`}
+                <img src={`${icon}.svg`}
                   alt="" width={40} height={40} loading="lazy" decoding="async"
                   ref={image => {
                     if (image?.complete && !image.naturalWidth) image.hidden = true;

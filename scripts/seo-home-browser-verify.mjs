@@ -27,7 +27,7 @@ try {
       return { width: document.documentElement.scrollWidth, canvas: getComputedStyle(document.body).backgroundColor, neighbors };
     });
     assert.ok(geometry.width <= width, `Horizontal overflow at ${width}px`);
-    assert.equal(geometry.canvas, "rgb(246, 245, 238)");
+    assert.equal(geometry.canvas, "rgb(255, 255, 255)");
     if (width <= 350) assert.ok(geometry.neighbors >= 2, "FAQ should share a navigation row");
     if (width === 320 || width === 1440) {
       await page.screenshot({ path: path.join(reportDir, `home-${engine}-${width}.png`), fullPage: true });

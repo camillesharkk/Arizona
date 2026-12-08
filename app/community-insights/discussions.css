@@ -258,13 +258,14 @@
 }
 
 .community-discussions-header {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 12px;
   margin-block-end: 20px;
 }
 
-.community-discussions-header img {
+.community-discussions-header > img {
   flex: none;
   width: 62px;
   height: auto;

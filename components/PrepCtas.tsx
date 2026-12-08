@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { MemberCopy } from "@/components/MemberCopy";
 import Link from "next/link";
 import { paths } from "@/lib/paths";
 
-export function PrepCtas({ studyCards = false, guide = true, pro = true, fullPractice = true, sitePaths = paths, fullExamLabel = "Full 45 practice exam" }: {
+export function PrepCtas({ studyCards = false, guide = true, pro = true, fullPractice = true, sitePaths = paths, fullExamLabel = "Full 45 practice exam", children }: {
+  children?: ReactNode;
   studyCards?: boolean;
   guide?: boolean;
   pro?: boolean;
@@ -35,6 +37,7 @@ export function PrepCtas({ studyCards = false, guide = true, pro = true, fullPra
           Study Cards
         </a>
       ) : null}
+      {children}
     </div>
   );
 }

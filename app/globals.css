@@ -1403,3 +1403,66 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; color
     outline-offset: 2px;
   }
 }
+
+.feature-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .85rem; }
+.feature-unlocked {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  max-inline-size: 100%;
+  padding: .3rem .65rem;
+  border: 1px solid #b8d3ce;
+  border-radius: var(--radius-pill, 999px);
+  color: #215851;
+  background: #f0fcfa;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+.feature-unlocked img { flex: none; }
+.route-wait.route-wait-centered {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+.route-wait.route-wait-centered:has([data-wait-phase]:not([data-wait-phase="initial"])),
+.feature-wait:has([data-wait-phase]:not([data-wait-phase="initial"])) {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+.feature-wait {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-block-size: clamp(13rem, 48vh, 29rem);
+}
+.feature-wait small { display: block; margin-block-start: .35rem; color: var(--muted); }
+body:has(:is(.route-wait-centered, .feature-wait) [data-wait-phase]:not([data-wait-phase="initial"])) .header-auth-feedback {
+  visibility: hidden;
+}
+.practice-session-toolbar {
+  padding: .35rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--glass-fill);
+  flex-wrap: wrap;
+}
+.practice-mode-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 44px;
+  border: 0;
+  padding-inline: .35rem;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.practice-mode-link:hover { text-decoration: underline; }
+.practice-mode-link:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+.practice-restart.btn { min-block-size: 44px; padding: .35rem .8rem; font-size: .875rem; }
