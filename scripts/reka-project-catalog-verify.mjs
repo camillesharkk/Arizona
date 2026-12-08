@@ -17,7 +17,7 @@ assert.equal(new Set(droneModules.map(module => module.id)).size, 8);
 const ignored = [exam.paths.pricing, "/canada/drone/level-1-complex/progress/"];
 const sitemap = await (await fetch(base + "/sitemap.xml")).text();
 const routes = [
-  ["/", "Choose what to learn"],
+  ["/", "Notary Practice Tests by State"],
   ["/us/notary/", "Notary Practice Tests by State"],
   ["/canada/drone/", "Canada drone pilot study"],
   [exam.paths.home, "Level 1 Complex drone exam prep"],
@@ -41,6 +41,9 @@ for (const [path, label] of routes) {
   assert.equal(sitemap.includes("<loc>" + canonical + path + "</loc>"), !ignored.includes(path), path + " sitemap");
   if (path === "/") {
     for (const id of ["state-selection", "plans", "community", "faq"]) assert.ok(html.includes(`id="${id}"`), id);
+    assert.ok(html.includes(`href="${exam.paths.home}"`), "Canada home link in server HTML");
+    assert.ok(html.indexOf('id="state-selection"') < html.indexOf('id="canada-project-heading"'));
+    assert.ok(html.indexOf('id="canada-project-heading"') < html.indexOf('id="plans"'));
   }
   if (path === exam.paths.pricing) {
     assert.match(visible, /CAD \$39\.90/);

@@ -16,4 +16,6 @@ export function generateMetadata() {
   });
 }
 
-export default NotaryHome;
+export default function Page() {
+  return <NotaryHome />;
+}

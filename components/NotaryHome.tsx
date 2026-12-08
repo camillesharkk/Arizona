@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { StatePicker } from "@/components/StatePicker";
 import { EditorialHomeCommunity } from "@/components/EditorialHomeCommunity";
 import { EditorialHomePlans } from "@/components/EditorialHomePlans";
@@ -56,7 +57,7 @@ const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => (
 
 const question = getSampleQuestion();
 
-export async function NotaryHome() {
+export async function NotaryHome({ continueLearning, afterHero }: { continueLearning?: ReactNode; afterHero?: ReactNode } = {}) {
   const reviews = await getHomeWebsiteReviews();
   return (
     <main className="editorial-home">
@@ -73,10 +74,12 @@ export async function NotaryHome() {
               <style>{".editorial-home .home-state-form { display: none; }"}</style>
             </noscript>
           </div>
+          {continueLearning}
           <a href="#community" className="editorial-hero-link">Explore Community Insights ↗</a>
         </div>
         <HomeSample question={question} />
       </section>
+      {afterHero}
       <EditorialHomeTrust />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />

@@ -2,10 +2,10 @@
 
 ## Release scope
 
-- Keep the current canonical host and every published Notary URL. The global catalog is at `/` and the existing Notary home content lives at `/us/notary/`. The original homepage section URLs still expose a state picker or a link to the corresponding Notary section.
+- Keep the current canonical host and every published Notary URL. The homepage at `/` uses the Notary layout from `73a7b26` and adds one Canada project card immediately below the hero. The original homepage anchors point to the restored sections. `/us/notary/` continues to show the dedicated Notary page.
 - Canada is a separate project, `canada-drone-level-1-complex`, with country ISO code CA. The existing Notary state code CA continues to mean California. The preview does not write Canadian records into Notary tables or grant access based on existing Notary membership.
 - Public release includes the certification pathway, official resources, eight introductory knowledge-area lessons, six source-linked sample cards and a ten-question free self-assessment with transient results. An introductory lesson or sample does not establish full TP 15530 objective coverage or independent expert review.
-- `REKA_GLOBAL_CATALOG=0` restores the Notary home at the root and removes the duplicate Notary catalog entry from indexing. `REKA_CANADA_PUBLIC_CONTENT=0` removes Canada from project discovery and the sitemap and returns 404 from Canada routes. Redeploy after changing either build-time setting.
+- `REKA_GLOBAL_CATALOG=0` removes the dedicated Notary catalog entry from indexing. `REKA_CANADA_PUBLIC_CONTENT=0` removes Canada from project discovery and the sitemap and returns 404 from Canada routes. Redeploy after changing either build-time setting.
 - Paid checkout stays off. The plan disclosure displays CAD $39.90 as the approved proposed price, one payment for 90 days counted from confirmed activation, no automatic renewal. The intended paid plan covers complete prep and paid study features. Expiry preserves learning data once account-backed progress is implemented. The price explanation is noindex and provides only a free-preview CTA.
 
 ## Official exam baseline
