@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: { globalNotFound: true },
   trailingSlash: true,
-  // Apply the question redirects before the general slash normalization.
+  // Apply specific legacy redirects before general slash normalization.
   skipTrailingSlashRedirect: true,
   // Keep metadata in the managed head across client-side state navigation.
   htmlLimitedBots: /.*/,
@@ -65,9 +65,11 @@ const nextConfig: NextConfig = {
       "seals-fees", "prohibited-acts", "new-laws", "copy-certification", "electronic-ron",
     ].join("|");
     const previewStates = "new-york|pennsylvania|louisiana|indiana|connecticut|north-carolina";
+    const legacyArizonaPractice = "practice/az-notary";
     // Vercel prioritizes generic slash redirects. Exclude only these retired
     // pages so the existing slash policy still applies to every other URL.
-    const retiredQuestions = [
+    const directRedirectPaths = [
+      legacyArizonaPractice,
       "arizona-notary-exam-questions(?:-and-answers)?",
       "arizona/exam-questions",
       `(?:${stateSlugs})/questions`,
@@ -84,6 +86,7 @@ const nextConfig: NextConfig = {
       { source: `/preview/:state(${previewStates})/questions`, destination: "/:state/practice/" },
     ];
     return [
+      { source: `/${legacyArizonaPractice}`, destination: "/arizona-notary-practice-test/", permanent: true },
       ...questionMoves.flatMap(move => [
         { ...move, has: [{ type: "host" as const, value: "www.arizonanotaryprep.com" }], destination: `https://arizonanotaryprep.com${move.destination}`, permanent: true },
         { ...move, permanent: true },
@@ -112,7 +115,7 @@ const nextConfig: NextConfig = {
       { source: "/legal/contact", destination: "/contact/", permanent: true },
       { source: "/legal/contact/", destination: "/contact/", permanent: true },
       { source: "/:file((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+\\.\\w+)/", destination: "/:file", permanent: true, missing: [{ type: "header", key: "x-nextjs-data" }] },
-      { source: `/:notfile((?!.*[/]$)(?!(?:${retiredQuestions})$)(?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/\\.]+)`, destination: "/:notfile/", permanent: true },
+      { source: `/:notfile((?!.*[/]$)(?!(?:${directRedirectPaths})$)(?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/\\.]+)`, destination: "/:notfile/", permanent: true },
     ];
   },
 };

@@ -10,6 +10,12 @@ const focus = [
   "/arizona-notary-practice-test/", "/north-carolina/practice/",
 ];
 const aliases = ["/arizona-notary-courses/", "/arizona-notary-training/"];
+const legacyPractice = ["/practice/az-notary", "/practice/az-notary/"].flatMap(path =>
+  ["", "?utm_source=legacy_test&utm_medium=referral&source=a&source=b"].map(query => ({
+    source: path + query,
+    destination: "/arizona-notary-practice-test/" + query,
+  })),
+);
 const missing = ["/pricing/lifetime/", "/unknown-review-location/", "/unknown-review-location/another/", "/unknown/review/location/"];
 const parameterPages = ["/arizona-notary-practice-test/?mode=quick", "/new-york/practice/?mode=full", "/ohio/practice/?mode=practice&area=identity"];
 const distinct = ["/arizona-notary-practice-test-free/", "/arizona-notary-exam-prep/"];
@@ -29,7 +35,7 @@ async function inventory(path, sitemap) {
   const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(match => text(match[1]));
   const canonical = attr(tags.find(tag => attr(tag, "rel") === "canonical"), "href");
   return {
-    path, status: first.status, finalStatus: response.status,
+    path, status: first.status, location: first.headers.get("location"), finalStatus: response.status,
     finalPath: new URL(response.url).pathname + new URL(response.url).search,
     title: text(html.match(/<title>(.*?)<\/title>/)?.[1]),
     description: text(getMeta("description")), headings, canonical,
@@ -50,7 +56,7 @@ const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
 const sitemap = new Set(urls);
 const pricing = [...sitemap].map(url => new URL(url).pathname).filter(path => path.endsWith("/pricing/"));
 const sitemapPaths = process.env.SEO_FULL_SITEMAP === "1" ? urls.map(url => new URL(url).pathname) : [];
-const targets = [...new Set([...focus, ...sitemapPaths, ...pricing, "/", "/lifetime/", "/contact/", "/courses/", ...aliases, ...missing, ...parameterPages, ...distinct])];
+const targets = [...new Set([...focus, ...sitemapPaths, ...pricing, "/", "/lifetime/", "/contact/", "/courses/", ...aliases, ...missing, ...parameterPages, ...distinct, ...legacyPractice.map(({ source }) => source)])];
 const rows = [];
 for (let offset = 0; offset < targets.length; offset += 6) {
   rows.push(...await Promise.all(targets.slice(offset, offset + 6).map(path => inventory(path, sitemap))));
@@ -59,6 +65,16 @@ if (process.env.SEO_EVIDENCE_FILE) writeFileSync(process.env.SEO_EVIDENCE_FILE, 
 if (live) {
   console.log(`Production inventory recorded for ${rows.length} routes and ${urls.length} sitemap URLs.`);
 } else {
+  for (const { source, destination } of legacyPractice) {
+    const row = rows.find(({ path }) => path === source);
+    assert.equal(row.status, 308, source);
+    assert.ok(row.location, source);
+    assert.equal(new URL(row.location, base).href, new URL(destination, base).href, source);
+    assert.equal(row.finalStatus, 200, source);
+    assert.equal(row.finalPath, destination, source);
+    assert.equal(row.canonical, origin + "/arizona-notary-practice-test/", source);
+    assert.ok(!row.inSitemap, source);
+  }
   assert.equal(sitemap.size, urls.length);
   for (const url of sitemap) {
     const parsed = new URL(url);
