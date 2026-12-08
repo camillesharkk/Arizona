@@ -61,7 +61,8 @@
   font-size: clamp(2.55rem, 6vw, 5.5rem);
   overflow-wrap: break-word;
 }
-.editorial-exam-title > span { display: block; }
+.editorial-exam-title > span:first-child { display: block; }
+.editorial-exam-word { white-space: nowrap; }
 
 .editorial-home h2 {
   font-size: clamp(2.15rem, 4.2vw, 3.65rem);

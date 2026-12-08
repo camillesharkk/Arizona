@@ -37,7 +37,7 @@ try {
     assert.equal(geometry.canvas, "rgb(246, 245, 238)");
     if (width <= 350) assert.ok(geometry.neighbors >= 2, "FAQ should share a navigation row");
     if (width === 390 || width === 1440) {
-      await page.screenshot({ path: path.join(reportDir, `home-${engine}-${width}.png`), fullPage: true });
+      await page.screenshot({ path: path.join(reportDir, `home-${engine}-${width}.png`), animations: "disabled" });
     }
     const faq = page.locator(".editorial-faq summary").first();
     await faq.focus();
@@ -67,6 +67,7 @@ try {
       await page.waitForURL("**/canada/drone/level-1-complex/practice/?session=quick");
       await page.getByRole("heading", { name: "Question 1 of 10" }).waitFor();
       await page.goto(origin, { waitUntil: "domcontentloaded" });
+      await page.locator("header").getByRole("link", { name: "Sign in" }).waitFor();
     }
     await state.fill("North Carolina");
     await page.getByRole("option", { name: /North Carolina/ }).waitFor();

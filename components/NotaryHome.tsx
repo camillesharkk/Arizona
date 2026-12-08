@@ -75,7 +75,7 @@ export async function NotaryHome({ continueLearning, afterHero, examMode = false
         <div>
           <p className="editorial-kicker">{publicBrand} · {brandTagline}</p>
           {examMode ? <>
-            <h1 id="home-title" className="editorial-exam-title"><span>Learn. Practice.</span>{" Get exam-ready with " + publicBrand + "."}</h1>
+            <h1 id="home-title" className="editorial-exam-title"><span>Learn. Practice.</span>{" Get "}<span className="editorial-exam-word">exam-ready</span>{" with " + publicBrand + "."}</h1>
             <p className="editorial-lead">{"Build your knowledge with practice questions, clear answer explanations, and focused study tools. Choose your exam and take the next step with " + publicBrand + "."}</p>
           </> : <>
             <h1 id="home-title">Notary Practice Tests by State</h1>
