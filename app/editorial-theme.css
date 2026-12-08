@@ -1,7 +1,7 @@
 :root {
   /* Site-wide reference palette. See docs/visual-standard.md. */
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #f6f5ee;
   --bg-2: #edf1e7;
   --sidebar-background: #e8ede1;
   --surface: #fffefa;

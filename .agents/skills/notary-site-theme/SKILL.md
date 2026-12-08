@@ -5,7 +5,7 @@ description: Apply and verify the Notary Exam Prep reference theme on every page
 
 # Notary Exam Prep site theme
 
-Use the owner’s December 4, 2026 New Jersey Wrong-answer notebook palette on every first-party page, including the homepage, state and article pages, practice, study cards, daily study, wrong answers, community, reviews, pricing, account, authentication, forms and error pages. Apply it on desktop and mobile.
+Use the approved palette and visual style from commit `2933078` on every first-party page, including the homepage, state and article pages, practice, study cards, daily study, wrong answers, community, reviews, pricing, account, authentication, forms and error pages. Apply it on desktop and mobile. All new content inherits this default unless the owner explicitly requests a theme change.
 
 - Use the shared [theme tokens](../../../app/editorial-theme.css). The canvas is warm `--bg` `#F6F5EE`, the sidebar and mobile drawer are sage `--sidebar-background` `#E8EDE1`, and learning cards and panels are solid ivory `--surface` `#FFFEFA`. These are the sampled reference colors.
 - Use the shared card radius, border and subtle shadow. Reuse the same ivory on both sides of study cards, in the wrong-answer notebook and on shared practice cards. Keep deep green text and active navigation `#173C36`, and primary actions `#205D4E`.
