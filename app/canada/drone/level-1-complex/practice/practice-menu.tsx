@@ -18,8 +18,8 @@ export function PracticeMenu({ count, topics }: { count: number; topics: Topic[]
   const targets = topics.filter((topic) => topic.questions.some((id) => missed.get(id)));
 
   return (
-    <div className={styles.stack}>
-      <div className={styles.grid}>
+    <div className="grid study-flow">
+      <div className={"grid " + styles.grid}>
         <section className="card" aria-labelledby="quick-practice">
           <h2 id="quick-practice">Quick 10</h2>
           <p>{count} free, untimed questions with explanations.</p>
@@ -46,9 +46,9 @@ export function PracticeMenu({ count, topics }: { count: number; topics: Topic[]
           <p>Saved practice is unavailable. <button className="btn btn-ghost" type="button" onClick={retry}>Retry</button></p>
         ) : <p role="status">Checking this browser for saved practice…</p>}
       </section>
-      <section id="topic-practice" aria-labelledby="topics-heading">
+      <section className="grid study-flow" id="topic-practice" aria-labelledby="topics-heading">
         <h2 id="topics-heading">Topic Practice</h2>
-        <div className={styles.grid}>
+        <div className={"grid " + styles.grid}>
           {topics.map(({ id, title, questions }) => (
             <article className="card" key={id}>
               <h3>{title}</h3>

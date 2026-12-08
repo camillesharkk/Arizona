@@ -29,27 +29,27 @@ export default async function Lesson({ params }: Props) {
   const previous = droneModules[index - 1];
   const next = droneModules[index + 1];
 
-  return <main className="wrap hero">
+  return <main className="wrap hero grid study-flow">
     <nav aria-label="Breadcrumb"><Link href={exam.paths.guide}>Study guide</Link> / Introductory lesson</nav>
     <h1>{module.title}</h1>
-    <p className="lede">{module.summary}</p>
-    <section className="card" aria-labelledby="lesson">
+    <p className="lede study-copy">{module.summary}</p>
+    <section className="card grid study-flow" aria-labelledby="lesson">
       <h2 id="lesson">What to study</h2>
-      {module.lesson.split("\n\n").map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      {module.lesson.split("\n\n").map(paragraph => <p className="study-copy" key={paragraph}>{paragraph}</p>)}
     </section>
-    <section aria-labelledby="official-evidence">
+    <section className="grid study-flow" aria-labelledby="official-evidence">
       <h2 id="official-evidence">Official evidence</h2>
       {source && source.id !== syllabus?.id && <p><a href={source.url}>{source.title}</a> · {source.reference} · Checked <time dateTime={source.checkedAt}>{source.checkedAt}</time></p>}
       {syllabus && <p><a href={syllabus.url}>{syllabus.title}</a> · Section {index + 1}, {module.title} · Checked <time dateTime={syllabus.checkedAt}>{syllabus.checkedAt}</time></p>}
     </section>
-    <LessonReadButton moduleId={id} />
-    <p className="row">
+    <LessonReadButton moduleId={id}>
       <Link className="btn btn-ghost" href={exam.paths.cards + "?topic=" + id}>Review cards on this topic</Link>
       <Link className="btn btn-ghost" href={exam.paths.practice + "?topic=" + id}>Practice this topic</Link>
-    </p>
-    {(previous || next) && <nav className="row" aria-label="Neighboring lessons">
-      {previous && <Link href={exam.paths.guide + previous.id + "/"}>Previous · {previous.title}</Link>}
-      {next && <Link href={exam.paths.guide + next.id + "/"}>Next · {next.title}</Link>}
-    </nav>}
+    </LessonReadButton>
+    <nav className="row" aria-label="Lesson navigation">
+      {previous && <Link className="btn btn-ghost" href={exam.paths.guide + previous.id + "/"}>Previous lesson</Link>}
+      {next ? <Link className="btn btn-primary" href={exam.paths.guide + next.id + "/"}>Next lesson</Link>
+        : <Link className="btn btn-primary" href={exam.paths.guide}>Back to study guide</Link>}
+    </nav>
   </main>;
 }

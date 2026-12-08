@@ -18,9 +18,9 @@ export default async function StudyCards({ searchParams }: Props) {
 
   const initialView = view === "due" || view === "reviewed" ? view : "all";
 
-  return <main className="wrap hero">
+  return <main className="wrap hero grid study-flow">
     <h1>Level 1 Complex study cards</h1>
-    <p className="lede">Recall the answer, open the card to check it, then rate what you remembered. Your free sample reviews are saved in this browser.</p>
+    <p className="lede study-copy">Recall the answer, open the card to check it, then rate what you remembered. Your free sample reviews are saved in this browser.</p>
     <StudyCardReview key={initialTopic + initialView} initialTopic={initialTopic} initialView={initialView} guidePath={exam.paths.guide} />
     <p className="row">
       <Link className="btn btn-primary" href={exam.paths.practice}>Try free practice</Link>

@@ -6,6 +6,8 @@
   --warn: #9a4d00;
   --warn-soft: #fff4e5;
   --radius: 18px;
+  --study-section-gap: 16px;
+  --study-action-gap: 12px;
   --shadow: var(--glass-shadow);
   --focus: 0 0 0 3px var(--focus-color);
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -327,7 +329,7 @@ h1 { font-size: clamp(2rem, 4vw, 2.75rem); }
 h2 { font-size: 1.5rem; }
 .lede { font-size: 1.125rem; color: var(--muted); line-height: 1.55; text-wrap: wrap; }
 
-.grid { display: grid; gap: 16px; }
+.grid { display: grid; gap: var(--study-section-gap); }
 .grid-3 > .card { display: flex; flex-direction: column; height: 100%; }
 .grid-3 > .card > .row, .grid-3 > .card > .btn { margin-top: auto; align-self: flex-start; }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
@@ -435,7 +437,7 @@ h2 { font-size: 1.5rem; }
 .exam-pad .notice {
   scroll-margin-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
 }
-.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.row { display: flex; gap: var(--study-action-gap); align-items: center; flex-wrap: wrap; }
 .result-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 8px; }
 .result-next .notice { flex: 1 0 100%; margin: 0; }
 .next-step h3 { margin: 8px 0; }

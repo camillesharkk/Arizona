@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { markCanadaLesson, useCanadaLearning } from "@/lib/canada-learning-client";
 
 export function LessonProgress({ lessonIds }: { lessonIds: string[] }) {
@@ -11,7 +11,7 @@ export function LessonProgress({ lessonIds }: { lessonIds: string[] }) {
   return <p role="status">{complete} of {lessonIds.length} lessons marked read in this browser.</p>;
 }
 
-export function LessonReadButton({ moduleId }: { moduleId: string }) {
+export function LessonReadButton({ moduleId, children }: { moduleId: string; children: ReactNode }) {
   const { data, status, retry } = useCanadaLearning();
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -28,12 +28,13 @@ export function LessonReadButton({ moduleId }: { moduleId: string }) {
   }
 
   return <>
-    <div className="row">
+    <div className="row" role="group" aria-label="Lesson actions">
       <button className="btn btn-primary" type="button" aria-disabled={unavailable} onClick={() => void save()}>
         {saving ? "Saving…" : read ? "Mark as unread" : "Mark as read"}
       </button>
       {status === "error" && <button className="btn btn-ghost" type="button" onClick={retry}>Retry saved progress</button>}
+      {children}
     </div>
-    <p role="status">{notice || (status === "loading" ? "Loading saved reading progress…" : status === "error" ? "Saved reading progress is unavailable." : read ? "You have marked this lesson read." : "")}</p>
+    <p className="lesson-read-status" role="status">{notice || (status === "loading" ? "Loading saved reading progress…" : status === "error" ? "Saved reading progress is unavailable." : read ? "You have marked this lesson read." : "")}</p>
   </>;
 }

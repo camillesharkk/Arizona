@@ -88,6 +88,7 @@ export function ExamNav({
   nextDisabled,
   onPrev,
   onNext,
+  previousLabel = "Previous",
   nextLabel,
   progress,
   submit,
@@ -96,6 +97,7 @@ export function ExamNav({
   nextDisabled: boolean;
   onPrev: () => void;
   onNext: () => void;
+  previousLabel?: string;
   nextLabel: string;
   progress: string;
   submit?: boolean;
@@ -104,7 +106,7 @@ export function ExamNav({
     <div className="home-exam-nav">
       <div className="exam-nav">
         <button className="btn btn-ghost" type="button" disabled={prevDisabled} onClick={onPrev}>
-          Previous
+          {previousLabel}
         </button>
         <span className="exam-nav-progress">{progress}</span>
         <button className={submit ? "btn btn-sage" : "btn btn-primary"} type="button" disabled={nextDisabled} onClick={onNext}>

@@ -65,7 +65,7 @@ export function PracticeForm(props: Questions & { sourceChecked: string; topicTi
       {status === "error" ? (
         <div className="card">
           <p role="status">Your saved draft is unavailable.</p>
-          <div className={styles.actions}>
+          <div className={"row " + styles.actions}>
             <button type="button" className="btn btn-ghost" onClick={retry}>Retry</button>
             <button type="button" className="btn btn-primary" onClick={() => setContinueWithoutSaving(true)}>Practise without saving</button>
           </div>
@@ -169,7 +169,7 @@ function SequentialPractice({
   );
 
   return (
-    <section className={styles.stack} aria-labelledby="current-practice-heading" data-canada-drone-practice-form>
+    <section className={"grid " + styles.stack} aria-labelledby="current-practice-heading" data-canada-drone-practice-form>
       <h2 id="current-practice-heading" ref={questionHeading} tabIndex={-1}>
         Question {sitting.index + 1} of {questions.length}
       </h2>
@@ -184,7 +184,7 @@ function SequentialPractice({
           disabled={Boolean(pending || feedback)}
           onAnswer={(selected) => update({ ...sitting, answers: { ...sitting.answers, [question.id]: selected } })}
         />
-        <div className={styles.actions}>
+        <div className={"row " + styles.actions}>
           <button
             className="btn btn-ghost"
             type="button"
@@ -210,7 +210,8 @@ function SequentialPractice({
         nextDisabled={Boolean(pending)}
         onPrev={() => jump(sitting.index - 1)}
         onNext={() => sitting.index + 1 === questions.length ? setDialog(true) : jump(sitting.index + 1)}
-        nextLabel={sitting.index + 1 === questions.length ? "Review submission" : "Next"}
+        previousLabel="Previous question"
+        nextLabel={sitting.index + 1 === questions.length ? "Review submission" : "Next question"}
         progress={String(sitting.index + 1) + " / " + questions.length}
         submit={sitting.index + 1 === questions.length}
       />
@@ -235,14 +236,14 @@ function SequentialPractice({
           {count !== questions.length ? (
             <>
               <p>Answer the remaining {questions.length - count} {questions.length - count === 1 ? "question" : "questions"} to submit the set.</p>
-              <form className={styles.actions} method="dialog">
+              <form className={"row " + styles.actions} method="dialog">
                 <button type="submit" value="missing" className="btn btn-primary" data-dialog-autofocus>Go to unanswered question</button>
               </form>
             </>
           ) : (
             <>
               <p>Submit all {count} answers to see your score and review each explanation.</p>
-              <form className={styles.actions} method="dialog">
+              <form className={"row " + styles.actions} method="dialog">
                 <button type="submit" value="back" className="btn btn-ghost" data-dialog-autofocus>Keep practising</button>
                 <button type="submit" value="submit" className="btn btn-primary">Submit answers</button>
               </form>
@@ -386,7 +387,7 @@ function ScoredPractice({
   }
 
   return (
-    <section className={styles.stack} aria-labelledby="practice-result-heading" data-canada-drone-practice-result>
+    <section className={"grid " + styles.stack} aria-labelledby="practice-result-heading" data-canada-drone-practice-result>
       <div className="card">
         <h2 id="practice-result-heading" ref={heading} tabIndex={-1}>You scored {results.score} out of {questions.length}</h2>
         <p>{Math.round(results.score * 100 / questions.length)}% correct · Elapsed time {Math.floor(seconds / 60)}m {seconds % 60}s</p>
@@ -395,7 +396,7 @@ function ScoredPractice({
             {saveStatus === "saved" ? "Saved in this browser." : saveStatus === "saving" ? "Saving practice history…" : "Could not save the attempt."}
           </p>
         )}
-        <div className={styles.actions}>
+        <div className={"row " + styles.actions}>
           {owner && saveStatus === "error" && <button className="btn btn-ghost" type="button" onClick={() => retrySave((value) => value + 1)}>Retry save</button>}
           <button className="btn btn-ghost" type="button" onClick={onRestart}>Try again</button>
         </div>
@@ -403,8 +404,10 @@ function ScoredPractice({
       {firstMiss && (
         <div className="card">
           <h3>Next step</h3>
-          <p>Read the study guide lesson for the first question you missed.</p>
-          <Link className="btn btn-primary" href={exam.paths.guide + firstMiss.topic + "/"}>Review the lesson</Link>
+          <p className="study-copy">Read the study guide lesson for the first question you missed.</p>
+          <div className="row">
+            <Link className="btn btn-primary" href={exam.paths.guide + firstMiss.topic + "/"}>Review the lesson</Link>
+          </div>
         </div>
       )}
       <div className="card">
@@ -442,7 +445,7 @@ function ScoredPractice({
 export function PlainPracticeForm({ questions, domain, sessionPath }: Questions) {
   const [result, submit] = useActionState(submitPractice.bind(null, domain), null, sessionPath);
   if (result?.status === "graded") return (
-    <section className={styles.stack} aria-labelledby="plain-result">
+    <section className={"grid " + styles.stack} aria-labelledby="plain-result">
       <h2 id="plain-result">You scored {result.results.score} out of {questions.length}</h2>
       {result.results.items.map((item, index) => (
         <Explanation key={item.id} question={questions[index]!} item={item} checked={result.results.sourcesChecked} showPrompt />
@@ -450,7 +453,7 @@ export function PlainPracticeForm({ questions, domain, sessionPath }: Questions)
     </section>
   );
   return (
-    <form action={submit} className={styles.stack} aria-labelledby="plain-practice">
+    <form action={submit} className={"grid " + styles.stack} aria-labelledby="plain-practice">
       <h2 id="plain-practice">Answer the practice questions</h2>
       {result?.status === "invalid" && <p role="alert">Choose one answer for every question, then submit again.</p>}
       {questions.map((question) => <AnswerOptions key={question.id} question={question} />)}

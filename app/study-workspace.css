@@ -72,11 +72,17 @@ html:has(.study-drawer[open]) { overflow: hidden; }
 .study-drawer-inner { display: flex; flex-direction: column; height: 100%; min-height: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); padding-inline-start: env(safe-area-inset-left); }
 .study-drawer .study-sidebar-bottom { max-height: 34dvh; overflow: auto; overscroll-behavior: contain; }
 
-body:has(.study-sidebar) .site-workspace main > h1 {
+body:has(.study-sidebar) .site-workspace main > h1,
+body:has(.study-sidebar) .site-workspace main > header.study-flow > h1 {
   font-family: var(--serif);
   font-weight: 400;
 }
 body:has(.study-sidebar) .site-workspace .home-exam { max-width: 100%; }
+.study-flow > :is(h1, h2, h3, p, ul, .row) { margin-block: 0; }
+.study-flow > a { justify-self: start; }
+.study-flow > .row > .btn { min-block-size: 3rem; line-height: 1.25; }
+.study-copy { max-inline-size: 72ch; }
+.lesson-read-status:empty { position: absolute; }
 body:has(.study-sidebar) .site-workspace :is(.home-exam, .quiz-stem) { scroll-margin-top: 82px; }
 
 .site-workspace .card:has(> .quiz-meta) { position: relative; }

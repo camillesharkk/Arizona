@@ -11,9 +11,9 @@ export const metadata = pageMeta({
 });
 
 export default function StudyGuide() {
-  return <main className="wrap hero">
+  return <main className="wrap hero grid study-flow">
     <h1>Level 1 Complex study guide</h1>
-    <p className="lede">Start with eight introductory lessons organized by the TP 15530 knowledge areas. Each lesson connects to a related study card and practice topic.</p>
+    <p className="lede study-copy">Start with eight introductory lessons organized by the TP 15530 knowledge areas. Each lesson connects to a related study card and practice topic.</p>
     <LessonProgress lessonIds={droneModules.map(module => module.id)} />
     <div className="grid grid-2">{droneModules.map(module => <article key={module.id} className="card">
       <h2><Link href={exam.paths.guide + module.id + "/"}>{module.title}</Link></h2>
