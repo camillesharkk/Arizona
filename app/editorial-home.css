@@ -88,6 +88,26 @@
 .editorial-underline { background: linear-gradient(transparent 80%, #eddb96 80% 94%, transparent 94%); }
 .editorial-home .editorial-lead { max-width: 36ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.2rem); margin-bottom: 24px; }
 .editorial-hero-link { display: inline-block; padding-block: 12px; font-size: .9375rem; }
+.editorial-exam-choices {
+  display: grid;
+  gap: 8px;
+  max-inline-size: 560px;
+  padding: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.editorial-home .editorial-exam-choices h2 {
+  margin: 0 0 3px;
+  font: 650 1rem/1.4 var(--font);
+  letter-spacing: normal;
+}
+.editorial-exam-choices .btn {
+  justify-content: space-between;
+  text-align: start;
+  min-block-size: 3.25rem;
+  border-radius: 7px;
+}
 .editorial-home .home-state-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -107,14 +127,6 @@
 .editorial-home .home-state-field input:hover { border-color: var(--line); }
 .editorial-home #state-selection:target:focus { outline: 3px solid var(--focus-color); outline-offset: 2px; }
 .editorial-home .home-state-list { background: var(--surface); box-shadow: var(--shadow); z-index: 24; }
-.editorial-home .home-exam-group-label {
-  display: block;
-  padding: 8px 12px 3px;
-  font-size: .8rem;
-  font-weight: 700;
-  color: var(--home-muted);
-}
-.editorial-home .home-exam-group-options { list-style: none; padding: 0; margin: 0; }
 .editorial-home .home-state-list button { background: var(--surface); }
 .editorial-home .home-state-list button:is(:hover, .is-active) { background: var(--brand-soft); }
 .editorial-home .home-primary {

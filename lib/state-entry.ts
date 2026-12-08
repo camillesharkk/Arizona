@@ -10,7 +10,6 @@ export function stateEntry(state: PrepState) {
       href: comingSoonPath(state),
       label: "View Prep Updates",
       task: "Coming soon",
-      hasFreePractice: false,
     };
   }
   if (state.code === "NC") {
@@ -18,7 +17,6 @@ export function stateEntry(state: PrepState) {
       href: `${state.homePath}#courses`,
       label: "Find an Approved Course",
       task: "Approved-course finder",
-      hasFreePractice: false,
     };
   }
   const navigation =
@@ -33,7 +31,6 @@ export function stateEntry(state: PrepState) {
     href: navigation
       ? `${navigation.practice}?mode=quick&start=1`
       : state.homePath,
-    hasFreePractice: Boolean(navigation),
     label:
       state.code === "CT" ? "Start Handbook Practice" : "Start Free Practice",
     task:

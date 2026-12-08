@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { NotaryHome } from "@/components/NotaryHome";
-import { getPracticeQuestions } from "@/lib/canada-drone-practice";
 import { brandAssets } from "@/lib/brand";
 import { canadaDroneExam, canadaPublicContentEnabled } from "@/lib/learning-projects";
 import { paths } from "@/lib/paths";
@@ -28,14 +27,10 @@ async function ContinueLearning() {
 
 export default function Page() {
   const canadaEnabled = canadaPublicContentEnabled();
-  const canadaExam = canadaEnabled ? {
-    overviewHref: canadaDroneExam.paths.home,
-    freeHref: getPracticeQuestions().length > 0 ? canadaDroneExam.paths.practice + "?session=quick" : undefined,
-  } : undefined;
   return (
     <NotaryHome
       examMode
-      canadaExam={canadaExam}
+      canadaExamHref={canadaEnabled ? canadaDroneExam.paths.home : undefined}
       continueLearning={<Suspense fallback={null}><ContinueLearning /></Suspense>}
       afterHero={canadaEnabled && (
         <div className="editorial-wrap">

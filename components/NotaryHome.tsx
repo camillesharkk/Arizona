@@ -57,11 +57,11 @@ const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => (
 
 const question = getSampleQuestion();
 
-export async function NotaryHome({ continueLearning, afterHero, examMode = false, canadaExam }: {
+export async function NotaryHome({ continueLearning, afterHero, examMode = false, canadaExamHref }: {
   continueLearning?: ReactNode;
   afterHero?: ReactNode;
   examMode?: boolean;
-  canadaExam?: { overviewHref: string; freeHref?: string };
+  canadaExamHref?: string;
 } = {}) {
   const reviews = await getHomeWebsiteReviews();
   const pickerLabel = examMode ? "Choose your exam" : "Choose your state";
@@ -82,12 +82,26 @@ export async function NotaryHome({ continueLearning, afterHero, examMode = false
             <p className="editorial-lead"><strong>Know the rule. Know why.</strong> Prepare for your state’s notary public exam with practice questions, answer explanations, and study guides.</p>
             <p>{publicBrand} is {brandDescription}</p>
           </>}
-          <div>
-            <StatePicker examMode={examMode} canadaExam={canadaExam} indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
-            <noscript>
-              <style>{".editorial-home .home-state-form { display: none; }"}</style>
-            </noscript>
-          </div>
+          {examMode ? (
+            <nav className="editorial-exam-choices" id="state-selection" tabIndex={-1} aria-labelledby="exam-choice-heading">
+              <h2 id="exam-choice-heading">{pickerLabel}</h2>
+              <Link className="btn btn-primary" href={paths.practice + "?mode=quick&start=1"} prefetch={false}>
+                US Notary Exams <span aria-hidden="true">→</span>
+              </Link>
+              {canadaExamHref && (
+                <Link className="btn btn-ghost" href={canadaExamHref} prefetch={false}>
+                  Canada Drone Exams <span aria-hidden="true">→</span>
+                </Link>
+              )}
+            </nav>
+          ) : (
+            <div>
+              <StatePicker indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
+              <noscript>
+                <style>{".editorial-home .home-state-form { display: none; }"}</style>
+              </noscript>
+            </div>
+          )}
           {continueLearning}
           <a href="#community" className="editorial-hero-link">Explore Community Insights ↗</a>
         </div>
