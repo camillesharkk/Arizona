@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { AccessLoading } from "@/components/AccessLoading";
 import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { MemberCopy } from "@/components/MemberCopy";
@@ -14,7 +15,7 @@ import Link from "next/link";
 const counts = caQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Practice Test | Sample Questions & Answers" },
+  title: { absolute: brandedTitle("California Notary Practice Test | Sample Questions & Answers") },
   description: "Check 10 California notary questions or take a 45-question, 60-minute practice exam. Forty items are scored. Read free sample answers and official sources.",
   alternates: { canonical: canonicalUrl("/california/practice/") },
 };

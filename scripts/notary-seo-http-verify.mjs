@@ -84,6 +84,7 @@ if (live) {
   }
   for (const row of rows) {
     assert.equal(row.validJsonLd, true, row.path);
+    if (row.finalStatus === 200) assert.match(row.title, /^(?!.*\| Reka.*\| Reka).*\| Reka$/, row.path);
     if (row.inSitemap) {
       assert.equal(row.status, 200, row.path);
       assert.equal(new URL(row.canonical).href, origin + row.path, row.path);
@@ -91,8 +92,8 @@ if (live) {
     }
     if (focus.includes(row.path)) {
       assert.ok(row.inSitemap && row.title && row.description && row.headings.length === 1 && row.jsonLd, row.path);
-      assert.equal(row.siteName, "Notary Exam Prep", row.path);
-      assert.equal(row.organization, "Notary Exam Prep", row.path);
+      assert.equal(row.siteName, "Reka", row.path);
+      assert.equal(row.organization, "Reka", row.path);
     }
     if (pricing.includes(row.path) || row.path === "/lifetime/") {
       assert.equal(row.forbiddenMarketing, false, row.path);

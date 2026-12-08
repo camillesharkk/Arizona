@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
@@ -5,7 +6,7 @@ import { HI_EXAM } from "@/lib/hi-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Exam Passing Score" },
+  title: { absolute: brandedTitle("Hawaii Notary Exam Passing Score") },
   description: "The Hawaii notary written exam requires at least 80 percent. See retake deadlines and how Quick 10 and Comprehensive Practice guide your review.",
   alternates: { canonical: canonicalUrl("/hawaii/passing-score/") },
 };

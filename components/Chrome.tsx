@@ -1,5 +1,7 @@
 "use client";
 
+import { brandAssets, brandTagline, publicBrand } from "@/lib/brand";
+
 import { ACCOUNT_PROFILE_CHANGED, ACCOUNT_SESSION_STORAGE_KEY, fetchAccount, invalidateAccountRead, notifyAccountSessionChanged } from "@/lib/client-account";
 import { syncGuestProgress } from "@/lib/ca-sync";
 
@@ -26,8 +28,8 @@ function BrandMark({ size, lazy = false }: { size: 26 | 36; lazy?: boolean }) {
   return (
     <img
       className="logo-mark"
-      src="/images/brand/notary-study-emblem-36.webp"
-      srcSet="/images/brand/notary-study-emblem-36.webp 1x, /images/brand/notary-study-emblem-72.webp 2x"
+      src={brandAssets.mark}
+      srcSet={`${brandAssets.mark} 1x, ${brandAssets.mark2x} 2x`}
       width={size}
       height={size}
       alt=""
@@ -247,9 +249,9 @@ export function SiteHeader({ savedState, indianaPreview = false, initialCollapse
     <header className={`site-header${pathname === "/" ? " national-header" : !state && active(pathname, paths.community) ? " community-guest-header" : ""}`}>
       <div className="wrap header-inner">
         <div className="header-left">
-          <Link href="/" className="logo" aria-label="Notary Exam Prep">
+          <Link href="/" className="logo" aria-label={`${publicBrand} home`}>
             <BrandMark size={36} />
-            <span className="logo-label">Notary Exam Prep</span>
+            <span className="logo-label">{publicBrand}</span>
           </Link>
         </div>
         {isNationalHome ? (
@@ -290,7 +292,10 @@ export function SiteFooter({ savedState }: { savedState: LiveCode | null }) {
   return (
     <footer className="footer">
       <div className="wrap footer-bar">
-        <p className="footer-brand"><BrandMark size={26} lazy />Notary Exam Prep</p>
+        <div>
+          <p className="footer-brand"><BrandMark size={26} lazy />{publicBrand}</p>
+          <small>© {publicBrand} · {brandTagline}</small>
+        </div>
         <nav className="footer-links" aria-label="Help and legal">
           {state ? (
             <>

@@ -1,4 +1,5 @@
-import { canonicalUrl, publicBrand } from "@/lib/site";
+import { brandAssets, brandedTitle, publicBrand } from "@/lib/brand";
+import { canonicalUrl } from "@/lib/site";
 
 export function pageMeta(opts: {
   title: string;
@@ -8,21 +9,24 @@ export function pageMeta(opts: {
   index?: boolean;
 }) {
   const url = canonicalUrl(opts.path);
+  const title = brandedTitle(opts.title);
   return {
-    title: { absolute: opts.title },
+    title: { absolute: title },
     description: opts.description,
     alternates: { canonical: url },
     openGraph: {
-      title: opts.title,
+      title,
       description: opts.description,
       url,
       siteName: publicBrand,
       type: "website" as const,
       locale: "en_US",
+      images: [brandAssets.share],
     },
     twitter: {
       card: "summary_large_image" as const,
-      title: opts.title,
+      images: [brandAssets.share],
+      title,
       description: opts.description,
     },
     robots: { index: opts.index !== false, follow: true },

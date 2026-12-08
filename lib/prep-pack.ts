@@ -1,3 +1,4 @@
+import { publicBrand } from "./brand.ts";
 import { fullStateSummary } from '@/data/full-state-summary';
 import { fullStatePublicQuestions } from '@/data/full-state-public-questions';
 import { fullStateCards } from '@/data/full-state-cards';
@@ -186,7 +187,7 @@ export const prepPacks: Record<PrepCode, PrepPack> = {
     fullTitle: "40-question scenario practice",
     practiceNotice: {
       title: "What the Louisiana practice covers",
-      body: "Use the question bank to review individual rules, or take the 40-question, 90-minute practice to work through general knowledge and linked notarial scenarios. Practice times, scores, and completion records are kept on Notary Exam Prep and are not sent to the state.",
+      body: `Use the question bank to review individual rules, or take the 40-question, 90-minute practice to work through general knowledge and linked notarial scenarios. Practice times, scores, and completion records are kept on ${publicBrand} and are not sent to the state.`,
       anchor: "about-this-practice",
     },
     fullDetail: "This site's 40-question, 90-minute practice combines general knowledge and linked work scenarios, with all items scored as raw study feedback. The official computer examination lasts four hours and requires a scaled 70 out of 100. Its item count is not published.",

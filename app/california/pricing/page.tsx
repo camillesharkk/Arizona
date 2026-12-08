@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { StateCheckout } from "@/components/StateCheckout";
@@ -10,7 +11,7 @@ import { AI_LIMIT_FREE, AI_LIMIT_PRO } from "@/lib/product";
 const counts = caQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Practice Access" },
+  title: { absolute: brandedTitle("California Notary Practice Access") },
   description: "Compare free California notary practice with Pro plans for repeat full practice exams and a higher AI Tutor allowance.",
   alternates: { canonical: canonicalUrl("/california/pricing/") },
 };

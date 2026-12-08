@@ -1,5 +1,7 @@
 "use client";
 
+import { publicBrand } from "@/lib/brand";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CREDIT_RESTORE_NOTICE, ONE_TIME_DISCOUNT_NOTICE, PERSONAL_USE_NOTICE, PRO_DURATION_NOTICE } from "@/lib/pricing/copy";
@@ -87,7 +89,7 @@ export function BillingAccessClient() {
         const lifetime = o.productCode === LIFETIME_PRO_PRODUCT_CODE;
         return (
           <section className="card" key={o.orderId}>
-            <h2>{lifetime ? "Lifetime Pro" : "Arizona Notary Exam Prep Pro"}</h2>
+            <h2>{lifetime ? "Lifetime Pro" : `${publicBrand} Pro`}</h2>
             <p>
               {o.amount} · {o.status} · paid {new Date(o.paidAt).toLocaleString("en-US")}
             </p>

@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import "server-only";
 import { getStore } from "@/lib/store";
 import type { EmailType, UserRow } from "@/lib/store/types";
@@ -14,8 +15,8 @@ import {
 import { overallAccuracy, weeklyReport } from "./study-stats";
 import { dailyEmailHtml, examEmailHtml, weeklyEmailHtml } from "./templates";
 
-export const DAILY_SUBJECT = "Keep your Arizona Notary prep streak going";
-export const WEEKLY_SUBJECT = "Your Arizona Notary prep week in review";
+export const DAILY_SUBJECT = `Keep your ${publicBrand} study streak going`;
+export const WEEKLY_SUBJECT = `Your ${publicBrand} study week in review`;
 
 const EXAM_OFFSETS = [7, 3, 1] as const;
 

@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
@@ -6,7 +7,7 @@ import { hiStudyLabel } from "@/lib/hi-topics";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Exam Guide" },
+  title: { absolute: brandedTitle("Hawaii Notary Exam Guide") },
   description: "The Hawaii notary written exam is closed book and requires at least 80 percent. Official question count and time limit are not published.",
   alternates: { canonical: canonicalUrl("/hawaii/exam-guide/") },
 };

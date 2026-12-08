@@ -1,10 +1,11 @@
+import { publicBrand } from "@/lib/brand";
 import { LegalCopy } from "@/components/LegalCopy";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 import { site } from "@/lib/site";
 import { ONE_TIME_DISCOUNT_NOTICE } from "@/lib/pricing/copy";
 
-export const metadata = pageMeta({ title: "Terms of Service", description: "Terms for using Notary Exam Prep practice tools.", path: paths.terms });
+export const metadata = pageMeta({ title: "Terms of Service", description: `Terms for using ${publicBrand} practice tools.`, path: paths.terms });
 
 export default function Page() {
   return (

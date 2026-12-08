@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import { memberActionLabel } from "@/lib/member-copy";
 import Link from "next/link";
@@ -125,5 +126,5 @@ export function SeoGuidePage({ id }: { id: string }) {
 }
 
 function siteByline() {
-  return "Written by Notary Exam Prep.";
+  return `Written by ${publicBrand}.`;
 }

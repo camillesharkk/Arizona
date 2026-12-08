@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CaliforniaGuide } from "@/components/CaliforniaGuide";
@@ -6,7 +7,7 @@ import { CA_EXAM, caPaths } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Study Guide" },
+  title: { absolute: brandedTitle("California Notary Study Guide") },
   description: "California notary rules by study topic, with the official source for each chapter.",
   alternates: { canonical: canonicalUrl("/california/study-guide/") },
 };

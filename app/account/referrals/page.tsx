@@ -1,10 +1,11 @@
+import { publicBrand } from "@/lib/brand";
 import { ReferralsClient } from "@/components/ReferralsClient";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
 export const metadata = pageMeta({
   title: "Invite & Credits",
-  description: "Share your Notary Exam Prep referral code and track $3 Referral Credits.",
+  description: `Share your ${publicBrand} referral code and track $3 Referral Credits.`,
   path: paths.referrals,
   index: false,
 });

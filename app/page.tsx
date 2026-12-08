@@ -8,7 +8,8 @@ import { EditorialHomeReviews } from "@/components/EditorialHomeReviews";
 import { getHomeWebsiteReviews } from "@/lib/website-reviews-store";
 import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/HomeSample";
 import { JsonLd, faqJson } from "@/components/JsonLd";
-import { canonicalUrl } from "@/lib/site";
+import { brandDescription, brandTagline, publicBrand } from "@/lib/brand";
+import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 import { stateByCode } from "@/lib/states";
 import { communityInsights, communityInsightsUpdatedAt, homepageCommunityInsights } from "@/data/community-insights";
@@ -22,14 +23,11 @@ import "./learner-reviews.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "Notary Practice Tests by State · Notary Exam Prep" },
-  description:
-    "Prepare for your state's notary public exam with free practice questions, answer explanations, and state-specific study guides.",
-  alternates: { canonical: canonicalUrl("/") },
-  openGraph: { url: canonicalUrl("/"), siteName: "Notary Exam Prep", type: "website", locale: "en_US" },
-  robots: { index: true, follow: true },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Notary Practice Tests by State",
+  description: "Prepare for your state's notary public exam with free practice questions, answer explanations, and state-specific study guides.",
+  path: "/",
+});
 
 const faqs = [
   { q: "What can I try for free?", a: "Choose your state to find free practice questions, explanations and study resources where available. Available tools vary by state." },
@@ -78,8 +76,10 @@ export default async function Page() {
       <JsonLd data={faqJson(faqs)} />
       <section className="editorial-wrap editorial-hero" aria-labelledby="home-title">
         <div>
+          <p className="editorial-kicker">{publicBrand} · {brandTagline}</p>
           <h1 id="home-title">Notary Practice Tests by State</h1>
           <p className="editorial-lead"><strong>Know the rule. Know why.</strong> Prepare for your state’s notary public exam with practice questions, answer explanations, and study guides.</p>
+          <p>{publicBrand} is {brandDescription}</p>
           <div>
             <StatePicker indianaPreview={process.env.VERCEL_ENV !== "production" && process.env.STATE_PREVIEW === "1"} />
             <noscript>

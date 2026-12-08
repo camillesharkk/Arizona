@@ -1,10 +1,11 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
 import { CA_EXAM } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Laws" },
+  title: { absolute: brandedTitle("California Notary Laws") },
   description: "Primary California notary sources: the Secretary of State handbook and the Government Code.",
   alternates: { canonical: canonicalUrl("/california/laws/") },
 };

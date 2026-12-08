@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { StateTheme } from "@/components/StateTheme";
@@ -6,7 +7,7 @@ import { hiCards } from "@/data/hi-cards";
 const counts = hiQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Exam Practice" },
+  title: { absolute: brandedTitle("Hawaii Notary Exam Practice") },
   description: `${counts.published} Hawaii notary practice questions and ${hiCards.length} study cards.`,
   robots: { index: true, follow: true },
 };

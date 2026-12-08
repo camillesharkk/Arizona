@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { StateCheckout } from "@/components/StateCheckout";
@@ -9,7 +10,7 @@ import { canonicalUrl } from "@/lib/site";
 const counts = hiQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Practice Access" },
+  title: { absolute: brandedTitle("Hawaii Notary Practice Access") },
   description: "Hawaii Pro is 60 days of extra comprehensive practice. The published question bank stays available on the free plan.",
   alternates: { canonical: canonicalUrl("/hawaii/pricing/") },
 };

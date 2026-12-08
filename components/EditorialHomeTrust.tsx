@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import { homeTrustEvidence } from "@/data/home-trust";
 
 export function EditorialHomeTrust() {
@@ -5,7 +6,7 @@ export function EditorialHomeTrust() {
     <section className="editorial-wrap editorial-section learner-trust" aria-labelledby="learner-trust-heading">
       <div className="learner-trust-intro">
         <div>
-          <h2 id="learner-trust-heading">How to study with Notary Exam Prep</h2>
+          <h2 id="learner-trust-heading">How to study with {publicBrand}</h2>
         </div>
       </div>
       <div className="learner-evidence-grid">

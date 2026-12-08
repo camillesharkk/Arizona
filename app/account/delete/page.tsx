@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import { DeleteAccountClient } from "@/components/DeleteAccountClient";
 import { pageMeta } from "@/lib/seo";
@@ -8,7 +9,7 @@ import { getStore } from "@/lib/store";
 
 export const metadata = pageMeta({
   title: "Delete account",
-  description: "Permanently delete your Notary Exam Prep account.",
+  description: `Permanently delete your ${publicBrand} account.`,
   path: paths.accountDelete,
   index: false,
 });

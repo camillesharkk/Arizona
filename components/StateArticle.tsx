@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import Link from "next/link";
 import { ArticleLink, ArticleView } from "@/components/ArticleLink";
 import { Breadcrumb } from "@/components/Breadcrumb";
@@ -69,7 +70,7 @@ export function StateArticlePage({ article }: { article: StateArticle }) {
       </p>
       <p className="notice">
         Published {article.published ?? article.updated}.
-        {article.published ? ` Updated ${article.updated}.` : ""} Notary Exam Prep. {article.checked}
+        {article.published ? ` Updated ${article.updated}.` : ""} {publicBrand}. {article.checked}
       </p>
       {article.sections.map((section) => (
         <section className="card" key={section.heading} style={{ marginTop: 18 }}>

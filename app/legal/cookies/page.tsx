@@ -1,9 +1,10 @@
+import { publicBrand } from "@/lib/brand";
 import { LegalCopy } from "@/components/LegalCopy";
 import { PerformancePreference } from "@/components/PerformancePreference";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
-export const metadata = pageMeta({ title: "Cookie Policy", description: "Cookies used by Notary Exam Prep.", path: paths.cookies });
+export const metadata = pageMeta({ title: "Cookie Policy", description: `Cookies used by ${publicBrand}.`, path: paths.cookies });
 
 export default function Page() {
   return (

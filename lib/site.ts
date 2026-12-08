@@ -1,3 +1,7 @@
+import { brandTagline, publicBrand } from "./brand.ts";
+
+export { publicBrand } from "./brand.ts";
+
 export const PRIMARY_SITE_ORIGIN = "https://www.rekaexam.com";
 
 export function siteUrl() {
@@ -14,12 +18,10 @@ export function canonicalUrl(path = "/") {
   return `${PRIMARY_SITE_ORIGIN}${normalized}`;
 }
 
-export const publicBrand = "Notary Exam Prep";
-
 export const site = {
   name: publicBrand,
   legalName: "Arizona Notary Exam Practice",
-  tagline: "Free Arizona notary practice test and study platform",
+  tagline: brandTagline,
   independent:
     "This website is an independent exam preparation resource and is not affiliated with, endorsed by, or operated by the Arizona Secretary of State.",
 };

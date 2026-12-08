@@ -1,5 +1,7 @@
 "use client";
 
+import { publicBrand } from "@/lib/brand";
+
 import Link from "next/link";
 import { HeaderAccessFeedback, LoadingFeedback } from "@/components/LoadingFeedback";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -160,7 +162,7 @@ export function StudyWorkspace(props: Props) {
     return <>
       <div className="study-sidebar-top">
         <div className="study-brand-row">
-          <Link className="study-brand" href="/" title="Notary Exam Prep" aria-label="Notary Exam Prep">{brand}<span className="study-label">Notary Exam Prep</span></Link>
+          <Link className="study-brand" href="/" title={publicBrand} aria-label={`${publicBrand} home`}>{brand}<span className="study-label">{publicBrand}</span></Link>
           {mobile && <button type="button" className="study-icon-button" aria-label="Close navigation" onClick={close} data-drawer-close><Icon name="close" /></button>}
         </div>
         <StateMenu key={mobile ? String(open) : "desktop"} pathname={pathname} current={state} indianaPreview={indianaPreview} workspace favorites={favorites} />
@@ -200,7 +202,7 @@ export function StudyWorkspace(props: Props) {
     <header className="study-topbar">
       <button type="button" ref={trigger} className="study-icon-button" aria-label="Open study navigation" aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={open}
         onClick={() => { if (!drawer.current?.open) { drawer.current?.showModal(); drawer.current?.querySelector<HTMLButtonElement>("[data-drawer-close]")?.focus(); setOpen(true); } }}><Icon name="menu" /></button>
-      <div className="study-mobile-context"><strong>{current}</strong><span>{stateName ?? "Notary Exam Prep"}</span></div>
+      <div className="study-mobile-context"><strong>{current}</strong><span>{stateName ?? publicBrand}</span></div>
       {user ? <AccountMenu me={user} onLogout={props.onLogout} stateCode={state} /> : loading ? <HeaderAccessFeedback /> : retryAccount ? <button className="btn btn-ghost" type="button" onClick={retryAccount}>Retry account access</button> : <Link className="header-signin" href={signInHref} prefetch={false}>Sign in</Link>}
     </header>
     <dialog ref={drawer} id={drawerId} aria-label="Study navigation" className="study-drawer"

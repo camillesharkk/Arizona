@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
@@ -5,7 +6,7 @@ import { CA_EXAM } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Exam Passing Score" },
+  title: { absolute: brandedTitle("California Notary Exam Passing Score") },
   description: "The official California notary exam requires a scaled score of at least 70. A scaled score is not a percent.",
   alternates: { canonical: canonicalUrl("/california/passing-score/") },
 };

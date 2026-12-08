@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import Link from "next/link";
 import { MembershipPlans } from "@/components/MembershipPlans";
 import { MembershipCheckouts } from "@/components/MembershipCheckouts";
@@ -18,7 +19,7 @@ const pricingFreeCount = pricingPool.filter((q) => q.is_free).length;
 const california = caQuestionCounts();
 
 export const metadata = pageMeta({
-  title: "Notary Exam Prep Membership — Compare Free and Pro Plans",
+  title: "Membership — Compare Free and Pro Plans",
   description: "Compare free notary practice with one-time 60-Day and Lifetime Pro plans. See question access by state, study tools, pricing, and refund terms.",
   path: paths.pricing,
 });
@@ -37,7 +38,7 @@ export default async function PricingPage() {
     <main className="wrap hero pricing-page">
       <JsonLd data={faqJson(faqs)} />
       <Breadcrumb items={[{ name: "Home", path: paths.home }, { name: "Pricing", path: paths.pricing }]} />
-      <h1>Compare Notary Exam Prep Plans</h1>
+      <h1>Compare {publicBrand} plans</h1>
       <p className="lede">Start with Quick 10, answer explanations, and study guides. In Arizona, short and topic practice draw from {pricingFreeCount} free questions, and Pro opens all {pricingPool.length}. In California, {california.free} of {california.published} questions are free. Paid plans add repeat full practice where available and a higher AI Tutor allowance.</p>
       <p>See how a worked answer links to the official rule and its verification date in the <Link href={`${paths.practice}#sample-questions`}>Arizona sample questions</Link>. Try one fixed task in the <Link href={paths.daily}>Daily Study sample</Link>. Pro adds a daily plan and scheduled review.</p>
       <MembershipPlans lifetimeAvailable={lifetimeAvailable} />

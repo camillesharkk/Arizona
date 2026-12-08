@@ -1,3 +1,4 @@
+import { verificationSubject } from "../brand.ts";
 import { randomBytes } from "crypto";
 import type { Store } from "../store/types.ts";
 
@@ -27,7 +28,7 @@ export async function issueVerificationEmail(
     expiresAt: new Date(now.getTime() + VERIFY_TOKEN_TTL_MS).toISOString(),
   });
   let send = opts.send;
-  let subject = "Verify your Arizona Notary Prep account";
+  let subject = verificationSubject;
   let html = "Verify your email.";
   if (!send) {
     const emailLib = await import("../email.ts");

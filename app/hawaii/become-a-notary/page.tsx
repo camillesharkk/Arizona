@@ -1,10 +1,11 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
 import { HI_EXAM, hiPaths } from "@/lib/hi-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Become a Hawaii Notary" },
+  title: { absolute: brandedTitle("Become a Hawaii Notary") },
   description: "How a first-time Hawaii notary applicant is approved, tested, and commissioned. Remote online notarization is a separate later step.",
   alternates: { canonical: canonicalUrl("/hawaii/become-a-notary/") },
 };

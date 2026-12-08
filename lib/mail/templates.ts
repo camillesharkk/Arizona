@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import { paths } from "@/lib/paths";
 import { mailSiteUrl } from "@/lib/email";
 
@@ -14,7 +15,7 @@ export function mistakesUrl() {
 }
 
 function footer() {
-  return `<p style="margin-top:24px;font-size:13px;color:#555">
+  return `<p style="margin-top:24px;font-size:13px;color:#555"><strong>${publicBrand}</strong><br>
 <a href="${practiceUrl()}">Continue Practice</a> ·
 <a href="${mistakesUrl()}">Review Wrong Answers</a> ·
 <a href="${prefsUrl()}">Manage email preferences</a>
@@ -30,7 +31,7 @@ export function dailyEmailHtml(opts: {
 }) {
   const who = opts.name ? `Hi ${escapeHtml(opts.name)},` : "Hi,";
   return `<p>${who}</p>
-<p>A short session keeps your Arizona Notary prep streak going.</p>
+<p>A short session keeps your ${publicBrand} study streak going.</p>
 <p>Current streak: <strong>${opts.streak} day${opts.streak === 1 ? "" : "s"}</strong><br>
 Overall accuracy: <strong>${opts.accuracy}%</strong><br>
 Last study: ${escapeHtml(opts.lastStudy)}</p>

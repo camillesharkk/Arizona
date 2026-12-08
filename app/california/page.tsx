@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { fixedStudyCardSample } from "@/lib/study-card-access";
 import type { Metadata } from "next";
 import { HomeStudy, type StudyPreviewCard } from "@/components/HomeStudy";
@@ -22,7 +23,7 @@ const previewCards: StudyPreviewCard[] = fixedStudyCardSample("CA", caCards).map
 }));
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Exam Practice" },
+  title: { absolute: brandedTitle("California Notary Exam Practice") },
   description: `${counts.published} published California notary practice questions and ${caCards.length} study cards. The 10-question check suggests what to study next.`,
   alternates: { canonical: canonicalUrl("/california/") },
 };

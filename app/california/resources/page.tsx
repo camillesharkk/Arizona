@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { CA_EXAM, caPaths } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Resources" },
+  title: { absolute: brandedTitle("California Notary Resources") },
   description: "Official California notary sources and the study tools on this site.",
   alternates: { canonical: canonicalUrl("/california/resources/") },
 };

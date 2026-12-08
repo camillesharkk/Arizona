@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { MemberCopy } from "@/components/MemberCopy";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
@@ -5,7 +6,7 @@ import { CA_EXAM } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "California Notary Exam Guide" },
+  title: { absolute: brandedTitle("California Notary Exam Guide") },
   description: "The California notary exam has 45 multiple-choice items, a one-hour limit, and a scaled passing score of 70.",
   alternates: { canonical: canonicalUrl("/california/exam-guide/") },
 };

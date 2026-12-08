@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { hiArticles } from "@/lib/seo-article-catalog";
@@ -5,7 +6,7 @@ import { HI_EXAM, hiPaths } from "@/lib/hi-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Resources" },
+  title: { absolute: brandedTitle("Hawaii Notary Resources") },
   description: "Official Hawaii notary pages for the exam, appointment, statutes, and rules, plus the study tools on this site.",
   alternates: { canonical: canonicalUrl("/hawaii/resources/") },
 };

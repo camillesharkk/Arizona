@@ -1,13 +1,16 @@
 import "server-only";
+import { publicBrand, verificationSubject } from "@/lib/brand";
 import { randomBytes } from "crypto";
 import { paths } from "@/lib/paths";
 import { safeAuthReturn } from "@/lib/auth-return";
 import { siteUrl } from "@/lib/site";
 
-const TEST_FROM = "Arizona Notary Prep <onboarding@resend.dev>";
+const TEST_FROM = `${publicBrand} <onboarding@resend.dev>`;
 
 export function mailFrom() {
   const configured = (process.env.EMAIL_FROM || "").trim();
+  const legacySender = /^(?:"?(?:Arizona Notary Prep|Notary Exam Prep|RekaExam)"?)\s*(<[^<>]+>)$/i.exec(configured);
+  if (legacySender) return `${publicBrand} ${legacySender[1]}`;
   return configured || TEST_FROM;
 }
 
@@ -29,12 +32,12 @@ export function resetUrl(token: string) {
   return `${mailSiteUrl()}${paths.reset}?token=${encodeURIComponent(token)}`;
 }
 
-export const VERIFY_SUBJECT = "Verify your Arizona Notary Prep account";
-export const RESET_SUBJECT = "Reset your Arizona Notary Prep password";
+export const VERIFY_SUBJECT = verificationSubject;
+export const RESET_SUBJECT = `Reset your ${publicBrand} password`;
 
 export function verificationEmailHtml(link: string) {
   const safeLink = escapeHtml(link);
-  return `<p>Confirm your email for Arizona Notary Prep.</p>
+  return `<p>Confirm your email for ${publicBrand}.</p>
 <p><a href="${safeLink}">Verify email</a></p>
 <p>If the button does not work, copy this link:</p>
 <p>${safeLink}</p>
@@ -42,7 +45,7 @@ export function verificationEmailHtml(link: string) {
 }
 
 export function resetEmailHtml(link: string) {
-  return `<p>We received a request to reset your Arizona Notary Prep password.</p>
+  return `<p>We received a request to reset your ${publicBrand} password.</p>
 <p><a href="${link}">Reset password</a></p>
 <p>If the button does not work, copy this link:</p>
 <p>${link}</p>

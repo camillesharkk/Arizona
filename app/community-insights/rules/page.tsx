@@ -1,3 +1,4 @@
+import { publicBrand } from "@/lib/brand";
 import Link from "next/link";
 import { communityLimits } from "@/lib/community-config";
 import { paths } from "@/lib/paths";
@@ -5,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Community rules",
-  description: "Ground rules for posting in Notary Exam Prep Community Insights.",
+  description: `Ground rules for posting in ${publicBrand} Community Insights.`,
   path: "/community-insights/rules/",
 });
 

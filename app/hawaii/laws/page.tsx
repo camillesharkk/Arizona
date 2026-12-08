@@ -1,10 +1,11 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
 import { HI_EXAM } from "@/lib/hi-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Laws" },
+  title: { absolute: brandedTitle("Hawaii Notary Laws") },
   description: "Where to read Hawaii notary statutes and rules: HRS Chapter 456 and HAR Chapter 5-11.",
   alternates: { canonical: canonicalUrl("/hawaii/laws/") },
 };

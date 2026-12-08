@@ -10,7 +10,8 @@ import { SiteFooter, SiteHeader } from "@/components/Chrome";
 import { SavedStateProvider } from "@/components/SavedState";
 import { STATE_COOKIE, parseStateCookie, resolveState } from "@/lib/site-state";
 import { JsonLd, defaultGraph } from "@/components/JsonLd";
-import { PRIMARY_SITE_ORIGIN, publicBrand, siteUrl } from "@/lib/site";
+import { brandAssets, brandedTitle, publicBrand } from "@/lib/brand";
+import { PRIMARY_SITE_ORIGIN, siteUrl } from "@/lib/site";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsPageViews } from "@/components/AnalyticsPageViews";
 import { AnalyticsFunnel } from "@/components/AnalyticsFunnel";
@@ -34,8 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(PRIMARY_SITE_ORIGIN),
     title: {
-      default: preview ? `${title} preview` : title,
-      template: "%s",
+      default: brandedTitle(preview ? `${title} preview` : title),
+      template: brandedTitle("%s"),
     },
     description: state === "IN" ? "Original Indiana notary practice, study cards and first-application guidance with official references." : state === "NY"
       ? "New York notary practice questions and study cards from Department of State sources."
@@ -49,13 +50,15 @@ export async function generateMetadata(): Promise<Metadata> {
       ? "California notary practice questions and study cards from published official sources."
       : "Free Arizona notary practice test, exam questions, and study guide with official-source citations.",
     applicationName: publicBrand,
+    icons: { icon: { url: brandAssets.favicon, sizes: "32x32", type: "image/png" }, apple: { url: brandAssets.appleTouchIcon, sizes: "180x180" } },
     robots: preview ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       siteName: publicBrand,
       type: "website",
       locale: "en_US",
+      images: [brandAssets.share],
     },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", images: [brandAssets.share] },
   };
 }
 

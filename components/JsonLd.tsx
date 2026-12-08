@@ -1,4 +1,5 @@
-import { canonicalUrl, publicBrand } from "@/lib/site";
+import { brandAssets, publicBrand } from "@/lib/brand";
+import { canonicalUrl } from "@/lib/site";
 import { availableStates } from "@/lib/states";
 
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
@@ -21,6 +22,7 @@ export function defaultGraph() {
         name: publicBrand,
         url: origin,
         description,
+        logo: canonicalUrl(brandAssets.manifest512),
         areaServed: availableStates().map(({ name }) => ({ "@type": "State", name })),
       },
       {
@@ -29,6 +31,7 @@ export function defaultGraph() {
         name: publicBrand,
         url: origin,
         description,
+        image: canonicalUrl(brandAssets.manifest512),
         publisher: { "@id": `${origin}/#organization` },
       },
     ],

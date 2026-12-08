@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { AccessLoading } from "@/components/AccessLoading";
 import { PracticeQuestionContent } from "@/components/PracticeQuestionContent";
 import { MemberCopy } from "@/components/MemberCopy";
@@ -13,7 +14,7 @@ import { canonicalUrl } from "@/lib/site";
 const counts = hiQuestionCounts();
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Practice Test | Sample Questions & Answers" },
+  title: { absolute: brandedTitle("Hawaii Notary Practice Test | Sample Questions & Answers") },
   description: `Free Hawaii notary Quick 10, plus a ${HI_EXAM.practiceQuestionCount}-question Comprehensive Practice with no time limit. Read free worked answers and official sources.`,
   alternates: { canonical: canonicalUrl("/hawaii/practice/") },
 };

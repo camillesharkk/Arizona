@@ -1,9 +1,10 @@
+import { publicBrand } from "@/lib/brand";
 import { ContactForm } from "@/components/ContactForm";
 import { pageMeta } from "@/lib/seo";
 import { paths } from "@/lib/paths";
 
 const meta = pageMeta({
-  title: "Contact Notary Exam Prep",
+  title: "Contact",
   description: "Send a message about practice tests, your account, or the study platform.",
   path: paths.contact,
 });
@@ -17,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   return (
     <main className="wrap hero">
       <p className="kicker">Support</p>
-      <h1>Contact Notary Exam Prep</h1>
+      <h1>Contact {publicBrand}</h1>
       {examRefund && (
         <section className="card">
           <h2>Lifetime Pro exam guarantee request</h2>

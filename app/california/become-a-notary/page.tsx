@@ -1,10 +1,11 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import { StateSectionCrumb } from "@/components/Breadcrumb";
 import { CA_EXAM } from "@/lib/ca-site";
 import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Become a California Notary" },
+  title: { absolute: brandedTitle("Become a California Notary") },
   description: "California notary appointment steps from the Secretary of State: education, exam, fingerprints, oath, and bond.",
   alternates: { canonical: canonicalUrl("/california/become-a-notary/") },
 };

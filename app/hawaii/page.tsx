@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import { fixedStudyCardSample } from "@/lib/study-card-access";
 import type { Metadata } from "next";
 import { HomeStudy, type StudyPreviewCard } from "@/components/HomeStudy";
@@ -22,7 +23,7 @@ const previewCards: StudyPreviewCard[] = fixedStudyCardSample("HI", hiCards).map
 }));
 
 export const metadata: Metadata = {
-  title: { absolute: "Hawaii Notary Exam Prep | Study Guide and Practice" },
+  title: { absolute: brandedTitle("Hawaii Notary Exam Prep | Study Guide and Practice") },
   description: `Hawaii notary practice test with ${counts.published} published questions and ${hiCards.length} study cards. Quick 10 is free. Comprehensive Practice is this site's 50-question set.`,
   alternates: { canonical: canonicalUrl("/hawaii/") },
 };

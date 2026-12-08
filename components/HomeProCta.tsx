@@ -1,5 +1,7 @@
 "use client";
 
+import { publicBrand } from "@/lib/brand";
+
 import { fetchAccount } from "@/lib/client-account";
 
 import { useEffect, useState } from "react";
@@ -50,7 +52,7 @@ export function HomeProCta() {
     <section className="card" style={{ marginTop: 20 }}>
       <h2>Ready for the full prep experience?</h2>
       <p className="lede">
-        Upgrade to Arizona Notary Exam Prep Pro for all {bankSize} practice questions,
+        Upgrade to {publicBrand} Pro for all {bankSize} practice questions,
         unlimited full-length practice tests, weak-area training, advanced progress insights, and more.
       </p>
       <ul>

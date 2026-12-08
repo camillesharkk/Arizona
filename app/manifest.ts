@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { publicBrand } from "@/lib/site";
+import { brandAssets, publicBrand } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#ffffff",
     theme_color: "#56758a",
     icons: [
-      { src: "/images/brand/notary-study-emblem-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/images/brand/notary-study-emblem-512.png", sizes: "512x512", type: "image/png" },
+      { src: brandAssets.manifest192, sizes: "192x192", type: "image/png" },
+      { src: brandAssets.manifest512, sizes: "512x512", type: "image/png" },
     ],
   };
 }

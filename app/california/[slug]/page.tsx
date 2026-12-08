@@ -1,3 +1,4 @@
+import { brandedTitle } from "@/lib/brand";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StateArticlePage } from "@/components/StateArticle";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const article = articleBySlug(caArticles, (await params).slug);
   if (!article) return {};
   return {
-    title: { absolute: article.title },
+    title: { absolute: brandedTitle(article.title) },
     description: article.description,
     alternates: { canonical: canonicalUrl(article.path) },
     robots: { index: true, follow: true },
