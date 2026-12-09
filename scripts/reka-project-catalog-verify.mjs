@@ -51,6 +51,8 @@ for (const [path, label] of routes) {
     assert.ok(html.includes("/images/brand/reka-home-share.png"));
     assert.ok(html.includes("/arizona-notary-practice-test/?mode=quick&amp;start=1"));
     assert.match(visible, /US Notary Exams/);
+    assert.ok(html.includes('href="/us/notary/"'));
+    assert.match(visible, /Arizona Quick 10/);
     assert.match(visible, /Canada Drone Exams/);
     for (const id of ["state-selection", "plans", "community", "faq"]) assert.ok(html.includes(`id="${id}"`), id);
     assert.ok(html.includes(`href="${exam.paths.home}"`), "Canada home link in server HTML");

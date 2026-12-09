@@ -9,6 +9,7 @@ import { getHomeWebsiteReviews } from "@/lib/website-reviews-store";
 import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/HomeSample";
 import { JsonLd, faqJson } from "@/components/JsonLd";
 import { brandDescription, brandTagline, publicBrand } from "@/lib/brand";
+import { notaryHomePath } from "@/lib/learning-projects";
 import { paths } from "@/lib/paths";
 import { stateByCode } from "@/lib/states";
 import { communityInsights, communityInsightsUpdatedAt, homepageCommunityInsights } from "@/data/community-insights";
@@ -84,7 +85,7 @@ export async function NotaryHome({ continueLearning, examMode = false, canadaExa
           {examMode ? (
             <nav className="editorial-exam-choices" id="state-selection" tabIndex={-1} aria-labelledby="exam-choice-heading">
               <h2 id="exam-choice-heading">{pickerLabel}</h2>
-              <Link className="btn btn-primary" href={paths.practice + "?mode=quick&start=1"} prefetch={false}>
+              <Link className="btn btn-primary" href={notaryHomePath} prefetch={false}>
                 US Notary Exams <span aria-hidden="true">→</span>
               </Link>
               {canadaExamHref && (
@@ -92,6 +93,11 @@ export async function NotaryHome({ continueLearning, examMode = false, canadaExa
                   Canada Drone Exams <span aria-hidden="true">→</span>
                 </Link>
               )}
+              <div>
+                <Link className="editorial-hero-link" href={paths.practice + "?mode=quick&start=1"} prefetch={false}>
+                  Arizona Quick 10 <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </nav>
           ) : (
             <div>
