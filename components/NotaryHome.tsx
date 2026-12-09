@@ -57,9 +57,8 @@ const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => (
 
 const question = getSampleQuestion();
 
-export async function NotaryHome({ continueLearning, afterHero, examMode = false, canadaExamHref }: {
+export async function NotaryHome({ continueLearning, examMode = false, canadaExamHref }: {
   continueLearning?: ReactNode;
-  afterHero?: ReactNode;
   examMode?: boolean;
   canadaExamHref?: string;
 } = {}) {
@@ -107,7 +106,6 @@ export async function NotaryHome({ continueLearning, afterHero, examMode = false
         </div>
         <HomeSample question={question} />
       </section>
-      {afterHero}
       <EditorialHomeTrust examMode={examMode} />
       <EditorialHomeCommunity insights={featuredInsights} updatedAt={communityInsightsUpdatedAt} />
       <HomeLearning question={question} />

@@ -32,23 +32,6 @@ export default function Page() {
       examMode
       canadaExamHref={canadaEnabled ? canadaDroneExam.paths.home : undefined}
       continueLearning={<Suspense fallback={null}><ContinueLearning /></Suspense>}
-      afterHero={canadaEnabled && (
-        <div className="editorial-wrap">
-          <a className="editorial-project-link" href={canadaDroneExam.paths.home}
-            aria-labelledby="canada-project-action canada-project-heading">
-            <article className="card editorial-project-card">
-              <header>
-                <p className="editorial-kicker">Canada · Drone Pilot Exam</p>
-                <h2 id="canada-project-heading">Level 1 Complex Drone Exam Prep</h2>
-              </header>
-              <p>Prepare for Canada’s Level 1 Complex theory exam with introductory study guides, free practice questions, and study cards.</p>
-              <span className="btn btn-primary editorial-project-action" id="canada-project-action">
-                Explore Level 1 Complex <span aria-hidden="true">→</span>
-              </span>
-            </article>
-          </a>
-        </div>
-      )}
     />
   );
 }

@@ -54,8 +54,8 @@ for (const [path, label] of routes) {
     assert.match(visible, /Canada Drone Exams/);
     for (const id of ["state-selection", "plans", "community", "faq"]) assert.ok(html.includes(`id="${id}"`), id);
     assert.ok(html.includes(`href="${exam.paths.home}"`), "Canada home link in server HTML");
-    assert.ok(html.indexOf('id="state-selection"') < html.indexOf('id="canada-project-heading"'));
-    assert.ok(html.indexOf('id="canada-project-heading"') < html.indexOf('id="plans"'));
+    assert.ok(!html.includes('id="canada-project-heading"'), "No duplicate Canada promo card");
+    assert.ok(html.indexOf('id="state-selection"') < html.indexOf('id="plans"'));
   }
   if (path === exam.paths.pricing) {
     assert.match(visible, /CAD \$39\.90/);
