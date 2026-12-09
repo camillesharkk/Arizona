@@ -97,17 +97,25 @@
   border-radius: 10px;
   background: var(--surface);
 }
-.editorial-home .editorial-exam-choices h2 {
-  margin: 0 0 3px;
-  font: 650 1rem/1.4 var(--font);
-  letter-spacing: normal;
-}
-.editorial-exam-choices .btn {
-  justify-content: space-between;
-  text-align: start;
+.editorial-exam-fields, .editorial-exam-field { display: grid; min-inline-size: 0; }
+.editorial-exam-fields { gap: 12px; }
+.editorial-exam-field { gap: 5px; }
+.editorial-exam-field label { font-weight: 650; }
+.editorial-exam-field :is(select, input) {
+  width: 100%;
+  min-inline-size: 0;
   min-block-size: 3.25rem;
+  padding: 10px 12px;
+  border: 1px solid var(--control-line);
   border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
 }
+.editorial-exam-field :is(select, input):focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+.editorial-home .editorial-exam-hint { margin: 0; color: var(--muted); font-size: .875rem; }
+.editorial-exam-status:empty { position: absolute; }
+.editorial-exam-choices noscript a { display: block; }
 .editorial-home .home-state-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;

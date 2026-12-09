@@ -9,7 +9,6 @@ import { getHomeWebsiteReviews } from "@/lib/website-reviews-store";
 import { HomeLearning, HomeSample, type SampleQuestion } from "@/components/HomeSample";
 import { JsonLd, faqJson } from "@/components/JsonLd";
 import { brandDescription, brandTagline, publicBrand } from "@/lib/brand";
-import { notaryHomePath } from "@/lib/learning-projects";
 import { paths } from "@/lib/paths";
 import { stateByCode } from "@/lib/states";
 import { communityInsights, communityInsightsUpdatedAt, homepageCommunityInsights } from "@/data/community-insights";
@@ -58,10 +57,10 @@ const featuredInsights = [...insightsByState.values()].slice(0, 6).map(item => (
 
 const question = getSampleQuestion();
 
-export async function NotaryHome({ continueLearning, examMode = false, canadaExamHref }: {
+export async function NotaryHome({ continueLearning, examMode = false, examPicker }: {
   continueLearning?: ReactNode;
   examMode?: boolean;
-  canadaExamHref?: string;
+  examPicker?: ReactNode;
 } = {}) {
   const reviews = await getHomeWebsiteReviews();
   const pickerLabel = examMode ? "Choose your exam" : "Choose your state";
@@ -83,21 +82,8 @@ export async function NotaryHome({ continueLearning, examMode = false, canadaExa
             <p>{publicBrand} is {brandDescription}</p>
           </>}
           {examMode ? (
-            <nav className="editorial-exam-choices" id="state-selection" tabIndex={-1} aria-labelledby="exam-choice-heading">
-              <h2 id="exam-choice-heading">{pickerLabel}</h2>
-              <Link className="btn btn-primary" href={notaryHomePath} prefetch={false}>
-                US Notary Exams <span aria-hidden="true">→</span>
-              </Link>
-              {canadaExamHref && (
-                <Link className="btn btn-ghost" href={canadaExamHref} prefetch={false}>
-                  Canada Drone Exams <span aria-hidden="true">→</span>
-                </Link>
-              )}
-              <div>
-                <Link className="editorial-hero-link" href={paths.practice + "?mode=quick&start=1"} prefetch={false}>
-                  Arizona Quick 10 <span aria-hidden="true">→</span>
-                </Link>
-              </div>
+            <nav className="editorial-exam-choices" id="state-selection" tabIndex={-1} aria-label={pickerLabel}>
+              {examPicker}
             </nav>
           ) : (
             <div>

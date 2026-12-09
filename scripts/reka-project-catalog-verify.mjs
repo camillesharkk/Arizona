@@ -49,13 +49,13 @@ for (const [path, label] of routes) {
     assert.match(html, /<title>Reka \| Exam Practice &amp; Study Tools<\/title>/);
     assert.ok(html.includes("Explore US notary exams and Canada drone exam preparation."));
     assert.ok(html.includes("/images/brand/reka-home-share.png"));
-    assert.ok(html.includes("/arizona-notary-practice-test/?mode=quick&amp;start=1"));
     assert.match(visible, /US Notary Exams/);
     assert.ok(html.includes('href="/us/notary/"'));
-    assert.match(visible, /Arizona Quick 10/);
+    assert.doesNotMatch(visible, /Arizona Quick 10/);
+    assert.match(visible, /Select an exam/);
     assert.match(visible, /Canada Drone Exams/);
     for (const id of ["state-selection", "plans", "community", "faq"]) assert.ok(html.includes(`id="${id}"`), id);
-    assert.ok(html.includes(`href="${exam.paths.home}"`), "Canada home link in server HTML");
+    assert.ok(html.includes(`href="${exam.paths.practice}?session=quick"`), "Canada practice fallback link in server HTML");
     assert.ok(!html.includes('id="canada-project-heading"'), "No duplicate Canada promo card");
     assert.ok(html.indexOf('id="state-selection"') < html.indexOf('id="plans"'));
   }

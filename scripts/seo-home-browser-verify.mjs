@@ -44,47 +44,47 @@ try {
     await page.keyboard.press("Enter");
     assert.equal(await faq.evaluate(node => node.parentElement.open), true);
 
+
     const choices = page.getByRole("navigation", { name: "Choose your exam" });
-    const us = choices.getByRole("link", { name: "US Notary Exams", exact: true });
-    const canada = choices.getByRole("link", { name: "Canada Drone Exams", exact: true });
-    const arizona = choices.getByRole("link", { name: "Arizona Quick 10", exact: true });
-    assert.equal(await choices.getByRole("link").count(), 3);
-    assert.equal(await page.locator("main .home-state-form").count(), 0);
-    assert.equal(await us.getAttribute("href"), "/us/notary/");
-    assert.equal(await arizona.getAttribute("href"), "/arizona-notary-practice-test/?mode=quick&start=1");
-    assert.equal(await canada.getAttribute("href"), "/canada/drone/level-1-complex/");
+    const exam = choices.getByRole("combobox", { name: "Choose your exam", exact: true });
+    const state = choices.getByRole("combobox", { name: "Choose your state" });
+    assert.equal(await exam.inputValue(), "");
+    assert.equal(await state.count(), 0);
+    assert.equal(await choices.getByRole("link", { name: /Arizona Quick 10/ }).count(), 0);
     await page.locator("header").getByRole("link", { name: "Choose your exam", exact: true }).click();
     assert.equal(new URL(page.url()).hash, "#state-selection");
-    assert.equal(await choices.evaluate(node => document.activeElement === node), true);
     await page.keyboard.press("Tab");
-    assert.equal(await us.evaluate(node => document.activeElement === node), true);
-    const focus = await us.evaluate(node => ({ outline: getComputedStyle(node).outlineStyle }));
-    assert.notEqual(focus.outline, "none");
-    if (width === 1440 || width === 390) {
-      await page.keyboard.press("Enter");
-      await page.waitForURL("**/us/notary/");
-      const statePicker = page.getByRole("combobox", { name: "Choose your state" });
-      await statePicker.fill("New York");
-      await page.getByRole("option", { name: /New York/ }).click();
-      await page.getByRole("button", { name: "Start Free Practice", exact: true }).click();
-      await page.waitForURL(url => url.pathname === "/new-york/practice/" && url.searchParams.get("mode") === "quick");
+    assert.ok(await exam.evaluate(node => document.activeElement === node));
+    const focus = await exam.evaluate(node => getComputedStyle(node).outlineStyle);
+    assert.notEqual(focus, "none");
+    await exam.press("ArrowDown");
+    await state.waitFor();
+    const names = await state.locator("option").allTextContents();
+    assert.equal(names[0], "Select your state");
+    assert.deepEqual(names.slice(1), names.slice(1).sort((a,b) => a.localeCompare(b)));
+    assert.ok(names.includes("Arizona") && names.includes("Arkansas"));
+    const search = choices.getByRole("searchbox", { name: "Search states" });
+    await search.fill("no-match-at-all");
+    assert.ok(await choices.getByText("No states match your search.").isVisible());
+    await search.fill(width === 390 ? "Arkansas" : "New York");
+    assert.equal(await state.locator("option").count(), 2);
+    if (width === 390 || width === 1440) {
+      const slug = width === 390 ? "arkansas" : "new-york";
+      await state.selectOption({ label: width === 390 ? "Arkansas" : "New York" }, { noWaitAfter: true });
+      await page.waitForURL(url => url.pathname === "/" + slug + "/practice/" && url.searchParams.get("mode") === "quick");
       await page.locator(".quiz-stem").first().waitFor();
       await page.goto(origin, { waitUntil: "domcontentloaded" });
-      await arizona.click();
-      await page.waitForURL(url => url.pathname === "/arizona-notary-practice-test/" && url.searchParams.get("mode") === "quick");
-      await page.locator(".quiz-stem").first().waitFor();
-      await page.goto(origin, { waitUntil: "domcontentloaded" });
-      await canada.click();
-      await page.waitForURL("**/canada/drone/level-1-complex/");
-      await page.getByRole("heading", { name: "Level 1 Complex drone exam prep" }).waitFor();
+      await exam.selectOption("canada", { noWaitAfter: true });
+      await page.waitForURL("**/canada/drone/level-1-complex/practice/?session=quick");
+      await page.getByRole("heading", { name: "Question 1 of 10" }).waitFor();
     }
-    observations.push({ width, ...geometry, keyboardFaq: true, focus, stateSelectionAndShortcuts: true });
+    observations.push({ width, ...geometry, keyboardFaq: true, focus, twoStagePicker: true });
     await page.close();
   }
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   await page.goto(origin);
   assert.equal(await page.getByRole("heading", { name: "Browse study tools by state" }).count(), 0);
-  assert.equal(await page.getByRole("navigation", { name: "Choose your exam" }).getByRole("link").count(), 3);
+  assert.equal(await page.getByRole("navigation", { name: "Choose your exam" }).getByRole("link").count(), 2);
   assert.equal(await page.getByText("4.6/5", { exact: true }).count(), 0);
   assert.equal(await page.getByText("Megan Cole", { exact: true }).count(), 0);
   await page.goto(new URL("/community-insights/?sourcesPage=3", origin).href);
