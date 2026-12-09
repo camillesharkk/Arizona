@@ -15,7 +15,7 @@ await mkdir(reportDir, { recursive: true });
 
 try {
   for (const width of widths) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390, reducedMotion: "reduce" });
     const response = await page.goto(origin, { waitUntil: "domcontentloaded" });
     assert.equal(response.status(), 200);
     assert.equal((await page.locator("main h1").textContent()).trim(), "Learn. Practice. Get exam-ready with Reka.");
@@ -60,18 +60,31 @@ try {
     assert.notEqual(focus, "none");
     await exam.press("ArrowDown");
     await state.waitFor();
-    const names = await state.locator("option").allTextContents();
-    assert.equal(names[0], "Select your state");
-    assert.deepEqual(names.slice(1), names.slice(1).sort((a,b) => a.localeCompare(b)));
+    const list = choices.getByRole("listbox", { name: "States" });
+    await state.click();
+    const names = await list.getByRole("option").allTextContents();
+    assert.ok(names.length > 2);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(names, [...names].sort((a,b) => a.localeCompare(b)));
     assert.ok(names.includes("Arizona") && names.includes("Arkansas"));
-    const search = choices.getByRole("searchbox", { name: "Search states" });
-    await search.fill("no-match-at-all");
+    await state.press("Escape");
+    assert.equal(await list.isVisible(), false);
+    await state.fill("no-match-at-all");
     assert.ok(await choices.getByText("No states match your search.").isVisible());
-    await search.fill(width === 390 ? "Arkansas" : "New York");
-    assert.equal(await state.locator("option").count(), 2);
+    await state.fill(width === 390 ? "arkan" : "new yo");
+    assert.equal(await list.getByRole("option").count(), 1);
+    if (width === 390) {
+      await choices.screenshot({ path: path.join(reportDir, `home-state-picker-${width}.png`) });
+    }
     if (width === 390 || width === 1440) {
       const slug = width === 390 ? "arkansas" : "new-york";
-      await state.selectOption({ label: width === 390 ? "Arkansas" : "New York" }, { noWaitAfter: true });
+      if (width === 390) {
+        await list.getByRole("option", { name: "Arkansas", exact: true }).tap({ noWaitAfter: true });
+      } else {
+        await state.press("ArrowDown");
+        assert.equal(await list.getByRole("option", { selected: true }).textContent(), "New York");
+        await state.press("Enter", { noWaitAfter: true });
+      }
       await page.waitForURL(url => url.pathname === "/" + slug + "/practice/" && url.searchParams.get("mode") === "quick");
       await page.locator(".quiz-stem").first().waitFor();
       await page.goto(origin, { waitUntil: "domcontentloaded" });

@@ -113,6 +113,49 @@
   font: inherit;
 }
 .editorial-exam-field :is(select, input):focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+.editorial-state-input { position: relative; }
+.editorial-exam-field .editorial-state-input input { padding-inline-end: 2rem; }
+.editorial-state-input::after {
+  position: absolute;
+  inset-inline-end: .875rem;
+  inset-block-start: calc(50% - .35rem);
+  width: .5rem;
+  height: .5rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+.editorial-state-options {
+  max-block-size: 12rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: .25rem;
+  list-style: none;
+  border: 1px solid var(--control-line);
+  border-radius: 7px;
+  background: var(--surface);
+  scroll-padding: .25rem;
+}
+.editorial-state-options button {
+  display: block;
+  width: 100%;
+  min-block-size: 44px;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.editorial-state-options button:is(:hover, [aria-selected="true"]) {
+  background: var(--sidebar-background);
+  outline: 1px solid var(--focus-color);
+  outline-offset: -1px;
+}
 .editorial-home .editorial-exam-hint { margin: 0; color: var(--muted); font-size: .875rem; }
 .editorial-exam-status:empty { position: absolute; }
 .editorial-exam-choices noscript a { display: block; }
