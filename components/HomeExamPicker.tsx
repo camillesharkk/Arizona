@@ -9,6 +9,7 @@ export function HomeExamPicker({ states, canadaExams }: {
   canadaExams: HomePracticeOption[];
 }) {
   const id = useId();
+  const [ready, setReady] = useState(false);
   const [exam, setExam] = useState("");
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
@@ -21,6 +22,7 @@ export function HomeExamPicker({ states, canadaExams }: {
   const matches = states.filter(option => option.name.toLowerCase().includes(search));
 
   useEffect(() => {
+    setReady(true);
     function restore(event: PageTransitionEvent) {
       if (!event.persisted) return;
       window.clearTimeout(timer.current);
@@ -70,7 +72,7 @@ export function HomeExamPicker({ states, canadaExams }: {
     <div className="editorial-exam-fields">
       <div className="editorial-exam-field">
         <label htmlFor={id + "-exam"}>Choose your exam</label>
-        <select id={id + "-exam"} value={exam} disabled={opening} onChange={event => {
+        <select id={id + "-exam"} value={exam} disabled={!ready || opening} onChange={event => {
           const next = event.currentTarget.value;
           setExam(next);
           setQuery("");

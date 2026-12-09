@@ -48,6 +48,7 @@ try {
     const choices = page.getByRole("navigation", { name: "Choose your exam" });
     const exam = choices.getByRole("combobox", { name: "Choose your exam", exact: true });
     const state = choices.getByRole("combobox", { name: "Choose your state" });
+    await page.waitForFunction(() => document.querySelector(".editorial-exam-fields select:enabled"));
     assert.equal(await exam.inputValue(), "");
     assert.equal(await state.count(), 0);
     assert.equal(await choices.getByRole("link", { name: /Arizona Quick 10/ }).count(), 0);
@@ -84,7 +85,9 @@ try {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   await page.goto(origin);
   assert.equal(await page.getByRole("heading", { name: "Browse study tools by state" }).count(), 0);
-  assert.equal(await page.getByRole("navigation", { name: "Choose your exam" }).getByRole("link").count(), 2);
+  const choices = page.getByRole("navigation", { name: "Choose your exam" });
+  assert.ok(await choices.locator(".editorial-exam-field select").isDisabled());
+  assert.equal(await choices.getByRole("link").count(), 2);
   assert.equal(await page.getByText("4.6/5", { exact: true }).count(), 0);
   assert.equal(await page.getByText("Megan Cole", { exact: true }).count(), 0);
   await page.goto(new URL("/community-insights/?sourcesPage=3", origin).href);
